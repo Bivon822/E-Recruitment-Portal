@@ -1,0 +1,20 @@
+{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
+<div class="container mt-4">
+  <h2>Upload Document</h2>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %} {{ form.as_p }}
+
+        <button type="submit" class="btn btn-success">Upload</button>
+
+        <a href="{% url 'document_list' %}" class="btn btn-secondary">
+          Cancel
+        </a>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

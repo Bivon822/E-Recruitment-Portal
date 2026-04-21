@@ -1,0 +1,60 @@
+{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
+<div class="container mt-4">
+  <h2>Complete Your Profile</h2>
+
+  <p class="text-muted">Please fill in your information to apply for jobs.</p>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label>ID Number</label>
+
+            {{ form.id_number }}
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label>Date of Birth</label>
+
+            {{ form.date_of_birth }}
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label>Gender</label>
+
+            {{ form.gender }}
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label>County</label>
+
+            {{ form.county }}
+          </div>
+
+          <div class="col-md-12 mb-3">
+            <label>Address</label>
+
+            {{ form.address }}
+          </div>
+
+          <div class="col-md-12 mb-3">
+            <label>Upload CV</label>
+
+            {{ form.cv }}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-success">Save Profile</button>
+
+        <a href="{% url 'applicant_dashboard' %}" class="btn btn-secondary">
+          Cancel
+        </a>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

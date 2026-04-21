@@ -1,0 +1,32 @@
+{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
+
+<div class="container mt-3">
+  <h4 class="mb-4">Personal Information</h4>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <p><strong>Username:</strong> {{ profile.user.username }}</p>
+          <p><strong>Email:</strong> {{ profile.user.email }}</p>
+          <p><strong>ID Number:</strong> {{ profile.id_number }}</p>
+          <p><strong>Date of Birth:</strong> {{ profile.date_of_birth }}</p>
+        </div>
+
+        <div class="col-md-6">
+          <p><strong>Gender:</strong> {{ profile.gender }}</p>
+          <p><strong>County:</strong> {{ profile.county }}</p>
+          <p><strong>Address:</strong> {{ profile.address }}</p>
+        </div>
+      </div>
+
+      <hr />
+
+      <a href="{% url 'edit_profile' %}" class="btn btn-outline-success">
+        Edit Information
+      </a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

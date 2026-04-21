@@ -1,0 +1,31 @@
+<div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse show">
+    <div class="position-sticky pt-3">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'applicants:dashboard' %}">
+                    Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'applicants:profile' %}">
+                    Profile
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'applicants:edit_profile' %}">
+                    Edit Profile
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'applications:my_applications' %}">
+                    My Applications
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'jobs:job_list' %}">
+                    Job Listings
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>

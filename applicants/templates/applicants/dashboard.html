@@ -1,0 +1,102 @@
+{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
+
+<div class="container-fluid mt-3">
+  <!-- HEADER -->
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold">Dashboard</h4>
+      <p class="text-muted mb-0">Track your applications and progress</p>
+    </div>
+
+    <a href="{% url 'job_list' %}" class="btn btn-success"> Browse Jobs </a>
+  </div>
+
+  <!-- STATS -->
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 text-center p-3">
+        <h4>{{ total_applications }}</h4>
+        <small class="text-muted">Total Applications</small>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 text-center p-3">
+        <h4>{{ applications|length }}</h4>
+        <small class="text-muted">Active Applications</small>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0 p-3">
+        <small>Profile Completion</small>
+        <div class="progress mt-2">
+          <div
+            class="progress-bar bg-success"
+            style="width: {{ profile_percentage }}%"
+          >
+            {{ profile_percentage }}%
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION TABLE -->
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      <h5 class="mb-3">Your Applications</h5>
+
+      {% if applications %}
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Ref No</th>
+              <!-- NEW -->
+              <th>Job Title</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Date Applied</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for application in applications %}
+            <tr>
+              <td class="fw-semibold text-primary">
+                {{ application.job.reference_number }}
+              </td>
+
+              <td>{{ application.job.title }}</td>
+
+              <td>{{ application.job.department }}</td>
+
+              <td>
+                <span class="badge bg-info"> {{ application.status }} </span>
+              </td>
+
+              <td>{{ application.applied_at|date:"M d, Y" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% else %}
+
+      <p class="text-muted">No applications yet.</p>
+
+      <a href="{% url 'job_list' %}" class="btn btn-success">
+        Apply for Jobs
+      </a>
+
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

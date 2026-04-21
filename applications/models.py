@@ -1,0 +1,60 @@
+from django.db import models
+from applicants.models import ApplicantProfile
+from jobs.models import Job
+
+
+class Application(models.Model):
+
+    STATUS_CHOICES = (
+        ('Pending', 'Pending'),
+        ('Reviewed', 'Reviewed'),
+        ('Shortlisted', 'Shortlisted'),
+        ('Rejected', 'Rejected'),
+    )
+
+    applicant = models.ForeignKey(
+        ApplicantProfile,
+        on_delete=models.CASCADE
+    )
+
+    job = models.ForeignKey(
+        Job,
+        on_delete=models.CASCADE
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='Pending'
+    )
+
+    applied_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('applicant', 'job')
+
+    def __str__(self):
+        return f"{self.applicant} - {self.job}"
+    
+
+
+class Interview(models.Model):
+
+    application = models.OneToOneField(
+        "Application",
+        on_delete=models.CASCADE,
+        related_name="interview"
+    )
+
+    interview_date = models.DateField()
+    interview_time = models.TimeField()
+    location = models.CharField(max_length=255, blank=True, null=True)
+    notes = models.TextField(blank=True, null=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.application.applicant.user.username} - Interview"
+    
+
+    

@@ -1,0 +1,140 @@
+{% extends "hr_base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Departments</h3>
+
+<a href="{% url 'hr_add_department' %}" class="btn btn-primary">
+    <i class="bi bi-plus-circle"></i> Add Department
+</a>
+
+</div>
+
+<div class="card shadow-sm border-0">
+<div class="card-body">
+
+<table class="table table-hover align-middle" style="table-layout: fixed; width: 100%;">
+
+<thead class="table-light">
+<tr>
+    <th style="width: 20%;">Name</th>
+    <th style="width: 65%;">Description</th>
+    <th class="text-center" style="width: 15%;">Actions</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for dept in departments %}
+
+<tr>
+    <td class="fw-semibold">{{ dept.name }}</td>
+
+<!-- DESCRIPTION -->
+<td class="text-muted">
+
+    <div id="desc-short-{{ dept.id }}">
+        {{ dept.description|truncatechars:120 }}
+        {% if dept.description|length > 120 %}
+            <a href="javascript:void(0)" 
+               class="text-primary"
+               onclick="toggleDescription({{ dept.id }})">
+                Read more
+            </a>
+        {% endif %}
+    </div>
+
+    <div id="desc-full-{{ dept.id }}" style="display: none;">
+        {{ dept.description }}
+        <a href="javascript:void(0)" 
+           class="text-danger"
+           onclick="toggleDescription({{ dept.id }})">
+            Show less
+        </a>
+    </div>
+
+</td>
+
+<!-- ACTIONS -->
+<td class="text-center">
+
+    <div class="d-flex justify-content-center gap-2">
+
+        <a href="{% url 'hr_edit_department' dept.id %}" 
+           class="btn btn-warning btn-sm d-flex align-items-center justify-content-center"
+           style="width: 38px; height: 38px;">
+            <i class="bi bi-pencil"></i>
+        </a>
+
+        <a href="{% url 'hr_delete_department' dept.id %}" 
+           class="btn btn-danger btn-sm d-flex align-items-center justify-content-center"
+           style="width: 38px; height: 38px;">
+            <i class="bi bi-trash"></i>
+        </a>
+
+    </div>
+
+</td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+    <td colspan="3" class="text-center text-muted">
+        No departments found
+    </td>
+</tr>
+{% endfor %}
+
+</tbody>
+
+</table>
+
+<!-- PAGINATION -->
+
+{% if departments.has_other_pages %}
+
+<nav>
+<ul class="pagination justify-content-center mt-3">
+
+{% if departments.has_previous %} <li class="page-item"> <a class="page-link" href="?page={{ departments.previous_page_number }}">Previous</a> </li>
+{% else %} <li class="page-item disabled"> <span class="page-link">Previous</span> </li>
+{% endif %}
+
+{% for num in departments.paginator.page_range %}
+{% if departments.number == num %} <li class="page-item active"> <span class="page-link">{{ num }}</span> </li>
+{% else %} <li class="page-item"> <a class="page-link" href="?page={{ num }}">{{ num }}</a> </li>
+{% endif %}
+{% endfor %}
+
+{% if departments.has_next %} <li class="page-item"> <a class="page-link" href="?page={{ departments.next_page_number }}">Next</a> </li>
+{% else %} <li class="page-item disabled"> <span class="page-link">Next</span> </li>
+{% endif %}
+
+</ul>
+</nav>
+{% endif %}
+
+</div>
+</div>
+
+<!-- SCRIPT -->
+
+<script>
+function toggleDescription(id) {
+    const shortText = document.getElementById('desc-short-' + id);
+    const fullText = document.getElementById('desc-full-' + id);
+
+    if (fullText.style.display === "none") {
+        fullText.style.display = "block";
+        shortText.style.display = "none";
+    } else {
+        fullText.style.display = "none";
+        shortText.style.display = "block";
+    }
+}
+</script>
+
+{% endblock %}

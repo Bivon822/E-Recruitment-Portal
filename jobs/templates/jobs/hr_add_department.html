@@ -1,0 +1,15 @@
+{% extends "hr_base.html" %} {% block content %}
+
+<h3 class="mb-3">Add Department</h3>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="POST">
+      {% csrf_token %} {{ form.as_p }}
+
+      <button class="btn btn-success">Save</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

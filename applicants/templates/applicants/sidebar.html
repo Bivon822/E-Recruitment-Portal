@@ -1,0 +1,197 @@
+<style>
+:root {
+    --sidebar-width: 250px;
+    --navbar-height: 65px;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    background-color: #0f5132;
+
+    position: sticky;
+    top: 0;
+
+    padding: 10px 8px;
+    flex-shrink: 0;
+
+    display: flex;
+    flex-direction: column;   /* ✅ IMPORTANT */
+
+    transition: all 0.3s ease;
+}
+
+/* MENU AREA */
+.sidebar .nav {
+    flex-grow: 1;  /* pushes footer down */
+}
+
+/* LINKS */
+.sidebar .nav-link {
+    color: #d1e7dd;
+    font-size: 14px;
+    padding: 10px 15px;
+    border-radius: 8px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    transition: all 0.2s ease;
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(255,255,255,0.1);
+    color: #fff;
+    transform: translateX(5px);
+}
+
+.sidebar .nav-link.active {
+    background-color: #198754;
+    color: #fff;
+    font-weight: 500;
+    position: relative;
+}
+
+.sidebar .nav-link.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 20%;
+    height: 60%;
+    width: 4px;
+    background-color: #fff;
+    border-radius: 4px;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        top: var(--navbar-height);
+        left: -250px;
+        height: calc(100vh - var(--navbar-height));
+        z-index: 1050;
+    }
+
+    .sidebar.active {
+        left: 0;
+    }
+}
+</style>
+
+
+
+<div class=" text-white p-3 sidebar">
+
+
+<h5 class="text-center mb-4"></h5>
+
+<ul class="nav flex-column">
+
+    <!-- DASHBOARD -->
+    <li class="nav-item mb-2">
+        <a href="{% url 'applicant_dashboard' %}"
+           class="nav-link text-white {% if request.resolver_match.url_name == 'applicant_dashboard' %}active {% endif %}">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+    </li>
+
+    <!-- JOBS -->
+    <li class="nav-item mb-2">
+        <a href="{% url 'job_list' %}"
+           class="nav-link text-white {% if request.resolver_match.url_name == 'job_list' %}active {% endif %}">
+            <i class="bi bi-briefcase"></i> Jobs
+        </a>
+    </li>
+
+    <!-- PROFILE -->
+    <li class="nav-item">
+
+        <a class="nav-link text-white d-flex justify-content-between"
+           data-bs-toggle="collapse"
+           href="#profileMenu">
+
+            <span><i class="bi bi-person"></i> My Profile</span>
+            <span>▼</span>
+        </a>
+
+        <div class="collapse show" id="profileMenu">
+
+            <ul class="nav flex-column ms-3 mt-2">
+
+                <li>
+                    <a href="{% url 'profile_detail' %}"
+                       class="nav-link text-white d-flex justify-content-between {% if request.resolver_match.url_name == 'profile_detail' %}active {% endif %}">
+                        Personal Info
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{% url 'education_list' %}"
+                       class="nav-link text-white d-flex justify-content-between {% if request.resolver_match.url_name == 'education_list' %}active bg-#198754{% endif %}">
+                        Education
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{% url 'certification_list' %}"
+                       class="nav-link text-white d-flex justify-content-between {% if request.resolver_match.url_name == 'certification_list' %}active bg-#198754{% endif %}">
+                        Certifications
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{% url 'document_list' %}"
+                       class="nav-link text-white d-flex justify-content-between {% if request.resolver_match.url_name == 'document_list' %}active bg-#198754{% endif %}">
+                        Documents
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{% url 'experience_list' %}"
+                       class="nav-link text-white d-flex justify-content-between {% if request.resolver_match.url_name == 'experience_list' %}active bg-#198754{% endif %}">
+                        Experience
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{% url 'referee_list' %}"
+                       class="nav-link text-white d-flex justify-content-between {% if request.resolver_match.url_name == 'referee_list' %}active bg-#198754{% endif %}">
+                        Referees
+                    </a>
+                </li>
+
+            </ul>
+            
+
+        </div>
+        <li>
+            <a href="{% url 'logout' %}"
+                class="nav-link text-white d-flex justify-content-between {% if request.resolver_match.url_name == 'logout' %}active bg-danger{% endif %}">
+                Logout
+            </a>
+        </li>
+
+    </li>
+
+    <!-- APPLICATIONS -->
+    <li class="nav-item mt-3">
+        <a href="{% url 'applicant_dashboard' %}"
+           class="nav-link text-info {% if request.resolver_match.url_name == 'applicant_dashboard' %}active bg-#198754{% endif %}">
+            <i class="bi bi-file-earmark-text"></i> My Applications
+        </a>
+    </li>
+
+</ul>
+
+<small style="color: #bcd0c7;">
+    &copy; <span id="year"></span> E-Recruitment Portal <br>
+    All rights reserved
+</small>
+
+<script>
+document.getElementById("year").innerText = new Date().getFullYear();
+</script>
+</div>

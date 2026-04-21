@@ -1,0 +1,61 @@
+{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
+
+<div class="container mt-4">
+  <h2>Education</h2>
+
+  <a href="{% url 'add_education' %}" class="btn btn-success mb-3">
+    Add Education
+  </a>
+
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Institution</th>
+        <th>Course</th>
+        <th>Qualification</th>
+        <th>Years</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for edu in educations %}
+
+      <tr>
+        <td>{{ edu.institution }}</td>
+
+        <td>{{ edu.course }}</td>
+
+        <td>{{ edu.qualification }}</td>
+
+        <td>{{ edu.start_year }} - {{ edu.end_year }}</td>
+
+        <td>
+          <a
+            href="{% url 'edit_education' edu.id %}"
+            class="btn btn-warning btn-sm"
+          >
+            Edit
+          </a>
+
+          <a
+            href="{% url 'delete_education' edu.id %}"
+            class="btn btn-danger btn-sm"
+          >
+            Delete
+          </a>
+        </td>
+      </tr>
+
+      {% empty %}
+
+      <tr>
+        <td colspan="5">No education records added.</td>
+      </tr>
+
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

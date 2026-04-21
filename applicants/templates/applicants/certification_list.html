@@ -1,0 +1,56 @@
+{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
+<div class="container mt-4">
+  <h2>My Certifications</h2>
+
+  <a href="{% url 'add_certification' %}" class="btn btn-success mb-3">
+    Add Certification
+  </a>
+
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Course Name</th>
+        <th>Institution</th>
+        <th>Year Completed</th>
+        <th>File</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cert in certifications %}
+      <tr>
+        <td>{{ cert.course_name }}</td>
+        <td>{{ cert.institution }}</td>
+        <td>{{ cert.year_completed }}</td>
+        <td>
+          {% if cert.certificate_file %}
+          <a
+            href="{{ cert.certificate_file.url }}"
+            target="_blank"
+            class="btn btn-sm btn-info"
+            >View</a
+          >
+          {% else %} N/A {% endif %}
+        </td>
+        <td>
+          <a
+            href="{% url 'edit_certification' cert.id %}"
+            class="btn btn-warning btn-sm"
+            >Edit</a
+          >
+          <a
+            href="{% url 'delete_certification' cert.id %}"
+            class="btn btn-danger btn-sm"
+            >Delete</a
+          >
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5">No certifications added.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

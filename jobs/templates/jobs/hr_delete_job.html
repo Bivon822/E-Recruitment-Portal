@@ -1,0 +1,41 @@
+{% extends "hr_base.html" %}
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="card shadow-sm border-0 text-center p-4 mx-auto" style="max-width: 500px;">
+
+        <div class="fs-1 text-danger">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+
+        <h3 class="mt-3 text-danger">Delete Job</h3>
+
+        <p class="mt-3 text-muted">
+            Are you sure you want to delete 
+            <strong>{{ job.title }}</strong>? <br>
+            <strong>This action cannot be undone.</strong>
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="d-flex justify-content-center gap-3 mt-4">
+
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Delete
+                </button>
+
+                <a href="{% url 'hr_job_list' %}" class="btn btn-secondary">
+                    <i class="bi bi-x-circle"></i> Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

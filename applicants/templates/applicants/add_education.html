@@ -1,0 +1,21 @@
+{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
+
+<div class="container mt-4">
+  <h2>Add Education</h2>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <form method="POST">
+        {% csrf_token %} {{ form.as_p }}
+
+        <button type="submit" class="btn btn-success">Save Education</button>
+
+        <a href="{% url 'education_list' %}" class="btn btn-secondary">
+          Cancel
+        </a>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

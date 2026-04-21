@@ -1,0 +1,260 @@
+{% extends "hr_base.html" %} {% block content %}
+
+<h2 class="mb-4">Applicant Profile</h2>
+
+<!-- BASIC INFO -->
+
+<div class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <h5>Personal Information</h5>
+
+    <p><strong>Name:</strong> {{ profile.user.username }}</p>
+    <p><strong>ID Number:</strong> {{ profile.id_number }}</p>
+    <p><strong>County:</strong> {{ profile.county }}</p>
+    <p><strong>Gender:</strong> {{ profile.gender }}</p>
+
+    <p>
+      <strong>CV:</strong>
+      {% if profile.cv %}
+      <a
+        href="{{ profile.cv.url }}"
+        target="_blank"
+        class="btn btn-success btn-sm"
+      >
+        Download CV
+      </a>
+      {% else %} No CV uploaded {% endif %}
+    </p>
+  </div>
+</div>
+
+<!-- EDUCATION -->
+
+<div class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <h5>Education</h5>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Institution</th>
+          <th>Course</th>
+          <th>Qualification</th>
+          <th>Years</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for edu in educations %}
+
+        <tr>
+          <td>{{ edu.institution }}</td>
+          <td>{{ edu.course }}</td>
+          <td>{{ edu.qualification }}</td>
+          <td>{{ edu.start_year }} - {{ edu.end_year }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4">No education records</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- EXPERIENCE -->
+
+<div class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <h5>Work Experience</h5>
+
+    {% for exp in experiences %}
+
+    <div class="mb-3">
+      <strong>{{ exp.position }}</strong> - {{ exp.company }}<br />
+      <small>{{ exp.start_date }} to {{ exp.end_date }}</small>
+      <p>{{ exp.responsibilities }}</p>
+    </div>
+    {% empty %}
+    <p>No experience added</p>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- CERTIFICATIONS -->
+
+<div class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <h5>Certifications</h5>
+
+    <ul>
+      {% for cert in certifications %}
+      <li>
+        {{ cert.course_name }} - {{ cert.institution }} ({{ cert.year_completed
+        }}) {% if cert.certificate_file %}
+        <a href="{{ cert.certificate_file.url }}" target="_blank">View</a>
+        {% endif %}
+      </li>
+      {% empty %}
+      <li>No certifications</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<!-- DOCUMENTS -->
+
+<div class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <h5>Documents</h5>
+
+    <ul class="list-group">
+      {% for doc in documents %}
+
+      <li class="list-group-item d-flex justify-content-between">
+        {{ doc.document_type }}
+
+        <a
+          href="{{ doc.file.url }}"
+          target="_blank"
+          class="btn btn-sm btn-outline-primary"
+        >
+          Download
+        </a>
+      </li>
+      {% empty %}
+      <li class="list-group-item">No documents uploaded</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<!-- REFEREES -->
+
+<div class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <h5>Referees</h5>
+
+    {% for ref in referees %}
+
+    <div class="mb-3">
+      <strong>{{ ref.name }}</strong><br />
+      {{ ref.organization }} - {{ ref.position }}<br />
+      Email: {{ ref.email }}<br />
+      Phone: {{ ref.phone_number }}
+    </div>
+    {% empty %}
+    <p>No referees added</p>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- STATUS UPDATE -->
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h5>Update Application Status</h5>
+
+    <form
+      method="POST"
+      action="{% url 'update_application_status' application.id %}"
+    >
+      {% csrf_token %}
+
+      <select name="status" class="form-select mb-2">
+        <option
+          value="submitted"
+          {%
+          if
+          application.status=""
+          ="submitted"
+          %}selected{%
+          endif
+          %}
+        >
+          Submitted
+        </option>
+        <option
+          value="under_review"
+          {%
+          if
+          application.status=""
+          ="under_review"
+          %}selected{%
+          endif
+          %}
+        >
+          Under Review
+        </option>
+        <option
+          value="shortlisted"
+          {%
+          if
+          application.status=""
+          ="shortlisted"
+          %}selected{%
+          endif
+          %}
+        >
+          Shortlisted
+        </option>
+        <option
+          value="interview"
+          {%
+          if
+          application.status=""
+          ="interview"
+          %}selected{%
+          endif
+          %}
+        >
+          Interview
+        </option>
+        <option
+          value="selected"
+          {%
+          if
+          application.status=""
+          ="selected"
+          %}selected{%
+          endif
+          %}
+        >
+          Selected
+        </option>
+        <option
+          value="rejected"
+          {%
+          if
+          application.status=""
+          ="rejected"
+          %}selected{%
+          endif
+          %}
+        >
+          Rejected
+        </option>
+      </select>
+
+      <div>
+        <button type="submit" class="btn btn-primary">Update Status</button>
+
+        <a
+          href="{% url 'export_applicant_pdf' application.id %}"
+          class="btn btn-dark mb-3"
+        >
+          Download PDF
+        </a>
+
+        <a
+          href="{% url 'schedule_interview' application.id %}"
+          class="btn btn-success"
+        >
+          Schedule Interview
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

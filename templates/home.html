@@ -1,0 +1,81 @@
+{% extends "base.html" %} {% block content %}
+
+<!-- HERO SECTION -->
+
+<div class="bg-primary text-white text-center p-5">
+  <h1>E-Recruitment Portal</h1>
+  <p class="lead">Apply for jobs easily and track your applications online.</p>
+
+  <a href="{% url 'job_list' %}" class="btn btn-light btn-lg mt-3">
+    Browse Available Jobs
+  </a>
+</div>
+
+<!-- ABOUT SECTION -->
+
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-md-6">
+      <h3>About the Recruitment Portal</h3>
+
+      <p>
+        This portal allows applicants to apply for public service positions
+        online. You can browse job openings, submit applications, and track your
+        application status in real time.
+      </p>
+    </div>
+
+    <div class="col-md-6">
+      <img src="https://via.placeholder.com/500x300" class="img-fluid" />
+    </div>
+  </div>
+</div>
+
+<!-- CALL TO ACTION -->
+
+<div class="container mt-5 text-center">
+  <h3>Start Your Career in Public Service</h3>
+
+  <p>Create an account and apply for jobs today.</p>
+
+  <a href="{% url 'register' %}" class="btn btn-success m-2">
+    Create Account
+  </a>
+
+  <a href="{% url 'login' %}" class="btn btn-outline-primary m-2"> Login </a>
+</div>
+
+<!-- LATEST JOBS -->
+
+<div class="container mt-5">
+  <h3 class="mb-4">Latest Job Openings</h3>
+
+  <div class="row">
+    {% for job in jobs %}
+
+    <div class="col-md-4 mb-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title">{{ job.title }}</h5>
+
+          <p><strong>Department:</strong> {{ job.department }}</p>
+
+          <p><strong>Location:</strong> {{ job.location }}</p>
+
+          <p><strong>Deadline:</strong> {{ job.application_deadline }}</p>
+
+          <a
+            href="{% url 'job_detail' job.id %}"
+            class="btn btn-primary btn-sm"
+          >
+            View Details
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}

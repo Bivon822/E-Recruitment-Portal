@@ -1,0 +1,53 @@
+{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
+
+<div class="container mt-4">
+  <h2>My Documents</h2>
+
+  <a href="{% url 'upload_document' %}" class="btn btn-success mb-3">
+    Upload Document
+  </a>
+
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Document Type</th>
+        <th>File</th>
+        <th>Uploaded</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for doc in documents %}
+
+      <tr>
+        <td>{{ doc.get_document_type_display }}</td>
+
+        <td>
+          <a href="{{ doc.file.url }}" target="_blank"> Download </a>
+        </td>
+
+        <td>{{ doc.uploaded_at }}</td>
+
+        <td>
+          <a
+            href="{% url 'delete_document' doc.id %}"
+            class="btn btn-danger btn-sm"
+          >
+            Delete
+          </a>
+        </td>
+      </tr>
+
+      {% empty %}
+
+      <tr>
+        <td colspan="4">No documents uploaded.</td>
+      </tr>
+
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

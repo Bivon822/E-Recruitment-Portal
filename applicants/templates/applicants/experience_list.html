@@ -1,0 +1,53 @@
+{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
+
+<div class="container mt-4">
+  <h2>Work Experience</h2>
+
+  <a href="{% url 'add_experience' %}" class="btn btn-success mb-3">
+    Add Experience
+  </a>
+
+  {% for exp in experiences %}
+
+  <div class="card mb-3 shadow-sm">
+    <div class="card-body">
+      <h5>{{ exp.job_title }}</h5>
+
+      <p class="text-muted">{{ exp.company_name }}</p>
+
+      <p>
+        <strong>Period:</strong>
+        {{ exp.start_date }} - {% if exp.currently_working %} Present {% else %}
+        {{ exp.end_date }} {% endif %}
+      </p>
+
+      <h6 class="fw-semibold mt-3">Responsibilities</h6>
+
+      <ol class="exp-list">
+        {% for item in exp.responsibilities.splitlines %} {% if item %}
+        <li>{{ item }}</li>
+        {% endif %} {% endfor %}
+      </ol>
+
+      <a
+        href="{% url 'edit_experience' exp.id %}"
+        class="btn btn-warning btn-sm"
+        >Edit</a
+      >
+
+      <a
+        href="{% url 'delete_experience' exp.id %}"
+        class="btn btn-danger btn-sm"
+        >Delete</a
+      >
+    </div>
+  </div>
+
+  {% empty %}
+
+  <p>No work experience added.</p>
+
+  {% endfor %}
+</div>
+
+{% endblock %}

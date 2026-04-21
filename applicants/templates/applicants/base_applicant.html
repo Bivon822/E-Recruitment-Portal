@@ -1,0 +1,47 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="d-flex">
+  <!-- SIDEBAR -->
+  {% include "applicants/sidebar.html" %}
+
+  <!-- CONTENT -->
+  <div class="flex-grow-1 p-3">
+    <!-- MOBILE BUTTON -->
+    <div class="d-md-none mb-3">
+      <button class="btn btn-success" onclick="toggleSidebar()">☰ Menu</button>
+    </div>
+
+    {% block applicant_content %} {% endblock %}
+  </div>
+</div>
+
+<style>
+  .sidebar {
+    width: 250px;
+    min-height: 100vh;
+    background-color: #0f5132;
+    flex-shrink: 0;
+  }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    .sidebar {
+      left: -250px;
+      top: 0;
+      z-index: 1050;
+      transition: 0.3s;
+    }
+
+    .sidebar.active {
+      left: 0;
+    }
+  }
+</style>
+
+<script>
+  function toggleSidebar() {
+    document.querySelector(".sidebar").classList.toggle("active");
+  }
+</script>
+
+{% endblock %}

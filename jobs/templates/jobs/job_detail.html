@@ -1,0 +1,109 @@
+{% extends "applicants/base_applicant.html" %}
+
+{% block applicant_content %}
+
+<div class="container-fluid px-3 px-md-4 mt-3">
+
+<div class="mb-4">
+    <h3 class="fw-bold">{{ job.title }}</h3>
+    <p class="text-muted">Reference: {{ job.reference_number }}</p>
+</div>
+
+<div class="row g-4">
+
+    <!-- LEFT -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+
+                <h5 class="fw-semibold mb-3">Job Description</h5>
+                <p>{{ job.description }}</p>
+
+                <hr>
+
+                <h5 class="fw-semibold mb-3">Responsibilities</h5>
+                <ol class="ps-3">
+                    {% for item in job.responsibilities.splitlines %}
+                        {% if item %}
+                            <li class="mb-1">{{ item }}</li>
+                        {% endif %}
+                    {% endfor %}
+                </ol>
+
+                <hr>
+
+                <h5 class="fw-semibold mb-3">Requirements</h5>
+                <ol class="ps-3">
+                    {% for item in job.requirements.splitlines %}
+                        {% if item %}
+                            <li class="mb-1">{{ item }}</li>
+                        {% endif %}
+                    {% endfor %}
+                </ol>
+
+            </div>
+        </div>
+    </div>
+
+  <!-- RIGHT -->
+
+<div class="col-lg-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+        <h6 class="fw-bold mb-3">Job Details</h6>
+
+        <ul class="list-unstyled job-details">
+
+            <li>
+                <strong>Department:</strong> {{ job.department.name }}
+            </li>
+
+            <li>
+                <strong>Location:</strong> {{ job.location }}
+            </li>
+
+            <li>
+                <strong>Type:</strong> {{ job.employment_type }}
+            </li>
+
+            <li>
+                <strong>Vacancies:</strong> {{ job.vacancies }}
+            </li>
+
+            <li>
+                <strong>Salary:</strong> {{ job.salary_range }}
+            </li>
+
+            <li>
+                <strong>Deadline:</strong>
+                <span class="badge bg-light text-dark border ms-1">
+                    {{ job.application_deadline|date:"M d, Y" }}
+                </span>
+            </li>
+
+        </ul>
+
+        <hr>
+
+        {% if already_applied %}
+            <button class="btn btn-secondary w-100" disabled>
+                Applied 
+            </button>
+        {% else %}
+            <a href="{% url 'apply_job' job.id %}" class="btn btn-success w-100">
+                Apply for this Job
+            </a>
+        {% endif %}
+
+    </div>
+</div>
+
+</div>
+
+
+</div>
+
+</div>
+
+{% endblock %}

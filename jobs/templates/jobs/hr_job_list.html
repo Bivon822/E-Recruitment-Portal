@@ -1,0 +1,94 @@
+{% extends "hr_base.html" %} {% block content %}
+
+<h3 class="mb-3">Manage Jobs</h3>
+
+<form method="GET" class="mb-3 d-flex">
+  <input
+    type="text"
+    name="q"
+    value="{{ query }}"
+    class="form-control me-2"
+    placeholder="Search jobs..."
+  />
+  <button class="btn btn-primary">Search</button>
+</form>
+
+<a href="{% url 'hr_add_job' %}" class="btn btn-success mb-3">Add Job</a>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <table class="table table-hover">
+      <thead class="table-primary">
+        <tr>
+          <th>Title</th>
+          <th>Department</th>
+          <th>Location</th>
+          <th>Deadline</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for job in page_obj %}
+
+        <tr>
+          <td>{{ job.title }}</td>
+          <td>{{ job.department }}</td>
+          <td>{{ job.location }}</td>
+          <td>{{ job.application_deadline }}</td>
+          <td>
+            <a
+              href="{% url 'hr_edit_job' job.id %}"
+              class="btn btn-sm btn-warning"
+              >Edit</a
+            >
+            <a
+              href="{% url 'hr_delete_job' job.id %}"
+              class="btn btn-sm btn-danger"
+              >Delete</a
+            >
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5">No jobs found</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 📄 Pagination -->
+
+<nav class="mt-3">
+  <ul class="pagination">
+    {% if page_obj.has_previous %}
+
+    <li class="page-item">
+      <a
+        class="page-link"
+        href="?page={{ page_obj.previous_page_number }}&q={{ query }}"
+        >Previous</a
+      >
+    </li>
+    {% endif %}
+
+    <li class="page-item active">
+      <span class="page-link">{{ page_obj.number }}</span>
+    </li>
+
+    {% if page_obj.has_next %}
+
+    <li class="page-item">
+      <a
+        class="page-link"
+        href="?page={{ page_obj.next_page_number }}&q={{ query }}"
+        >Next</a
+      >
+    </li>
+    {% endif %}
+  </ul>
+</nav>
+
+{% endblock %}

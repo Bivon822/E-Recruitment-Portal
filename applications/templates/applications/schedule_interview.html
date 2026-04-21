@@ -1,0 +1,54 @@
+{% extends "hr_base.html" %} {% block content %}
+
+<div class="container">
+  <h3 class="mb-4">Schedule Interview</h3>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <p>
+        <strong>Applicant:</strong> {{ application.applicant.user.username }}
+        <br />
+        <strong>Job:</strong> {{ application.job.title }}
+      </p>
+
+      <hr />
+
+      <form method="POST">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label">Interview Date</label>
+          {{ form.interview_date }}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Interview Time</label>
+          {{ form.interview_time }}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Location</label>
+          {{ form.location }}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Notes</label>
+          {{ form.notes }}
+        </div>
+
+        <button type="submit" class="btn btn-success">
+          Schedule Interview
+        </button>
+
+        <a
+          href="{% url 'applicant_detail' application.id %}"
+          class="btn btn-secondary"
+        >
+          Cancel
+        </a>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

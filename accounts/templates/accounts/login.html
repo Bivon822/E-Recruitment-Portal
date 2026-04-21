@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-5 d-flex justify-content-center">
+
+    <div class="card shadow-lg border-0" style="width: 420px; border-radius: 12px;">
+
+        <div class="card-body p-4">
+
+            <h4 class="text-center mb-4 fw-bold">Welcome Back</h4>
+
+            <form method="POST" id="loginForm">
+                {% csrf_token %}
+
+                <!-- Username -->
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" class="form-control form-control-lg" required>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+
+                    <label class="form-label">Password</label>
+
+                    <div class="position-relative">
+                        <input type="password" name="password" id="loginPassword"
+                               class="form-control form-control-lg pe-5" required>
+
+                        <i class="bi bi-eye-slash position-absolute top-50 end-0 translate-middle-y me-3"
+                           style="cursor:pointer;"
+                           id="toggleLoginPassword"></i>
+                    </div>
+
+                    <small class="text-danger d-none" id="loginError">
+                        Please fill in all required fields
+                    </small>
+
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="loginBtn">
+
+                    <span class="btn-text">Login</span>
+
+                    <span class="btn-loading d-none">
+                        <span class="spinner-border spinner-border-sm me-2"></span>
+                        Signing in...
+                    </span>
+
+                </button>
+                <a href="{% url 'password_reset' %}">
+                    Forgot Password?
+                </a>
+
+            </form>
+
+            <hr>
+
+            <p class="text-center mb-0">
+                Don't have an account?
+                <a href="{% url 'register' %}" class="fw-semibold">Register</a>
+            </p>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+const loginPassword = document.getElementById("loginPassword");
+const toggleLoginPassword = document.getElementById("toggleLoginPassword");
+
+const loginForm = document.getElementById("loginForm");
+const loginBtn = document.getElementById("loginBtn");
+
+const btnText = document.querySelector(".btn-text");
+const btnLoading = document.querySelector(".btn-loading");
+
+const loginError = document.getElementById("loginError");
+
+// 👁️ Toggle password (inline icon)
+toggleLoginPassword.addEventListener("click", function () {
+    const isHidden = loginPassword.type === "password";
+
+    loginPassword.type = isHidden ? "text" : "password";
+
+    this.classList.toggle("bi-eye");
+    this.classList.toggle("bi-eye-slash");
+});
+
+// 🚀 Loading state
+loginForm.addEventListener("submit", function (e) {
+
+    if (!loginForm.checkValidity()) {
+        e.preventDefault();
+        loginError.classList.remove("d-none");
+        return;
+    }
+
+    loginError.classList.add("d-none");
+
+    loginBtn.disabled = true;
+    btnText.classList.add("d-none");
+    btnLoading.classList.remove("d-none");
+});
+</script>
+
+{% endblock %}

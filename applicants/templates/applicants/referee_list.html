@@ -1,0 +1,51 @@
+{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
+<div class="container mt-4">
+  <h2>My Referees</h2>
+
+  <a href="{% url 'add_referee' %}" class="btn btn-success mb-3">
+    Add Referee
+  </a>
+
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Organization</th>
+        <th>Position</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Relationship</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ref in referees %}
+      <tr>
+        <td>{{ ref.name }}</td>
+        <td>{{ ref.organization }}</td>
+        <td>{{ ref.position }}</td>
+        <td>{{ ref.email }}</td>
+        <td>{{ ref.phone_number }}</td>
+        <td>{{ ref.relationship }}</td>
+        <td>
+          <a
+            href="{% url 'edit_referee' ref.id %}"
+            class="btn btn-warning btn-sm"
+            >Edit</a
+          >
+          <a
+            href="{% url 'delete_referee' ref.id %}"
+            class="btn btn-danger btn-sm"
+            >Delete</a
+          >
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7">No referees added.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
