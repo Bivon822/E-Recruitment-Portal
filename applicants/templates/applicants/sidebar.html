@@ -167,6 +167,12 @@
             
 
         </div>
+
+        <li class="nav-item">
+                    <a href="{% url 'my_offer_letter' %}" class="nav-link text-white">
+                        <i class="bi bi-file-earmark-text"></i> Offer Letter
+                    </a>
+                </li>
         <li>
             <a href="{% url 'logout' %}"
                 class="nav-link text-white d-flex justify-content-between {% if request.resolver_match.url_name == 'logout' %}active bg-danger{% endif %}">

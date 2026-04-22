@@ -70,7 +70,24 @@
               class="btn btn-sm btn-primary"
               >View</a
             >
+            <a href="{% url 'hr_delete_application' app.id %}" 
+              class="btn btn-sm btn-danger"
+              onclick="return confirm('Are you sure you want to delete this application?');">
+                Delete
+            </a>
+            {% if app.status == "selected" %}
+    <a href="{% url 'generate_offer_letter' app.id %}" class="btn btn-success btn-sm">
+        Offer
+    </a>
+{% else %}
+    <button class="btn btn-secondary btn-sm" disabled>
+        Not Eligible
+    </button>
+{% endif %}
           </td>
+          <td>
+
+</td>
         </tr>
         {% empty %}
         <tr>

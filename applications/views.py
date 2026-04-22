@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from applicants.models import ApplicantProfile
 from jobs.models import Job
-from .models import Application
+from .models import Application, OfferLetter
 from applicants.views import is_profile_complete
 from accounts.decorators import hr_required
 from django.db.models import Count
@@ -31,6 +31,12 @@ from .models import Interview
 from .forms import InterviewForm
 import json
 from django.http import JsonResponse
+from django.template.loader import get_template
+from xhtml2pdf import pisa
+from io import BytesIO
+from django.core.files.base import ContentFile
+from django.utils.timezone import now
+from django.core.mail import EmailMessage
 
 
 def send_application_email(application):
@@ -464,5 +470,64 @@ def export_applicant_pdf(request, id):
     doc.build(content)
 
     return response
+
+
+
+@hr_required
+def hr_delete_application(request, id):
+    application = get_object_or_404(Application, id=id)
+
+    application.delete()
+
+    messages.success(request, "Application deleted successfully.")
+
+    return redirect("hr_applicant_list")
+
+
+
+
+@hr_required
+def generate_offer_letter(request, id):
+
+    application = get_object_or_404(Application, id=id)
+
+    if application.status != "selected":
+        messages.error(request, "Only selected candidates can receive offers.")
+        return redirect("hr_applicant_list")
+
+    # Prevent duplicate
+    if hasattr(application, 'offer_letter'):
+        messages.warning(request, "Offer already generated.")
+        return redirect("hr_applicant_list")
+
+    template = get_template("applications/offer_letter_template.html")
+
+    html = template.render({
+        "application": application,
+        "today": now().date()
+    })
+
+    result = BytesIO()
+    pisa.CreatePDF(html, dest=result)
+
+    # Save file
+    offer = OfferLetter(application=application)
+    filename = f"offer_{application.id}.pdf"
+    offer.file.save(filename, ContentFile(result.getvalue()))
+    offer.save()
+
+    # Send email
+    email = EmailMessage(
+        subject="Offer of Employment",
+        body="Congratulations! Your offer letter is attached.",
+        to=[application.applicant.user.email],
+    )
+
+    email.attach(filename, result.getvalue(), 'application/pdf')
+    email.send()
+
+    messages.success(request, "Offer letter sent successfully.")
+
+    return redirect("hr_applicant_list")
 
 

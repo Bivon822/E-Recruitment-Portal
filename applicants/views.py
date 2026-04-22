@@ -508,3 +508,19 @@ def delete_certification(request, id):
     cert.delete()
     messages.warning(request, "Certification deleted successfully.")
     return redirect("certification_list")
+
+
+@login_required
+def my_offer_letter(request):
+
+    profile = get_object_or_404(ApplicantProfile, user=request.user)
+
+    application = Application.objects.filter(
+        applicant=profile,
+        status="selected"
+    ).first()
+
+    return render(request, "applicants/offer_letter.html", {
+        "application": application
+    })
+

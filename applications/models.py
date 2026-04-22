@@ -56,5 +56,28 @@ class Interview(models.Model):
     def __str__(self):
         return f"{self.application.applicant.user.username} - Interview"
     
+    
+
+class OfferLetter(models.Model):
+
+    STATUS_CHOICES = (
+        ('Pending', 'Pending'),
+        ('Accepted', 'Accepted'),
+        ('Declined', 'Declined'),
+    )
+
+    application = models.OneToOneField(
+        Application,
+        on_delete=models.CASCADE,
+        related_name="offer_letter"
+    )
+
+    file = models.FileField(upload_to="offer_letters/")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending')
+
+    issued_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Offer - {self.application.applicant.user.username}"
 
     

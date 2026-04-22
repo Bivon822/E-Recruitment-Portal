@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: "Times New Roman", serif;
+            line-height: 1.7;
+            font-size: 14px;
+            margin: 40px;
+            color: #000;
+        }
+
+        .header {
+            text-align: center;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            width: 80px;
+            margin-bottom: 10px;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 20px;
+            text-decoration: underline;
+        }
+
+        .content {
+            margin-top: 25px;
+        }
+
+        .section {
+            margin-top: 15px;
+        }
+
+        .footer {
+            margin-top: 50px;
+        }
+
+        .signature {
+            margin-top: 60px;
+        }
+
+        .highlight {
+            font-weight: bold;
+        }
+
+        .right {
+            text-align: right;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+
+    <!-- LOGO -->
+    <img src="{{ logo_path }}" class="logo">
+
+    <h2>PUBLIC SERVICE COMMISSION</h2>
+    <p>P.O. Box 30095-00100, Nairobi, Kenya</p>
+    <p>Email: info@psc.go.ke | Tel: +254 020 222 3901</p>
+
+</div>
+
+<!-- TITLE -->
+<div class="title">
+    OFFER OF EMPLOYMENT
+</div>
+
+<div class="content">
+
+    <!-- DATE & REF -->
+    <p class="right">
+        <strong>Date:</strong> {{ today }}<br>
+        <strong>Ref:</strong> PSC/{{ application.id }}/{{ today|date:"Y" }}
+    </p>
+
+    <!-- SALUTATION -->
+    <p>
+        <strong>{{ application.applicant.user.username }}</strong><br>
+    </p>
+
+    <p>Dear Sir/Madam,</p>
+
+    <!-- BODY -->
+    <div class="section">
+        <p>
+            Following your application and subsequent interview process, 
+            the Public Service Commission is pleased to offer you employment 
+            for the position of <span class="highlight">{{ application.job.title }}</span>.
+        </p>
+    </div>
+
+    <!-- JOB DETAILS -->
+    <div class="section">
+        <p><strong>Terms of Appointment:</strong></p>
+
+        <p>
+            <strong>Department:</strong> {{ application.job.department.name }}<br>
+            <strong>Duty Station:</strong> {{ application.job.location }}<br>
+            <strong>Employment Type:</strong> {{ application.job.employment_type }}<br>
+            <strong>Salary:</strong> {{ application.job.salary_range }}
+        </p>
+    </div>
+
+    <!-- INSTRUCTIONS -->
+    <div class="section">
+        <p>
+            You will be required to report to your assigned duty station within the period 
+            specified upon acceptance of this offer. Additional terms and conditions 
+            of service shall be communicated formally upon your confirmation.
+        </p>
+
+        <p>
+            Kindly confirm your acceptance of this offer by logging into the recruitment 
+            portal and selecting the appropriate response.
+        </p>
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+
+    <p>Yours faithfully,</p>
+
+    <div class="signature">
+        <p><strong>Human Resource Department</strong></p>
+        <p>Public Service Commission</p>
+    </div>
+
+</div>
+
+</body>
+</html>

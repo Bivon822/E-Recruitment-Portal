@@ -24,4 +24,5 @@ urlpatterns = [
     path("certifications/add/", views.add_certification, name="add_certification"),
     path("certifications/edit/<int:id>/", views.edit_certification, name="edit_certification"),
     path("certifications/delete/<int:id>/", views.delete_certification, name="delete_certification"),
+    path('offer-letter/', views.my_offer_letter, name='my_offer_letter'),
 ]

@@ -1,0 +1,40 @@
+{% extends "applicants/base_applicant.html" %}
+
+{% block applicant_content %}
+
+<div class="container mt-4">
+
+    <h3>My Offer Letter</h3>
+
+    {% if application and application.offer_letter %}
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+
+                <p>
+                    🎉 <strong>Congratulations!</strong> You have received an offer letter.
+                </p>
+
+                <p>
+                    <strong>Status:</strong> {{ application.offer_letter.status }}
+                </p>
+
+                <a href="{{ application.offer_letter.file.url }}" 
+                   class="btn btn-success">
+                    Download Offer Letter
+                </a>
+
+            </div>
+        </div>
+
+    {% else %}
+
+        <div class="alert alert-warning">
+            No offer letter available yet.
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
