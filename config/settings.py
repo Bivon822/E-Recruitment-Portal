@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'applications',
     'departments',
     'dashboard',
+    'chatbot',
 
     'crispy_forms',
     'crispy_bootstrap5',

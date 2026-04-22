@@ -57,6 +57,27 @@
 
       {% block content %} {% endblock %}
     </div>
+        <!-- CHAT BUTTON -->
+    <button id="chatToggle" class="btn btn-success position-fixed bottom-0 end-0 m-4">
+        💬 Chat
+    </button>
+
+    <!-- CHAT BOX -->
+    <div id="chatBox" class="card shadow" style="width:300px; position:fixed; bottom:80px; right:20px; display:none;">
+        
+        <div class="card-header bg-success text-white">
+            Assistant
+        </div>
+
+        <div class="card-body" id="chatMessages" style="height:250px; overflow-y:auto;">
+            <p><strong>Bot:</strong> Hi 👋 I can help you with jobs, applications, or account issues.</p>
+        </div>
+
+        <div class="card-footer">
+            <input type="text" id="chatInput" class="form-control" placeholder="Type...">
+        </div>
+
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -69,5 +90,37 @@
         toastList.forEach((toast) => toast.show());
       });
     </script>
+    <script>
+const chatToggle = document.getElementById("chatToggle");
+const chatBox = document.getElementById("chatBox");
+
+chatToggle.onclick = () => {
+    chatBox.style.display = chatBox.style.display === "none" ? "block" : "none";
+};
+
+document.getElementById("chatInput").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        let message = this.value;
+
+        fetch("/chatbot/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}"
+            },
+            body: JSON.stringify({message: message})
+        })
+        .then(res => res.json())
+        .then(data => {
+            let chat = document.getElementById("chatMessages");
+
+            chat.innerHTML += `<p><strong>You:</strong> ${message}</p>`;
+            chat.innerHTML += `<p><strong>Bot:</strong> ${data.reply}</p>`;
+
+            this.value = "";
+        });
+    }
+});
+</script>
   </body>
 </html>
