@@ -76,7 +76,27 @@
               <td>{{ application.job.department }}</td>
 
               <td>
-                <span class="badge bg-info"> {{ application.status }} </span>
+                  {% if application.status == "pending" %}
+                      <span class="badge bg-secondary">Pending</span>
+
+                  {% elif application.status == "under_review" %}
+                      <span class="badge bg-info text-dark">Under Review</span>
+
+                  {% elif application.status == "shortlisted" %}
+                      <span class="badge bg-primary">Shortlisted</span>
+
+                  {% elif application.status == "interview" %}
+                      <span class="badge bg-warning text-dark">Interview</span>
+
+                  {% elif application.status == "selected" %}
+                      <span class="badge bg-success">Selected</span>
+
+                  {% elif application.status == "rejected" %}
+                      <span class="badge bg-danger">Rejected</span>
+
+                  {% else %}
+                      <span class="badge bg-dark">{{ application.status }}</span>
+                  {% endif %}
               </td>
 
               <td>{{ application.applied_at|date:"M d, Y" }}</td>
