@@ -1,10 +1,15 @@
-from django.shortcuts import redirect
-from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+
 
 def hr_required(view_func):
+
+    @login_required
     def wrapper(request, *args, **kwargs):
-        if request.user.role not in ['hr', 'admin']:
-            messages.error(request, "You are not authorized to access this page.")
-            return redirect('login')
+
+        if not request.user.is_staff:
+            raise PermissionDenied  
+
         return view_func(request, *args, **kwargs)
+
     return wrapper

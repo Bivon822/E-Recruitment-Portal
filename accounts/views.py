@@ -3,6 +3,8 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from applicants.models import ApplicantProfile
+from accounts.decorators import hr_required
+from .forms import HRUserCreateForm
 
 User = get_user_model()
 
@@ -90,6 +92,29 @@ def user_login(request):
             return redirect("login")
 
     return render(request, "accounts/login.html")
+
+
+
+@hr_required
+def create_hr_user(request):
+
+    if request.method == "POST":
+        form = HRUserCreateForm(request.POST)
+
+        if form.is_valid():
+            user = form.save()
+            print("USER CREATED:", user.username)  # DEBUG
+
+            messages.success(request, "New HR/Admin created successfully.")
+            return redirect("hr_dashboard")
+
+        else:
+            print("FORM ERRORS:", form.errors)  # DEBUG
+
+    else:
+        form = HRUserCreateForm()
+
+    return render(request, "accounts/create_hr_user.html", {"form": form})
     
 
 
