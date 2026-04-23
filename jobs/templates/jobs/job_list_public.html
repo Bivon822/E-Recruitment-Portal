@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <h3 class="fw-bold mb-4">All Available Jobs</h3>
+
+    <div class="row">
+        {% for job in jobs %}
+
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body d-flex flex-column">
+
+                    <h5 class="fw-semibold">{{ job.title }}</h5>
+
+                    <p class="text-muted small mb-2">
+                        <strong>{{ job.department.name }}</strong> • {{ job.location }}
+                    </p>
+
+                    <p class="small text-muted mb-3">
+                        Deadline:
+                        <span class="badge bg-light text-dark border">
+                            {{ job.application_deadline|date:"M d, Y" }}
+                        </span>
+                    </p>
+
+                    <div class="mt-auto">
+                        <a href="{% url 'job_detail' job.id %}"
+                           class="btn btn-success btn-sm w-100">
+                            View Details
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        {% empty %}
+        <p class="text-muted">No jobs available at the moment.</p>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,80 +1,140 @@
-{% extends "base.html" %} {% block content %}
+{% extends "base.html" %}
+{% block content %}
 
 <!-- HERO SECTION -->
+<div class="bg-success text-white py-5">
+  <div class="container">
+    <div class="row align-items-center">
 
-<div class="bg-primary text-white text-center p-5">
-  <h1>E-Recruitment Portal</h1>
-  <p class="lead">Apply for jobs easily and track your applications online.</p>
+      <div class="col-md-6">
+        <h1 class="fw-bold mb-3">Find Your Dream Job</h1>
+        <p class="lead">
+          Apply for public service positions, track applications, and grow your career.
+        </p>
 
-  <a href="{% url 'job_list' %}" class="btn btn-light btn-lg mt-3">
-    Browse Available Jobs
-  </a>
-</div>
+        <div class="mt-4">
+          <a href="{% url 'job_list' %}" class="btn btn-light btn-lg me-2">
+            Browse Jobs
+          </a>
 
-<!-- ABOUT SECTION -->
+          {% if not user.is_authenticated %}
+          <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg">
+            Get Started
+          </a>
+          {% endif %}
+        </div>
+      </div>
 
-<div class="container mt-5">
-  <div class="row">
-    <div class="col-md-6">
-      <h3>About the Recruitment Portal</h3>
+      <div class="col-md-6 text-center mt-4 mt-md-0">
+        <img src="https://via.placeholder.com/500x350"
+             class="img-fluid rounded shadow-sm">
+      </div>
 
-      <p>
-        This portal allows applicants to apply for public service positions
-        online. You can browse job openings, submit applications, and track your
-        application status in real time.
-      </p>
-    </div>
-
-    <div class="col-md-6">
-      <img src="https://via.placeholder.com/500x300" class="img-fluid" />
     </div>
   </div>
 </div>
 
-<!-- CALL TO ACTION -->
+<!-- FEATURES -->
+<div class="container mt-5">
+  <div class="row text-center">
 
-<div class="container mt-5 text-center">
-  <h3>Start Your Career in Public Service</h3>
+    <div class="col-md-4 mb-4">
+      <div class="p-4 shadow-sm border rounded-3 h-100">
+        <i class="bi bi-search fs-2 text-success"></i>
+        <h5 class="mt-3">Search Jobs</h5>
+        <p class="text-muted small">
+          Easily browse available job opportunities across departments.
+        </p>
+      </div>
+    </div>
 
-  <p>Create an account and apply for jobs today.</p>
+    <div class="col-md-4 mb-4">
+      <div class="p-4 shadow-sm border rounded-3 h-100">
+        <i class="bi bi-send-check fs-2 text-success"></i>
+        <h5 class="mt-3">Apply Online</h5>
+        <p class="text-muted small">
+          Submit applications quickly with a complete profile.
+        </p>
+      </div>
+    </div>
 
-  <a href="{% url 'register' %}" class="btn btn-success m-2">
-    Create Account
-  </a>
+    <div class="col-md-4 mb-4">
+      <div class="p-4 shadow-sm border rounded-3 h-100">
+        <i class="bi bi-graph-up fs-2 text-success"></i>
+        <h5 class="mt-3">Track Progress</h5>
+        <p class="text-muted small">
+          Monitor your application status in real time.
+        </p>
+      </div>
+    </div>
 
-  <a href="{% url 'login' %}" class="btn btn-outline-primary m-2"> Login </a>
+  </div>
 </div>
 
 <!-- LATEST JOBS -->
-
 <div class="container mt-5">
-  <h3 class="mb-4">Latest Job Openings</h3>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold">Latest Job Openings</h4>
+
+    <a href="{% url 'job_list' %}" class="btn btn-outline-success btn-sm">
+      View All
+    </a>
+  </div>
 
   <div class="row">
     {% for job in jobs %}
 
     <div class="col-md-4 mb-4">
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <h5 class="card-title">{{ job.title }}</h5>
+      <div class="card shadow-sm border-0 h-100 hover-shadow">
 
-          <p><strong>Department:</strong> {{ job.department }}</p>
+        <div class="card-body d-flex flex-column">
 
-          <p><strong>Location:</strong> {{ job.location }}</p>
+          <h5 class="fw-semibold">{{ job.title }}</h5>
 
-          <p><strong>Deadline:</strong> {{ job.application_deadline }}</p>
+          <p class="text-muted small mb-2">
+            <strong>{{ job.department.name }}</strong> • {{ job.location }}
+          </p>
 
-          <a
-            href="{% url 'job_detail' job.id %}"
-            class="btn btn-primary btn-sm"
-          >
-            View Details
-          </a>
+          <p class="small text-muted mb-3">
+            Deadline:
+            <span class="badge bg-light text-dark border">
+              {{ job.application_deadline|date:"M d, Y" }}
+            </span>
+          </p>
+
+          <div class="mt-auto">
+            <a href="{% url 'job_detail' job.id %}"
+               class="btn btn-success btn-sm w-100">
+              View Details
+            </a>
+          </div>
+
         </div>
+
       </div>
     </div>
 
     {% endfor %}
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="bg-light py-5 mt-5">
+  <div class="container text-center">
+    <h4 class="fw-bold">Start Your Career Today</h4>
+    <p class="text-muted">
+      Create your account and apply for opportunities that match your skills.
+    </p>
+
+    {% if not user.is_authenticated %}
+    <a href="{% url 'register' %}" class="btn btn-success me-2">
+      Create Account
+    </a>
+
+    <a href="{% url 'login' %}" class="btn btn-outline-success">
+      Login
+    </a>
+    {% endif %}
   </div>
 </div>
 

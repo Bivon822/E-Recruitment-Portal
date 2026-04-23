@@ -10,11 +10,26 @@
 
   <hr />
 
-  <h4>Description</h4>
+  <h5 class="fw-semibold mb-3">Job Description</h5>
   <p>{{ job.description }}</p>
 
-  <h4>Requirements</h4>
-  <p>{{ job.requirements }}</p>
+  <hr />
+
+  <h5 class="fw-semibold mb-3">Responsibilities</h5>
+  <ol class="ps-3">
+    {% for item in job.responsibilities.splitlines %} {% if item %}
+    <li class="mb-1">{{ item }}</li>
+    {% endif %} {% endfor %}
+  </ol>
+
+  <hr />
+
+  <h5 class="fw-semibold mb-3">Requirements</h5>
+  <ol class="ps-3">
+    {% for item in job.requirements.splitlines %} {% if item %}
+    <li class="mb-1">{{ item }}</li>
+    {% endif %} {% endfor %}
+  </ol>
 
   <hr />
 

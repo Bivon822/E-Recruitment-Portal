@@ -21,7 +21,10 @@ def home(request):
 
 def job_list(request):
     jobs = Job.objects.filter(is_active=True).order_by('-posted_at')
-    return render(request, "jobs/job_list.html", {"jobs": jobs})
+    if request.user.is_authenticated:
+        return render(request, "jobs/job_list.html", {"jobs": jobs})
+    else:
+        return render(request, "jobs/job_list_public.html", {"jobs": jobs})
 
 
 def job_detail(request, job_id):
