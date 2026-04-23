@@ -192,7 +192,7 @@ def apply_job(request, job_id):
     # Prevent duplicate application
     if Application.objects.filter(applicant=profile, job=job).exists():
         messages.warning(request, "You have already applied for this job.")
-        return redirect("job_detail", pk=job.id)
+        return redirect("job_detail", job_id=job.id)
 
     # CREATE APPLICATION (UNCHANGED)
     application = Application.objects.create(
