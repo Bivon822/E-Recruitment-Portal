@@ -19,14 +19,24 @@ def home(request):
     return render(request, "home.html", {"jobs": jobs})
 
 
+
 def job_list(request):
 
-    jobs = Job.objects.filter(is_active=True).order_by('-posted_at')
+    jobs_list = Job.objects.filter(is_active=True).order_by('-posted_at')
+
+    paginator = Paginator(jobs_list, 6)
+
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
 
     if request.user.is_authenticated:
-        return render(request, "jobs/job_list.html", {"jobs": jobs})
+        return render(request, "jobs/job_list.html", {
+            "page_obj": page_obj
+        })
     else:
-        return render(request, "jobs/job_list_public.html", {"jobs": jobs})
+        return render(request, "jobs/job_list_public.html", {
+            "page_obj": page_obj
+        })
 
 
 def job_detail(request, job_id):
@@ -52,20 +62,25 @@ def job_detail(request, job_id):
 
 
 # ================= HR JOBS ================= #
+from django.core.paginator import Paginator
+from django.db.models import Q
 
 @hr_required
 def hr_job_list(request):
-    query = request.GET.get("q")
-    jobs = Job.objects.all().order_by("-posted_at")
+
+    query = request.GET.get("q", "")
+
+    jobs_list = Job.objects.all().order_by("-posted_at")
 
     if query:
-        jobs = jobs.filter(
+        jobs_list = jobs_list.filter(
             Q(title__icontains=query) |
             Q(location__icontains=query) |
             Q(department__name__icontains=query)
         )
 
-    paginator = Paginator(jobs, 5)
+    paginator = Paginator(jobs_list, 5)
+
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
 
