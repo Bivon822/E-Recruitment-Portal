@@ -212,16 +212,23 @@
                 </a>
 
                 <ul class="dropdown-menu dropdown-menu-end shadow">
-                {% for note in notifications %}
-                    {% if not note.is_read %}
-                    <li>
-                        <a href="{% url 'open_notification' note.id %}" 
-                          class="dropdown-item small">
-                            {{ note.message }}
-                        </a>
-                    </li>
-                    {% endif %}
-                {% endfor %}
+               {% for note in notifications %}
+                  {% if not note.is_read %}
+                  <li>
+                      <a href="{% url 'open_notification' note.id %}" 
+                        class="dropdown-item">
+
+                          <div class="small">
+                              {{ note.message }}
+                          </div>
+
+                          <div class="text-muted small" title="{{ note.created_at }}">
+                              {{ note.created_at|timesince }} ago
+                          </div>
+                      </a>
+                  </li>
+                  {% endif %}
+              {% endfor %}
 
                 {% if unread_count == 0 %}
                 <li>
