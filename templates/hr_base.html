@@ -215,11 +215,9 @@
                 {% for note in notifications %}
                     {% if not note.is_read %}
                     <li>
-                        <a href="{% url 'applicant_detail' note.application.id %}" 
+                        <a href="{% url 'open_notification' note.id %}" 
                           class="dropdown-item small">
-
                             {{ note.message }}
-
                         </a>
                     </li>
                     {% endif %}

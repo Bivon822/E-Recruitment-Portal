@@ -254,8 +254,6 @@ def apply_job(request, job_id):
 
 
 
-from django.contrib.auth.decorators import login_required
-
 @login_required
 def mark_notifications_read(request):
 
@@ -266,6 +264,16 @@ def mark_notifications_read(request):
 
     return redirect(request.META.get('HTTP_REFERER', 'hr_dashboard'))
 
+
+@login_required
+def open_notification(request, id):
+
+    notification = get_object_or_404(Notification, id=id)
+
+    notification.is_read = True
+    notification.save()
+
+    return redirect("applicant_detail", id=notification.application.id)
 
 @hr_required
 def hr_dashboard(request):

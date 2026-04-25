@@ -16,4 +16,5 @@ urlpatterns = [
     path('hr/delete-application/<int:id>/', views.hr_delete_application, name='hr_delete_application'),
     path('hr/offer-letter/<int:id>/', views.generate_offer_letter, name='generate_offer_letter'),
     path('notifications/read/', views.mark_notifications_read, name='mark_notifications_read'),
+    path('notification/<int:id>/', views.open_notification, name='open_notification'),
 ]
