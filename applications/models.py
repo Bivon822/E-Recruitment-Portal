@@ -1,6 +1,7 @@
 from django.db import models
 from applicants.models import ApplicantProfile
 from jobs.models import Job
+from django.conf import settings
 
 
 class Application(models.Model):
@@ -55,6 +56,23 @@ class Interview(models.Model):
 
     def __str__(self):
         return f"{self.application.applicant.user.username} - Interview"
+    
+
+
+class Notification(models.Model):
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    message = models.TextField()
+    application = models.ForeignKey(
+        "Application",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True
+    )
+
+    is_read = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField(auto_now_add=True)
     
     
 

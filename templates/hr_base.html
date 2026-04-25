@@ -85,12 +85,12 @@
         width: 100%;
       }
       .navbar {
-          border-bottom: 1px solid #e9ecef;
-          position: ;
+        border-bottom: 1px solid #e9ecef;
+        position:;
       }
 
       .dropdown-menu {
-          border-radius: 10px;
+        border-radius: 10px;
       }
 
       /* FOOTER */
@@ -155,10 +155,10 @@
             </a>
           </li>
           <li class="nav-item">
-    <a href="{% url 'create_hr_user' %}" class="nav-link text-white">
-        Add HR/Admin
-    </a>
-</li>
+            <a href="{% url 'create_hr_user' %}" class="nav-link text-white">
+              Add HR/Admin
+            </a>
+          </li>
         </ul>
 
         <!-- LOGOUT -->
@@ -175,120 +175,112 @@
 
       <!-- MAIN CONTENT -->
 
-<div class="main-content p-0">
-
-<!-- TOP NAVBAR -->
-<nav class="navbar navbar-expand-lg bg-white shadow-sm px-4" style="height: 60px;">
-
-    <div class="container-fluid">
-
-        <!-- LEFT -->
-        <div class="d-flex align-items-center gap-3">
-
-            <!-- MENU BUTTON (for future mobile use) -->
-            <button class="btn btn-light d-lg-none" onclick="toggleSidebar()">
+      <div class="main-content p-0">
+        <!-- TOP NAVBAR -->
+        <nav
+          class="navbar navbar-expand-lg bg-white shadow-sm px-4"
+          style="height: 60px"
+        >
+          <div class="container-fluid">
+            <!-- LEFT -->
+            <div class="d-flex align-items-center gap-3">
+              <!-- MENU BUTTON (for future mobile use) -->
+              <button class="btn btn-light d-lg-none" onclick="toggleSidebar()">
                 <i class="bi bi-list"></i>
-            </button>
-
-            <span class="fw-semibold">HR Dashboard</span>
-
-        </div>
-
-        <!-- RIGHT -->
-        <div class="d-flex align-items-center gap-3">
-
-            <!-- NOTIFICATIONS -->
-            <div class="dropdown">
-                  <button class="btn btn-light position-relative" data-bs-toggle="dropdown">
-                      <i class="bi bi-bell"></i>
-
-                  {% if notification_count > 0 %}
-                  <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                      {{ notification_count }}
-                  </span>
-                  {% endif %}
               </button>
 
-              <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="width: 300px;">
+              <span class="fw-semibold">HR Dashboard</span>
+            </div>
 
-                  <li class="dropdown-header">Notifications</li>
+            <!-- RIGHT -->
+            <div class="d-flex align-items-center gap-3">
+              <li class="nav-item dropdown">
+                <a
+                  class="nav-link position-relative"
+                  data-bs-toggle="dropdown"
+                  href="#"
+                >
+                  <i class="bi bi-bell"></i>
 
-                  <!-- NEW APPLICATIONS -->
-                  {% for app in new_applications %}
-                  <li>
-                      <a class="dropdown-item small" href="#">
-                          <strong>{{ app.applicant.user.username }}</strong> applied for
-                          {{ app.job.title }}
-                      </a>
-                  </li>
-                  {% endfor %}
-
-                  <!-- UPCOMING INTERVIEWS -->
-                  {% for interview in upcoming_interviews %}
-                  <li>
-                      <a class="dropdown-item small" href="#">
-                          Interview: {{ interview.application.applicant.user.username }}<br>
-                          <small class="text-muted">
-                              {{ interview.interview_date|date:"M d, H:i" }}
-                          </small>
-                      </a>
-                  </li>
-                  {% endfor %}
-
-                  {% if not new_applications and not upcoming_interviews %}
-                  <li class="text-center text-muted p-2">
-                      No notifications
-                  </li>
+                  {% if unread_count > 0 %}
+                  <span
+                    class="badge bg-danger position-absolute top-0 start-100 translate-middle"
+                  >
+                    {{ unread_count }}
+                  </span>
                   {% endif %}
+                </a>
 
-              </ul>
-              ```
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                {% for note in notifications %}
+                    {% if not note.is_read %}
+                    <li>
+                        <a href="{% url 'applicant_detail' note.application.id %}" 
+                          class="dropdown-item small">
 
-              </div>
+                            {{ note.message }}
 
+                        </a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
 
-            <!-- USER DROPDOWN -->
-            <div class="dropdown">
-                <button class="btn btn-light dropdown-toggle d-flex align-items-center gap-2"
-                        data-bs-toggle="dropdown">
+                {% if unread_count == 0 %}
+                <li>
+                    <span class="dropdown-item text-muted text-center">
+                        No new notifications
+                    </span>
+                </li>
+                {% endif %}
 
-                    <i class="bi bi-person-circle fs-5"></i>
+                  <li><hr class="dropdown-divider" /></li>
 
-                    <span>{{ request.user.username }}</span>
+                  <li>
+                    <a
+                      href="{% url 'mark_notifications_read' %}"
+                      class="dropdown-item text-center text-success"
+                    >
+                      Mark all as read
+                    </a>
+                  </li>
+                </ul>
+              </li>
+
+              <!-- USER DROPDOWN -->
+              <div class="dropdown">
+                <button
+                  class="btn btn-light dropdown-toggle d-flex align-items-center gap-2"
+                  data-bs-toggle="dropdown"
+                >
+                  <i class="bi bi-person-circle fs-5"></i>
+
+                  <span>{{ request.user.username }}</span>
                 </button>
 
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                  <li>
+                    <a class="dropdown-item" href="#"> Profile </a>
+                  </li>
 
-                    <li>
-                        <a class="dropdown-item" href="#">
-                            Profile
-                        </a>
-                    </li>
+                  <li><hr class="dropdown-divider" /></li>
 
-                    <li><hr class="dropdown-divider"></li>
-
-                    <li>
-                        <a class="dropdown-item text-danger" href="{% url 'logout' %}">
-                            Logout
-                        </a>
-                    </li>
-
+                  <li>
+                    <a
+                      class="dropdown-item text-danger"
+                      href="{% url 'logout' %}"
+                    >
+                      Logout
+                    </a>
+                  </li>
                 </ul>
+              </div>
             </div>
+          </div>
+        </nav>
 
-        </div>
-
-    </div>
-
-</nav>
-
-<!-- PAGE CONTENT -->
-<div class="p-4">
-    {% block content %}{% endblock %}
-</div>
-
-</div>
-
+        <!-- PAGE CONTENT -->
+        <div class="p-4">{% block content %}{% endblock %}</div>
+      </div>
     </div>
 
     <!-- TOASTS -->

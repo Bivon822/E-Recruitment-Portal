@@ -37,6 +37,10 @@ from io import BytesIO
 from django.core.files.base import ContentFile
 from django.utils.timezone import now
 from django.core.mail import EmailMessage
+from .models import Notification
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 
 def send_application_email(application):
@@ -200,6 +204,22 @@ def apply_job(request, job_id):
         job=job
     )
 
+    # ===============================
+    # NEW: CREATE HR NOTIFICATION
+    # ===============================
+    try:
+        hr_users = User.objects.filter(is_staff=True)
+
+        for hr in hr_users:
+           Notification.objects.create(
+            user=hr,
+            message=f"New application for '{job.title}' by {request.user.username}",
+            application=application   
+        )
+    except Exception as e:
+        print("Notification failed:", e)
+    # ===============================
+
     # SEND EMAIL (NEW - DOES NOT AFFECT LOGIC)
     try:
         subject = f"Application Received - {job.title}"
@@ -232,6 +252,19 @@ def apply_job(request, job_id):
 
     return redirect("applicant_dashboard")
 
+
+
+from django.contrib.auth.decorators import login_required
+
+@login_required
+def mark_notifications_read(request):
+
+    Notification.objects.filter(
+        user=request.user,
+        is_read=False
+    ).update(is_read=True)
+
+    return redirect(request.META.get('HTTP_REFERER', 'hr_dashboard'))
 
 
 @hr_required

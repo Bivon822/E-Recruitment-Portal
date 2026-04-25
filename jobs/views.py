@@ -10,6 +10,7 @@ from applicants.models import ApplicantProfile
 
 from .models import Job, Department
 from .forms import JobForm, DepartmentForm
+from applications.models import Notification
 
 
 # ================= PUBLIC ================= #
@@ -62,8 +63,7 @@ def job_detail(request, job_id):
 
 
 # ================= HR JOBS ================= #
-from django.core.paginator import Paginator
-from django.db.models import Q
+
 
 @hr_required
 def hr_job_list(request):
@@ -192,5 +192,20 @@ def hr_delete_department(request, id):
         "department": department
     })
 
+@hr_required
+def hr_dashboard(request):
 
+    notifications = Notification.objects.filter(
+        user=request.user
+    ).order_by('-applied_at ')[:5]
+
+    unread_count = Notification.objects.filter(
+        user=request.user,
+        is_read=False
+    ).count()
+
+    return render(request, "jobs/hr_dashboard.html", {
+        "notifications": notifications,
+        "unread_count": unread_count
+    })
     

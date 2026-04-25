@@ -15,4 +15,5 @@ urlpatterns = [
     path("hr/calendar/events/", views.interview_events, name="interview_events"),
     path('hr/delete-application/<int:id>/', views.hr_delete_application, name='hr_delete_application'),
     path('hr/offer-letter/<int:id>/', views.generate_offer_letter, name='generate_offer_letter'),
+    path('notifications/read/', views.mark_notifications_read, name='mark_notifications_read'),
 ]
