@@ -4,7 +4,7 @@
 
 <div class="container mt-4">
 
-    <h3>My Offer Letter</h3>
+    <h3 class="fw-bold mb-3">My Offer Letter</h3>
 
     {% if application and application.offer_letter %}
 
@@ -15,14 +15,67 @@
                     🎉 <strong>Congratulations!</strong> You have received an offer letter.
                 </p>
 
+                <!-- STATUS WITH COLORS -->
                 <p>
-                    <strong>Status:</strong> {{ application.offer_letter.status }}
+                    <strong>Status:</strong>
+
+                    {% if application.offer_letter.status == "Pending" %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+
+                    {% elif application.offer_letter.status == "Accepted" %}
+                        <span class="badge bg-success">Accepted</span>
+
+                    {% elif application.offer_letter.status == "Declined" %}
+                        <span class="badge bg-danger">Declined</span>
+                    {% endif %}
                 </p>
 
+                <!-- ISSUE DATE -->
+                <p>
+                    <strong>Issued On:</strong> 
+                    {{ application.offer_letter.issued_at|date:"M d, Y" }}
+                </p>
+
+                <hr>
+
+                <!-- DOWNLOAD -->
                 <a href="{{ application.offer_letter.file.url }}" 
-                   class="btn btn-success">
+                   class="btn btn-success mb-3"
+                   target="_blank">
                     Download Offer Letter
                 </a>
+
+                <!-- ACCEPT / DECLINE -->
+                {% if application.offer_letter.status == "Pending" %}
+
+                <form method="POST" action="{% url 'respond_offer' application.offer_letter.id %}">
+                    {% csrf_token %}
+
+                    <button name="action" value="accept" 
+                            class="btn btn-success me-2">
+                        Accept Offer
+                    </button>
+
+                    <button name="action" value="decline" 
+                            class="btn btn-danger">
+                        Decline Offer
+                    </button>
+
+                </form>
+
+                {% elif application.offer_letter.status == "Accepted" %}
+
+                <div class="alert alert-success mt-3">
+                    You have accepted this offer. HR will contact you soon.
+                </div>
+
+                {% elif application.offer_letter.status == "Declined" %}
+
+                <div class="alert alert-danger mt-3">
+                    You have declined this offer.
+                </div>
+
+                {% endif %}
 
             </div>
         </div>

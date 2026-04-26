@@ -1,9 +1,9 @@
-{% extends "hr_base.html" %} {% block content %}
+{% extends "hr_base.html" %} 
+{% block content %}
 
 <h2 class="mb-4">Applicant Profile</h2>
 
 <!-- BASIC INFO -->
-
 <div class="card mb-4 shadow-sm">
   <div class="card-body">
     <h5>Personal Information</h5>
@@ -13,23 +13,69 @@
     <p><strong>County:</strong> {{ profile.county }}</p>
     <p><strong>Gender:</strong> {{ profile.gender }}</p>
 
+    <!-- 🎯 APPLICATION STATUS -->
+    <p>
+      <strong>Application Status:</strong>
+
+      {% if application.status == "selected" %}
+        <span class="badge bg-success">Selected</span>
+      {% elif application.status == "shortlisted" %}
+        <span class="badge bg-info text-dark">Shortlisted</span>
+      {% elif application.status == "interview" %}
+        <span class="badge bg-warning text-dark">Interview</span>
+      {% elif application.status == "rejected" %}
+        <span class="badge bg-danger">Rejected</span>
+      {% else %}
+        <span class="badge bg-secondary">{{ application.status }}</span>
+      {% endif %}
+    </p>
+
     <p>
       <strong>CV:</strong>
       {% if profile.cv %}
-      <a
-        href="{{ profile.cv.url }}"
-        target="_blank"
-        class="btn btn-success btn-sm"
-      >
+      <a href="{{ profile.cv.url }}" target="_blank" class="btn btn-success btn-sm">
         Download CV
       </a>
-      {% else %} No CV uploaded {% endif %}
+      {% else %}
+      No CV uploaded
+      {% endif %}
     </p>
   </div>
 </div>
 
-<!-- EDUCATION -->
+<!-- 📨 OFFER LETTER (NEW SECTION) -->
+<div class="card mb-4 shadow-sm">
+  <div class="card-body">
+    <h5>Offer Letter</h5>
 
+    {% if application.offer_letter %}
+
+      <p>
+        <strong>Status:</strong>
+
+        {% if application.offer_letter.status == "Pending" %}
+          <span class="badge bg-warning text-dark">Pending</span>
+        {% elif application.offer_letter.status == "Accepted" %}
+          <span class="badge bg-success">Accepted</span>
+        {% elif application.offer_letter.status == "Declined" %}
+          <span class="badge bg-danger">Declined</span>
+        {% endif %}
+      </p>
+
+      <a href="{{ application.offer_letter.file.url }}" 
+         target="_blank"
+         class="btn btn-primary btn-sm">
+        View Offer Letter
+      </a>
+
+    {% else %}
+      <p class="text-muted">No offer letter generated yet.</p>
+    {% endif %}
+
+  </div>
+</div>
+
+<!-- EDUCATION -->
 <div class="card mb-4 shadow-sm">
   <div class="card-body">
     <h5>Education</h5>
@@ -45,7 +91,6 @@
       </thead>
       <tbody>
         {% for edu in educations %}
-
         <tr>
           <td>{{ edu.institution }}</td>
           <td>{{ edu.course }}</td>
@@ -63,13 +108,11 @@
 </div>
 
 <!-- EXPERIENCE -->
-
 <div class="card mb-4 shadow-sm">
   <div class="card-body">
     <h5>Work Experience</h5>
 
     {% for exp in experiences %}
-
     <div class="mb-3">
       <strong>{{ exp.position }}</strong> - {{ exp.company }}<br />
       <small>{{ exp.start_date }} to {{ exp.end_date }}</small>
@@ -82,7 +125,6 @@
 </div>
 
 <!-- CERTIFICATIONS -->
-
 <div class="card mb-4 shadow-sm">
   <div class="card-body">
     <h5>Certifications</h5>
@@ -90,8 +132,8 @@
     <ul>
       {% for cert in certifications %}
       <li>
-        {{ cert.course_name }} - {{ cert.institution }} ({{ cert.year_completed
-        }}) {% if cert.certificate_file %}
+        {{ cert.course_name }} - {{ cert.institution }} ({{ cert.year_completed }})
+        {% if cert.certificate_file %}
         <a href="{{ cert.certificate_file.url }}" target="_blank">View</a>
         {% endif %}
       </li>
@@ -103,22 +145,15 @@
 </div>
 
 <!-- DOCUMENTS -->
-
 <div class="card mb-4 shadow-sm">
   <div class="card-body">
     <h5>Documents</h5>
 
     <ul class="list-group">
       {% for doc in documents %}
-
       <li class="list-group-item d-flex justify-content-between">
         {{ doc.document_type }}
-
-        <a
-          href="{{ doc.file.url }}"
-          target="_blank"
-          class="btn btn-sm btn-outline-primary"
-        >
+        <a href="{{ doc.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
           Download
         </a>
       </li>
@@ -130,13 +165,11 @@
 </div>
 
 <!-- REFEREES -->
-
 <div class="card mb-4 shadow-sm">
   <div class="card-body">
     <h5>Referees</h5>
 
     {% for ref in referees %}
-
     <div class="mb-3">
       <strong>{{ ref.name }}</strong><br />
       {{ ref.organization }} - {{ ref.position }}<br />
@@ -150,109 +183,58 @@
 </div>
 
 <!-- STATUS UPDATE -->
-
 <div class="card shadow-sm">
   <div class="card-body">
     <h5>Update Application Status</h5>
 
-    <form
-      method="POST"
-      action="{% url 'update_application_status' application.id %}"
-    >
+    <form method="POST" action="{% url 'update_application_status' application.id %}">
       {% csrf_token %}
 
+      <!--FIXED SELECT -->
       <select name="status" class="form-select mb-2">
-        <option
-          value="submitted"
-          {%
-          if
-          application.status=""
-          ="submitted"
-          %}selected{%
-          endif
-          %}
-        >
+
+        <option value="submitted" {% if application.status == "submitted" %}selected{% endif %}>
           Submitted
         </option>
-        <option
-          value="under_review"
-          {%
-          if
-          application.status=""
-          ="under_review"
-          %}selected{%
-          endif
-          %}
-        >
+
+        <option value="under_review" {% if application.status == "under_review" %}selected{% endif %}>
           Under Review
         </option>
-        <option
-          value="shortlisted"
-          {%
-          if
-          application.status=""
-          ="shortlisted"
-          %}selected{%
-          endif
-          %}
-        >
+
+        <option value="shortlisted" {% if application.status == "shortlisted" %}selected{% endif %}>
           Shortlisted
         </option>
-        <option
-          value="interview"
-          {%
-          if
-          application.status=""
-          ="interview"
-          %}selected{%
-          endif
-          %}
-        >
+
+        <option value="interview" {% if application.status == "interview" %}selected{% endif %}>
           Interview
         </option>
-        <option
-          value="selected"
-          {%
-          if
-          application.status=""
-          ="selected"
-          %}selected{%
-          endif
-          %}
-        >
+
+        <option value="selected" {% if application.status == "selected" %}selected{% endif %}>
           Selected
         </option>
-        <option
-          value="rejected"
-          {%
-          if
-          application.status=""
-          ="rejected"
-          %}selected{%
-          endif
-          %}
-        >
+
+        <option value="rejected" {% if application.status == "rejected" %}selected{% endif %}>
           Rejected
         </option>
+
       </select>
 
-      <div>
-        <button type="submit" class="btn btn-primary">Update Status</button>
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="submit" class="btn btn-primary">
+          Update Status
+        </button>
 
-        <a
-          href="{% url 'export_applicant_pdf' application.id %}"
-          class="btn btn-dark mb-3"
-        >
+        <a href="{% url 'export_applicant_pdf' application.id %}" 
+           class="btn btn-dark">
           Download PDF
         </a>
 
-        <a
-          href="{% url 'schedule_interview' application.id %}"
-          class="btn btn-success"
-        >
+        <a href="{% url 'schedule_interview' application.id %}" 
+           class="btn btn-success">
           Schedule Interview
         </a>
       </div>
+
     </form>
   </div>
 </div>

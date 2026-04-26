@@ -334,12 +334,19 @@ def hr_applicant_list(request):
     job_id = request.GET.get("job")
     status = request.GET.get("status")
     query = request.GET.get("q")
+    offer_status = request.GET.get("offer_status")
 
+    
     if job_id:
         applications = applications.filter(job_id=job_id)
 
     if status:
         applications = applications.filter(status=status)
+
+    if offer_status:
+        applications = applications.filter(
+            offer_letter__status=offer_status
+        )
 
     if query:
         applications = applications.filter(
@@ -570,5 +577,33 @@ def generate_offer_letter(request, id):
     messages.success(request, "Offer letter sent successfully.")
 
     return redirect("hr_applicant_list")
+
+
+
+@login_required
+def respond_offer(request, id):
+
+    offer = get_object_or_404(OfferLetter, id=id)
+
+    # Ensure only the owner can respond
+    if request.user != offer.application.applicant.user:
+        messages.error(request, "Unauthorized access.")
+        return redirect("applicant_dashboard")
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+
+        if action == "accept":
+            offer.status = "Accepted"
+
+        elif action == "decline":
+            offer.status = "Declined"
+
+        offer.save()
+
+        messages.success(request, "Your response has been recorded.")
+        return redirect("my_offer_letter")
+
+    return redirect("applicant_dashboard")
 
 
