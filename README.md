@@ -107,8 +107,8 @@ e-recruitment-system/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-username/e-recruitment-system.git
-cd e-recruitment-system
+git clone https://github.com/Bivon822/E-Recruitment-Portal.git
+cd E-Recruitment-Portal
 ```
 
 ### 2. Create virtual environment
