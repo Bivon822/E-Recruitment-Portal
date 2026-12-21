@@ -4,20 +4,20 @@
    ===================================================================== */
 
 :root {
-    --brand-900: #0b3d26;
-    --brand-700: #0f5132;
-    --brand-600: #157347;
-    --brand-500: #198754;
-    --brand-100: #d1e7dd;
-    --brand-50: #ecf6f0;
+    --brand-900: #2f5a17;
+    --brand-700: #47802a;
+    --brand-600: #649c38;
+    --brand-500: #7bc148;
+    --brand-100: #d6ecc4;
+    --brand-50: #eaf5e0;
     --accent: #ffc107;
 
-    --ink: #1d2a24;
-    --ink-2: #44514b;
-    --muted: #6b7a73;
+    --ink: #1f2733;
+    --ink-2: #434d58;
+    --muted: #67727e;
     --line: #e5ebe8;
     --surface: #ffffff;
-    --canvas: #f4f7f5;
+    --canvas: #f4f6f4;
 
     --radius: 14px;
     --radius-sm: 10px;
@@ -296,7 +296,7 @@ body.app-shell {
 }
 
 .app-nav-link.active > i:first-child {
-    color: var(--brand-500);
+    color: var(--brand-700);
 }
 
 .nav-status {
@@ -305,7 +305,7 @@ body.app-shell {
 }
 
 .nav-status.done {
-    color: var(--brand-500);
+    color: var(--brand-700);
 }
 
 .nav-status.todo {
@@ -332,7 +332,7 @@ body.app-shell {
     padding: 14px;
     border-radius: var(--radius);
     background: linear-gradient(160deg, var(--brand-50), #f7fbf9);
-    border: 1px solid #dcece3;
+    border: 1px solid #dcefcc;
 }
 
 .sidebar-card + .sidebar-card {
@@ -431,7 +431,7 @@ body.app-shell {
 }
 
 .app-breadcrumb a:hover {
-    color: var(--brand-600);
+    color: var(--brand-700);
 }
 
 /* ---------------- Cards ---------------- */
@@ -465,7 +465,7 @@ body.app-shell {
 .card-link {
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--brand-600);
+    color: var(--brand-700);
     text-decoration: none;
     white-space: nowrap;
 }
@@ -525,7 +525,7 @@ body.app-shell {
 }
 
 a.stat-card:hover {
-    border-color: #cfe3d8;
+    border-color: #cfe6bb;
 }
 
 .stat-icon {
@@ -538,7 +538,7 @@ a.stat-card:hover {
     flex-shrink: 0;
 }
 
-.tone-green { color: var(--brand-600); background: var(--brand-50); }
+.tone-green { color: var(--brand-700); background: var(--brand-50); }
 .tone-blue { color: #0b6bcb; background: #e8f1fd; }
 .tone-amber { color: #a86b00; background: #fff4d6; }
 .tone-purple { color: #6f42c1; background: #f1ebfb; }
@@ -684,7 +684,7 @@ a.stat-card:hover {
     display: grid;
     place-items: center;
     font-size: 1.6rem;
-    color: var(--brand-500);
+    color: var(--brand-700);
     background: var(--brand-50);
 }
 
@@ -782,7 +782,7 @@ a.stat-card:hover {
 /* ---------------- Buttons ---------------- */
 
 .btn-brand {
-    color: #fff;
+    color: var(--theme-on-primary, #fff);
     background: var(--brand-500);
     border: 1px solid var(--brand-500);
     font-weight: 600;
@@ -792,7 +792,7 @@ a.stat-card:hover {
 
 .btn-brand:hover,
 .btn-brand:focus-visible {
-    color: #fff;
+    color: var(--theme-on-primary, #fff);
     background: var(--brand-600);
     border-color: var(--brand-600);
 }
@@ -806,7 +806,7 @@ a.stat-card:hover {
 .btn-soft {
     color: var(--brand-700);
     background: var(--brand-50);
-    border: 1px solid #d5eadf;
+    border: 1px solid #d6ecc4;
     font-weight: 600;
     border-radius: var(--radius-sm);
     padding: 0.55rem 1rem;
@@ -869,7 +869,7 @@ a.stat-card:hover {
 .app-main .form-control:focus,
 .app-main .form-select:focus {
     border-color: var(--brand-500);
-    box-shadow: 0 0 0 4px rgba(25, 135, 84, 0.15);
+    box-shadow: 0 0 0 4px rgba(123, 193, 72, 0.15);
 }
 
 .app-main .form-check-input:checked {
@@ -993,9 +993,9 @@ a.stat-card:hover {
 }
 
 .step.current .step-dot {
-    color: var(--brand-600);
+    color: var(--brand-700);
     border-color: var(--brand-500);
-    box-shadow: 0 0 0 5px rgba(25, 135, 84, 0.15);
+    box-shadow: 0 0 0 5px rgba(123, 193, 72, 0.15);
 }
 
 .step.closed {
@@ -1074,7 +1074,7 @@ a.stat-card:hover {
 
 .job-card:hover {
     transform: translateY(-2px);
-    border-color: #cfe3d8;
+    border-color: #cfe6bb;
     box-shadow: var(--shadow-md);
 }
 
@@ -1256,7 +1256,7 @@ a.stat-card:hover {
     display: grid;
     place-items: center;
     background: var(--brand-50);
-    box-shadow: 0 0 0 10px rgba(25, 135, 84, 0.06);
+    box-shadow: 0 0 0 10px rgba(123, 193, 72, 0.06);
     animation: pop-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 
@@ -1383,7 +1383,7 @@ a.stat-card:hover {
     display: grid;
     place-items: center;
     font-size: 1.6rem;
-    color: var(--brand-500);
+    color: var(--brand-700);
     background: var(--brand-50);
 }
 
@@ -1550,7 +1550,7 @@ a.stat-card:hover {
 }
 
 .profile-nav-link.active > .bi:first-child {
-    color: var(--brand-500);
+    color: var(--brand-700);
 }
 
 .profile-nav-link .nav-status.todo {
@@ -1613,7 +1613,7 @@ a.stat-card:hover {
 .topbar-search .form-control:focus {
     background: #fff;
     border-color: var(--brand-500);
-    box-shadow: 0 0 0 4px rgba(25, 135, 84, 0.15);
+    box-shadow: 0 0 0 4px rgba(123, 193, 72, 0.15);
 }
 
 /* Tables */
@@ -1672,7 +1672,7 @@ a.stat-card:hover {
 }
 
 .person-name:hover {
-    color: var(--brand-600);
+    color: var(--brand-700);
 }
 
 /* Bulk action bar */
@@ -1721,7 +1721,7 @@ a.stat-card:hover {
 }
 
 a.bar-row:hover .bar-label {
-    color: var(--brand-600);
+    color: var(--brand-700);
 }
 
 .bar-label {
@@ -1956,7 +1956,7 @@ body.app-shell {
 .score-option input:focus-visible + span,
 .recommendation-option input:focus-visible + span,
 .role-option input:focus-visible + span {
-    box-shadow: 0 0 0 4px rgba(25, 135, 84, 0.25);
+    box-shadow: 0 0 0 4px rgba(123, 193, 72, 0.25);
 }
 
 .recommendation-options {
@@ -2065,7 +2065,7 @@ body.app-shell {
 }
 
 .check-card:hover {
-    border-color: #cfe3d8;
+    border-color: #cfe6bb;
 }
 
 .check-card input {
@@ -2111,4 +2111,299 @@ body.app-shell {
     background: #fafcfb;
     max-height: 520px;
     overflow-y: auto;
+}
+
+/* =====================================================================
+   Compact density
+   Smaller type and tighter spacing so more content fits on screen.
+   Everything that controls density lives here: to make the app roomier
+   again, raise --app-font-size or delete this block.
+   ===================================================================== */
+
+/* 14px base inside the applicant and HR apps (rem-based sizes scale with it). */
+html:has(> body.app-shell) {
+    font-size: var(--app-font-size, 14px);
+}
+
+:root {
+    --topbar-h: 56px;
+    --sidebar-w: 232px;
+    --radius: 12px;
+    --radius-sm: 8px;
+}
+
+/* Use the full width of the screen. */
+.app-container {
+    max-width: 1680px;
+}
+
+.app-main {
+    padding: 18px 22px 96px;
+}
+
+/* Top bar & sidebar */
+.app-brand {
+    padding-left: 16px;
+    font-size: 0.95rem;
+}
+
+.brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}
+
+.icon-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 1.05rem;
+}
+
+.avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 0.78rem;
+}
+
+.topbar-search .form-control {
+    min-height: 36px;
+}
+
+.app-sidebar {
+    padding: 10px 10px 12px;
+}
+
+.nav-section-label {
+    padding: 10px 10px 4px;
+    font-size: 0.68rem;
+}
+
+.app-nav-link {
+    padding: 7px 10px;
+    gap: 10px;
+    font-size: 0.9rem;
+}
+
+.sidebar-card {
+    padding: 12px;
+}
+
+/* Page header */
+.page-header {
+    margin-bottom: 16px;
+    gap: 12px;
+}
+
+.page-title {
+    font-size: 1.4rem;
+}
+
+.page-subtitle {
+    font-size: 0.9rem;
+    margin-top: 2px;
+}
+
+.app-breadcrumb {
+    margin-bottom: 6px;
+}
+
+/* Cards */
+.app-card-header {
+    padding: 11px 16px;
+}
+
+.app-card-title {
+    font-size: 0.95rem;
+}
+
+.app-card-body {
+    padding: 16px;
+}
+
+.hero-card {
+    padding: 18px 22px;
+}
+
+.hero-card h1 {
+    font-size: 1.3rem;
+}
+
+/* KPI tiles */
+.stat-card {
+    padding: 12px 14px;
+    gap: 12px;
+}
+
+.stat-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 1.05rem;
+    border-radius: 10px;
+}
+
+.stat-value {
+    font-size: 1.35rem;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+}
+
+/* Lists, records and tables */
+.record {
+    padding: 11px 16px;
+    gap: 12px;
+}
+
+.record-icon,
+.job-logo {
+    width: 36px;
+    height: 36px;
+    font-size: 0.95rem;
+    border-radius: 9px;
+}
+
+.record-meta {
+    font-size: 0.82rem;
+}
+
+.app-table th {
+    padding: 8px 12px;
+    font-size: 0.7rem;
+}
+
+.app-table td {
+    padding: 8px 12px;
+}
+
+.person .avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 0.72rem;
+}
+
+.chip,
+.status-pill {
+    padding: 2px 9px;
+    font-size: 0.75rem;
+}
+
+.empty-state {
+    padding: 28px 16px;
+}
+
+.empty-icon {
+    width: 52px;
+    height: 52px;
+    font-size: 1.3rem;
+}
+
+/* Job cards */
+.job-card {
+    padding: 14px 16px;
+}
+
+.job-title {
+    font-size: 0.95rem;
+}
+
+.job-summary {
+    font-size: 0.85rem;
+}
+
+/* Forms & buttons */
+.app-main .form-control,
+.app-main .form-select {
+    min-height: 38px;
+    font-size: 0.9rem;
+}
+
+.app-main .form-label {
+    font-size: 0.82rem;
+    margin-bottom: 4px;
+}
+
+.app-main .mb-3 {
+    margin-bottom: 0.85rem !important;
+}
+
+.btn-brand,
+.btn-soft,
+.btn-ghost,
+.btn-danger-soft {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.9rem;
+}
+
+.app-tab {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
+.filter-bar {
+    padding: 12px;
+}
+
+/* Profile / section tabs */
+.profile-nav-link {
+    padding: 8px 12px;
+    font-size: 0.875rem;
+}
+
+/* Progress tracker */
+.step-dot {
+    width: 30px;
+    height: 30px;
+}
+
+.step::before {
+    top: 14px;
+}
+
+/* Sticky side panels sit under the slimmer top bar */
+.sticky-aside {
+    top: calc(var(--topbar-h) + 14px);
+}
+
+/* Banners, checklists and bar charts */
+.offer-banner {
+    padding: 10px 14px;
+    gap: 12px;
+}
+
+.checklist a {
+    padding: 6px 6px;
+    gap: 10px;
+}
+
+.check-icon {
+    width: 22px;
+    height: 22px;
+    font-size: 0.75rem;
+}
+
+.bar-list {
+    gap: 8px;
+}
+
+.bar-row {
+    grid-template-columns: 120px 1fr 36px;
+    font-size: 0.85rem;
+}
+
+.bar-track {
+    height: 8px;
+}
+
+.app-main .row.g-4 {
+    --bs-gutter-x: 1rem;
+    --bs-gutter-y: 1rem;
+}
+
+.app-main .d-grid.gap-4 {
+    gap: 1rem !important;
+}
+
+.app-main .mb-4 {
+    margin-bottom: 1rem !important;
 }

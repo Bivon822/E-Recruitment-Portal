@@ -1,16 +1,16 @@
 /* Split-screen layout for login, register and password reset pages.
    Swap these tokens to apply an organisation's brand colours. */
 :root {
-    --auth-brand-900: #0b3d26;
-    --auth-brand-700: #0f5132;
-    --auth-brand-600: #157347;
-    --auth-brand-500: #198754;
+    --auth-brand-900: #2f5a17;
+    --auth-brand-700: #47802a;
+    --auth-brand-600: #649c38;
+    --auth-brand-500: #7bc148;
     --auth-accent: #ffc107;
-    --auth-ink: #1d2a24;
+    --auth-ink: #1f2733;
     --auth-muted: #5f6f67;
     --auth-border: #d9e3de;
     --auth-field-bg: #f7faf8;
-    --auth-focus: rgba(25, 135, 84, 0.18);
+    --auth-focus: rgba(123, 193, 72, 0.18);
 }
 
 .auth-wrapper {
@@ -126,7 +126,7 @@
     justify-content: center;
     padding: 40px 24px;
     background:
-        radial-gradient(circle at 100% 0%, rgba(25, 135, 84, 0.06), transparent 40%),
+        radial-gradient(circle at 100% 0%, rgba(123, 193, 72, 0.06), transparent 40%),
         #ffffff;
 }
 
@@ -145,8 +145,8 @@
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--auth-brand-500);
-    background: rgba(25, 135, 84, 0.1);
+    color: var(--auth-brand-700);
+    background: rgba(123, 193, 72, 0.1);
     padding: 4px 10px;
     border-radius: 999px;
     margin-bottom: 12px;
@@ -207,7 +207,7 @@
 .auth-field:focus-within .auth-toggle {
     background: #ffffff;
     border-color: var(--auth-brand-500);
-    color: var(--auth-brand-500);
+    color: var(--auth-brand-700);
 }
 
 .auth-field .form-control.is-invalid,
@@ -224,11 +224,11 @@
 }
 
 .auth-toggle:hover {
-    color: var(--auth-brand-500);
+    color: var(--auth-brand-700);
 }
 
 .auth-link {
-    color: var(--auth-brand-500);
+    color: var(--auth-brand-700);
     font-weight: 600;
     text-decoration: none;
 }
@@ -240,12 +240,12 @@
 
 .btn-auth {
     min-height: 50px;
-    font-weight: 600;
+    font-weight: 700;
     border-radius: 0.6rem;
-    color: #ffffff;
+    color: var(--theme-on-primary, #ffffff);
     background: linear-gradient(135deg, var(--auth-brand-600), var(--auth-brand-500));
     border: 0;
-    box-shadow: 0 8px 18px -8px rgba(25, 135, 84, 0.7);
+    box-shadow: 0 8px 18px -8px rgba(123, 193, 72, 0.7);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -253,7 +253,7 @@
 .btn-auth:focus-visible {
     color: #ffffff;
     transform: translateY(-1px);
-    box-shadow: 0 12px 22px -10px rgba(25, 135, 84, 0.8);
+    box-shadow: 0 12px 22px -10px rgba(123, 193, 72, 0.8);
 }
 
 .btn-auth:disabled {
@@ -308,9 +308,9 @@
     place-items: center;
     font-size: 1.75rem;
     margin-bottom: 20px;
-    color: var(--auth-brand-500);
-    background: rgba(25, 135, 84, 0.12);
-    box-shadow: 0 0 0 8px rgba(25, 135, 84, 0.06);
+    color: var(--auth-brand-700);
+    background: rgba(123, 193, 72, 0.12);
+    box-shadow: 0 0 0 8px rgba(123, 193, 72, 0.06);
 }
 
 .auth-status-icon.is-warning {

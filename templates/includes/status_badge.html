@@ -1,9 +1,0 @@
-{% comment %}Usage: {% include "includes/status_badge.html" with application=app %}{% endcomment %}
-{% if application.status == "submitted" %}<span class="badge bg-secondary">{{ application.get_status_display }}</span>
-{% elif application.status == "under_review" %}<span class="badge bg-primary">{{ application.get_status_display }}</span>
-{% elif application.status == "shortlisted" %}<span class="badge bg-info text-dark">{{ application.get_status_display }}</span>
-{% elif application.status == "interview" %}<span class="badge bg-warning text-dark">{{ application.get_status_display }}</span>
-{% elif application.status == "selected" %}<span class="badge bg-success">{{ application.get_status_display }}</span>
-{% elif application.status == "rejected" %}<span class="badge bg-danger">{{ application.get_status_display }}</span>
-{% elif application.status == "withdrawn" %}<span class="badge bg-light text-dark border">{{ application.get_status_display }}</span>
-{% else %}<span class="badge bg-dark">{{ application.get_status_display }}</span>{% endif %}

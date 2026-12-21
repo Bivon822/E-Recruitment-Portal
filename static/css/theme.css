@@ -1,0 +1,125 @@
+/* =====================================================================
+   Theme: font and brand colours, shared by every page.
+   Loaded after Bootstrap so its own green (success) buttons, links and
+   badges follow the theme too.
+
+   Brand palette (taken from the reference design):
+     --theme-primary   #7BC148  buttons, progress bars, active fills
+     --theme-hover     #649C38  hover / pressed
+     --theme-text      #47802A  green text and links (readable on white and on the tint)
+     --theme-tint      #EAF5E0  active menu items, section headers, soft badges
+   ===================================================================== */
+
+:root {
+    /* Avenir (commercial) is used where installed: all Apple devices and many Windows PCs.
+       Elsewhere the closest free match, Nunito Sans, is loaded from Google Fonts.
+       To serve real Avenir to everyone, add licensed web-font files (see the @font-face block below). */
+    --theme-font: "Avenir", "Avenir Next", "Avenir LT Std", "Nunito Sans", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    --theme-primary: #7bc148;
+    --theme-primary-rgb: 123, 193, 72;
+    --theme-hover: #649c38;
+    --theme-active: #5a8e32;
+    --theme-text: #47802a;
+    --theme-tint: #eaf5e0;
+    /* Text on primary buttons. White matches the reference; #1f2733 gives stronger contrast. */
+    --theme-on-primary: #ffffff;
+
+    --bs-body-font-family: var(--theme-font);
+    --bs-body-color: #1f2733;
+    --bs-success: var(--theme-primary);
+    --bs-success-rgb: var(--theme-primary-rgb);
+    --bs-link-color: var(--theme-text);
+    --bs-link-color-rgb: 71, 128, 42;
+    --bs-link-hover-color: #2f5a17;
+    --bs-link-hover-color-rgb: 47, 90, 23;
+}
+
+body {
+    font-family: var(--theme-font);
+}
+
+/* Bold text, headings and buttons use the Heavy weight (Avenir Heavy = 800). */
+h1, h2, h3, h4, h5, h6,
+.page-title, .app-card-title, .stat-value, .auth-title,
+b, strong, .fw-bold, .fw-600 {
+    font-weight: 800;
+}
+
+/* If you have a licence for Avenir web fonts, place the files in static/fonts/
+   and uncomment this so every visitor gets Avenir, not only those who have it installed:
+
+@font-face {
+    font-family: "Avenir";
+    src: url("../fonts/Avenir-Book.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Avenir";
+    src: url("../fonts/Avenir-Heavy.woff2") format("woff2");
+    font-weight: 800;
+    font-display: swap;
+}
+*/
+
+/* Bootstrap's green buttons */
+.btn-success {
+    --bs-btn-color: var(--theme-on-primary);
+    --bs-btn-bg: var(--theme-primary);
+    --bs-btn-border-color: var(--theme-primary);
+    --bs-btn-hover-color: var(--theme-on-primary);
+    --bs-btn-hover-bg: var(--theme-hover);
+    --bs-btn-hover-border-color: var(--theme-hover);
+    --bs-btn-active-color: var(--theme-on-primary);
+    --bs-btn-active-bg: var(--theme-active);
+    --bs-btn-active-border-color: var(--theme-active);
+    --bs-btn-disabled-color: var(--theme-on-primary);
+    --bs-btn-disabled-bg: #a9d48a;
+    --bs-btn-disabled-border-color: #a9d48a;
+    --bs-btn-focus-shadow-rgb: var(--theme-primary-rgb);
+    font-weight: 700;
+}
+
+.btn-outline-success {
+    --bs-btn-color: var(--theme-text);
+    --bs-btn-border-color: var(--theme-primary);
+    --bs-btn-hover-color: var(--theme-on-primary);
+    --bs-btn-hover-bg: var(--theme-primary);
+    --bs-btn-hover-border-color: var(--theme-primary);
+    --bs-btn-active-color: var(--theme-on-primary);
+    --bs-btn-active-bg: var(--theme-hover);
+    --bs-btn-active-border-color: var(--theme-hover);
+    --bs-btn-focus-shadow-rgb: var(--theme-primary-rgb);
+    font-weight: 700;
+}
+
+/* Green text stays readable: use the deeper shade, not the bright fill colour. */
+.text-success {
+    color: var(--theme-text) !important;
+}
+
+.bg-success {
+    background-color: var(--theme-primary) !important;
+}
+
+.border-success {
+    border-color: var(--theme-primary) !important;
+}
+
+/* Checkboxes, radios and switches */
+.form-check-input:checked {
+    background-color: var(--theme-primary);
+    border-color: var(--theme-primary);
+}
+
+.form-check-input:focus,
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--theme-primary);
+    box-shadow: 0 0 0 0.2rem rgba(var(--theme-primary-rgb), 0.25);
+}
+
+/* Progress bars */
+.progress-bar.bg-success {
+    background-color: var(--theme-primary) !important;
+}
