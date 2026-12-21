@@ -136,6 +136,12 @@
             <i class="bi bi-graph-up" aria-hidden="true"></i> Analytics
           </a>
         </li>
+        <li>
+          <a href="{% url 'hr_reports' %}" class="app-nav-link {% if url_name == 'hr_reports' %}active{% endif %}"
+             {% if url_name == 'hr_reports' %}aria-current="page"{% endif %}>
+            <i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> Reports
+          </a>
+        </li>
       </ul>
 
       {% if user.is_superuser %}

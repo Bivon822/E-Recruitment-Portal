@@ -3,6 +3,7 @@ import datetime
 import logging
 from io import BytesIO
 
+from django.conf import settings as dj_settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
@@ -31,7 +32,7 @@ from applicants.utils import get_profile_status
 from applicants.views import is_profile_complete
 from jobs.models import Job
 
-from . import analytics
+from . import analytics, reports
 from .email_defaults import PLACEHOLDERS
 from .emails import (
     absolute_url,
@@ -530,6 +531,12 @@ def hr_applicant_list(request):
     })
 
 
+def _csv_cell(value):
+    """Neutralise spreadsheet formulas in user-entered text (CSV injection)."""
+    text = "" if value is None else str(value)
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
+
+
 @manager_required
 def hr_export_applicants(request):
     """CSV of the applicant list with the current filters applied."""
@@ -537,12 +544,7 @@ def hr_export_applicants(request):
 
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = f'attachment; filename="applicants_{localdate():%Y%m%d}.csv"'
-    response.write("﻿")  # BOM so Excel opens UTF-8 correctly
-
-    def cell(value):
-        # Neutralise spreadsheet formulas in user-entered text (CSV injection).
-        text = "" if value is None else str(value)
-        return "'" + text if text[:1] in ("=", "+", "-", "@") else text
+    response.write("\ufeff")  # BOM so Excel opens UTF-8 correctly
 
     writer = csv.writer(response)
     writer.writerow(["Application no.", "Applicant", "Email", "Phone", "Job", "Job ref", "Department",
@@ -551,7 +553,7 @@ def hr_export_applicants(request):
         user = app.applicant.user
         offer = getattr(app, "offer_letter", None)
         summary = app.feedback_summary
-        writer.writerow([cell(v) for v in (
+        writer.writerow([_csv_cell(v) for v in (
             app.reference, user.get_full_name(), user.email, user.phone_number or "",
             app.job.title, app.job.reference_number, app.job.department.name,
             app.get_status_display(), timezone_localtime(app.applied_at).strftime("%Y-%m-%d %H:%M"),
@@ -696,6 +698,55 @@ def hr_analytics(request):
         "jobs": jobs,
         "job_id": job_id,
     })
+
+
+@manager_required
+def hr_reports(request):
+    """Recruitment report for a period, with filters, print view and CSV export."""
+    filters = reports.parse_filters(request)
+    query = request.GET.copy()
+    query.pop("preset", None)
+    query["from"], query["to"] = filters.date_from.isoformat(), filters.date_to.isoformat()
+    return render(request, "applications/hr_reports.html", {
+        "f": filters,
+        "report": reports.build_report(request.user, filters),
+        "options": reports.filter_options(request.user),
+        "export_query": query.urlencode(),
+        "generated_at": now(),
+        "organisation": dj_settings.ORGANISATION_NAME,
+    })
+
+
+@manager_required
+def hr_reports_export(request):
+    """CSV of the applications behind the report (same filters)."""
+    filters = reports.parse_filters(request)
+    applications = (reports.filtered_applications(request.user, filters)
+                    .select_related("applicant__user", "job__department", "offer_letter")
+                    .prefetch_related("feedback").order_by("applied_at"))
+
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = (
+        f'attachment; filename="recruitment_report_{filters.date_from:%Y%m%d}-{filters.date_to:%Y%m%d}.csv"')
+    response.write("\ufeff")  # BOM so Excel opens UTF-8 correctly
+    writer = csv.writer(response)
+    writer.writerow([f"Recruitment report: {filters.date_from:%d %b %Y} to {filters.date_to:%d %b %Y}"])
+    writer.writerow([f"Generated {timezone_localtime(now()):%d %b %Y %H:%M} by {request.user.get_full_name() or request.user.email}"])
+    writer.writerow([])
+    writer.writerow(["Application no.", "Applicant", "Gender", "County", "Job", "Job ref", "Department",
+                     "Status", "Applied on", "Source", "Interview score", "Rejection reason", "Offer status"])
+    for app in applications:
+        user, profile = app.applicant.user, app.applicant
+        offer = getattr(app, "offer_letter", None)
+        summary = app.feedback_summary
+        writer.writerow([_csv_cell(v) for v in (
+            app.reference, user.get_full_name(), profile.get_gender_display() if profile.gender else "",
+            profile.county or "", app.job.title, app.job.reference_number, app.job.department.name,
+            app.get_status_display(), timezone_localtime(app.applied_at).strftime("%Y-%m-%d %H:%M"),
+            app.get_source_display(), summary["average"] if summary else "",
+            app.get_rejection_reason_display(), offer.get_status_display() if offer else "",
+        )])
+    return response
 
 
 # ================= TALENT POOL ================= #

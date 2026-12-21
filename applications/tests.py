@@ -947,3 +947,97 @@ class InterviewMessageAndBrandingTests(BaseTestCase):
         self.assertNotIn("Public Service Commission", letter)
         self.assertNotIn("Sir/Madam", letter)
 
+
+
+class ReportsTests(BaseTestCase):
+    """HR > Reports: figures, filters, scoping, access and CSV export."""
+
+    def setUp(self):
+        super().setUp()
+        self.interviewer = User.objects.create_user("iv", "iv@example.com", "x", is_staff=True, role="interviewer")
+        self.other_department = Department.objects.create(name="Finance")
+        self.other_job = Job.objects.create(
+            reference_number="REF-2", title="Accountant", department=self.other_department,
+            location="Nairobi", vacancies=1, description="Count",
+            application_deadline=localdate() + datetime.timedelta(days=10),
+        )
+        complete_profile(self.profile)
+        self.app = Application.objects.create(applicant=self.profile, job=self.job, source="website")
+        # Reached interview, then rejected: still counts as shortlisted + interviewed.
+        for status in ("shortlisted", "interview"):
+            self.app.set_status(status, by=self.hr)
+        self.app.set_status("rejected", by=self.hr)
+        Application.objects.filter(pk=self.app.pk).update(rejection_reason="experience")
+        self.finance_app = Application.objects.create(applicant=self.other_profile, job=self.other_job)
+        Interview.objects.create(application=self.app, interview_date=localdate(),
+                                 interview_time=datetime.time(9, 0), location="Room 1")
+        self.url = reverse("hr_reports")
+
+    def test_report_counts_furthest_stage_reached(self):
+        self.client.force_login(self.hr)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        k = response.context["report"]["kpis"]
+        self.assertEqual((k["received"], k["shortlisted"], k["interviewed"], k["rejected"]), (2, 1, 1, 1))
+        self.assertContains(response, "Showing:")
+        self.assertContains(response, "Applications by job")
+        self.assertEqual(len(response.context["report"]["interviews"]), 1)
+        reasons = response.context["report"]["by_reason"]
+        self.assertEqual(reasons[0]["count"], 1)
+
+    def test_filters_narrow_the_report(self):
+        self.client.force_login(self.hr)
+        response = self.client.get(self.url, {"department": self.other_department.id})
+        self.assertEqual(response.context["report"]["kpis"]["received"], 1)
+        response = self.client.get(self.url, {"source": "none"})
+        self.assertEqual(response.context["report"]["kpis"]["received"], 1)
+        response = self.client.get(self.url, {"status": "rejected"})
+        self.assertEqual(response.context["report"]["kpis"]["received"], 1)
+        # A period before anything happened shows the empty state.
+        response = self.client.get(self.url, {"from": "2020-01-01", "to": "2020-01-31"})
+        self.assertEqual(response.context["report"]["kpis"]["received"], 0)
+        self.assertContains(response, "Nothing to report")
+
+    def test_reversed_dates_are_swapped_and_bad_values_ignored(self):
+        self.client.force_login(self.hr)
+        response = self.client.get(self.url, {"from": "2026-02-01", "to": "2026-01-01",
+                                              "status": "bogus", "department": "x"})
+        f = response.context["f"]
+        self.assertLess(f.date_from, f.date_to)
+        self.assertTrue(f.errors)
+        self.assertEqual((f.status, f.department), ("", ""))
+
+    def test_department_scoping(self):
+        self.hr.departments.set([self.department])
+        self.client.force_login(self.hr)
+        response = self.client.get(self.url)
+        self.assertEqual(response.context["report"]["kpis"]["received"], 1)
+        self.assertNotContains(response, "Accountant")
+        # Asking for another department's figures returns nothing.
+        response = self.client.get(self.url, {"department": self.other_department.id})
+        self.assertEqual(response.context["report"]["kpis"]["received"], 0)
+
+    def test_access_is_limited_to_hr_managers(self):
+        self.client.force_login(self.user)
+        self.assertNotEqual(self.client.get(self.url).status_code, 200)
+        self.client.force_login(self.interviewer)
+        self.assertNotEqual(self.client.get(self.url).status_code, 200)
+        self.assertNotEqual(self.client.get(reverse("hr_reports_export")).status_code, 200)
+
+    def test_csv_export_uses_filters_and_guards_formulas(self):
+        self.user.first_name = "=HYPERLINK(1)"
+        self.user.save()
+        self.client.force_login(self.hr)
+        response = self.client.get(reverse("hr_reports_export"), {"department": self.department.id})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("attachment", response["Content-Disposition"])
+        body = response.content.decode("utf-8")
+        self.assertIn("Recruitment report:", body)
+        self.assertIn("Data Analyst", body)
+        self.assertNotIn("Accountant", body)
+        self.assertIn("'=HYPERLINK", body)
+
+    def test_sidebar_links_to_reports(self):
+        self.client.force_login(self.hr)
+        response = self.client.get(reverse("hr_dashboard"))
+        self.assertContains(response, self.url)

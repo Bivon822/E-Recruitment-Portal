@@ -1,0 +1,306 @@
+{% extends "hr_base.html" %}
+
+{% block title %}Recruitment report{% endblock %}
+
+{% block content %}
+{% with k=report.kpis %}
+
+<!-- Shown only when printed / saved as PDF -->
+<div class="report-print-header">
+  <div>
+    <div class="report-print-org">{{ organisation }}</div>
+    <h1>Recruitment report</h1>
+    <div>{{ f.date_from|date:"j M Y" }} – {{ f.date_to|date:"j M Y" }}</div>
+  </div>
+  <div class="text-end small">
+    Generated {{ generated_at|date:"j M Y, H:i" }}<br>
+    by {{ user.get_full_name|default:user.email }}
+  </div>
+</div>
+
+<header class="page-header report-screen-only">
+  <div>
+    <h1 class="page-title">Reports</h1>
+    <p class="page-subtitle">Recruitment summary for applications received in the period{% if user.departments.exists and not user.is_superuser %}, for your departments{% endif %}.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-report-print>
+      <i class="bi bi-printer" aria-hidden="true"></i> Print / Save as PDF
+    </button>
+    <a href="{% url 'hr_reports_export' %}?{{ export_query }}" class="btn btn-success btn-sm">
+      <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Export to Excel (CSV)
+    </a>
+  </div>
+</header>
+
+<!-- Filters -->
+<form method="GET" class="app-card report-filters report-screen-only" aria-label="Report filters">
+  <div class="report-filter-grid">
+    <div>
+      <label for="r-from" class="report-label">From</label>
+      <input type="date" id="r-from" name="from" value="{{ f.date_from|date:'Y-m-d' }}" class="form-control form-control-sm">
+    </div>
+    <div>
+      <label for="r-to" class="report-label">To</label>
+      <input type="date" id="r-to" name="to" value="{{ f.date_to|date:'Y-m-d' }}" class="form-control form-control-sm">
+    </div>
+    <div>
+      <label for="r-department" class="report-label">Department</label>
+      <select id="r-department" name="department" class="form-select form-select-sm">
+        <option value="">All departments</option>
+        {% for d in options.departments %}<option value="{{ d.id }}" {% if f.department == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="r-job" class="report-label">Job</label>
+      <select id="r-job" name="job" class="form-select form-select-sm">
+        <option value="">All jobs</option>
+        {% for j in options.jobs %}<option value="{{ j.id }}" {% if f.job == j.id|stringformat:"s" %}selected{% endif %}>{{ j.title }} ({{ j.reference_number }})</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="r-status" class="report-label">Current stage</label>
+      <select id="r-status" name="status" class="form-select form-select-sm">
+        <option value="">All stages</option>
+        {% for value, label in options.statuses %}<option value="{{ value }}" {% if f.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="r-source" class="report-label">Source</label>
+      <select id="r-source" name="source" class="form-select form-select-sm">
+        <option value="">All sources</option>
+        {% for value, label in options.sources %}<option value="{{ value }}" {% if f.source == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        <option value="none" {% if f.source == "none" %}selected{% endif %}>Not recorded</option>
+      </select>
+    </div>
+    <div class="report-filter-actions">
+      <button class="btn btn-success btn-sm">Run report</button>
+      {% if f.is_filtered or not f.preset %}<a href="{% url 'hr_reports' %}" class="btn btn-link btn-sm">Reset</a>{% endif %}
+    </div>
+  </div>
+  <div class="report-presets">
+    <span class="report-label mb-0">Quick period:</span>
+    {% for value, label in options.presets %}
+    <a href="?preset={{ value }}{% if f.department %}&department={{ f.department }}{% endif %}{% if f.job %}&job={{ f.job }}{% endif %}{% if f.status %}&status={{ f.status }}{% endif %}{% if f.source %}&source={{ f.source }}{% endif %}"
+       class="report-preset {% if f.preset == value %}active{% endif %}" {% if f.preset == value %}aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </div>
+</form>
+
+{% for error in f.errors %}<div class="alert alert-warning py-2 small report-screen-only">{{ error }}</div>{% endfor %}
+
+<div class="report-showing report-screen-only">
+  <span class="report-pill"><i class="bi bi-calendar3" aria-hidden="true"></i> Showing: {{ f.date_from|date:"j M Y" }} – {{ f.date_to|date:"j M Y" }}</span>
+  {% if f.is_filtered %}
+  <span class="report-filter-note">
+    Filtered by
+    {% if f.department %}{% for d in options.departments %}{% if f.department == d.id|stringformat:"s" %}<strong>{{ d.name }}</strong>{% endif %}{% endfor %}{% endif %}
+    {% if f.job %}{% for j in options.jobs %}{% if f.job == j.id|stringformat:"s" %}<strong>{{ j.title }}</strong>{% endif %}{% endfor %}{% endif %}
+    {% if f.status %}{% for value, label in options.statuses %}{% if f.status == value %}<strong>{{ label }}</strong>{% endif %}{% endfor %}{% endif %}
+    {% if f.source %}{% if f.source == "none" %}<strong>Source not recorded</strong>{% else %}{% for value, label in options.sources %}{% if f.source == value %}<strong>{{ label }}</strong>{% endif %}{% endfor %}{% endif %}{% endif %}
+  </span>
+  {% endif %}
+</div>
+
+<!-- Summary figures -->
+<div class="report-kpis">
+  <div class="report-kpi"><span class="report-kpi-value">{{ k.received }}</span><span class="report-kpi-label">Applications received</span><span class="report-kpi-note">{{ k.applicants }} applicant{{ k.applicants|pluralize }}</span></div>
+  <div class="report-kpi"><span class="report-kpi-value">{{ k.shortlisted }}</span><span class="report-kpi-label">Shortlisted</span></div>
+  <div class="report-kpi"><span class="report-kpi-value">{{ k.interviewed }}</span><span class="report-kpi-label">Interviewed</span></div>
+  <div class="report-kpi is-good"><span class="report-kpi-value">{{ k.selected }}</span><span class="report-kpi-label">Selected</span></div>
+  <div class="report-kpi is-bad"><span class="report-kpi-value">{{ k.rejected }}</span><span class="report-kpi-label">Rejected</span><span class="report-kpi-note">{{ k.withdrawn }} withdrawn</span></div>
+  <div class="report-kpi"><span class="report-kpi-value">{{ k.in_progress }}</span><span class="report-kpi-label">Still in progress</span></div>
+  <div class="report-kpi"><span class="report-kpi-value">{{ k.offers_accepted }}</span><span class="report-kpi-label">Offers accepted</span><span class="report-kpi-note">{% if k.acceptance_rate is not None %}{{ k.acceptance_rate }}% acceptance · {% endif %}{{ k.offers_pending }} pending</span></div>
+  <div class="report-kpi"><span class="report-kpi-value">{% if k.avg_time_to_hire is not None %}{{ k.avg_time_to_hire }}<small> days</small>{% else %}—{% endif %}</span><span class="report-kpi-label">Avg time to hire</span><span class="report-kpi-note">applied → selected</span></div>
+</div>
+
+{% if not k.received and not report.interviews and not report.offers %}
+<section class="app-card empty-state">
+  <div class="empty-icon"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i></div>
+  <h3>Nothing to report for this period</h3>
+  <p>No applications, interviews or offers match these filters. Try a longer period or clear the filters.</p>
+</section>
+{% else %}
+
+<!-- By job -->
+<details class="report-section" open>
+  <summary>
+    <span class="report-section-title">Applications by job</span>
+    {% if report.by_job %}<span class="report-section-top">Top: {{ report.by_job.0.title }} ({{ report.by_job.0.total }} application{{ report.by_job.0.total|pluralize }})</span>{% endif %}
+  </summary>
+  {% if report.by_job %}
+  <div class="table-responsive">
+    <table class="app-table report-table">
+      <thead><tr><th>Job</th><th class="report-no-print">Department</th><th class="text-end">Received</th><th class="text-end">Shortlisted</th><th class="text-end">Interviewed</th><th class="text-end">Selected</th><th class="text-end">Rejected</th><th class="text-end">Avg time to hire</th><th class="report-share-col">Share</th></tr></thead>
+      <tbody>
+        {% for row in report.by_job %}
+        <tr>
+          <td><a href="{% url 'hr_applicant_list' %}?job={{ row.job_id }}" class="fw-600">{{ row.title }}</a><div class="small text-muted-2">{{ row.reference }}</div></td>
+          <td class="report-no-print">{{ row.department }}</td>
+          <td class="text-end fw-600">{{ row.total }}</td>
+          <td class="text-end">{{ row.shortlisted }}</td>
+          <td class="text-end">{{ row.interviewed }}</td>
+          <td class="text-end">{{ row.selected }}</td>
+          <td class="text-end">{{ row.rejected }}</td>
+          <td class="text-end">{% if row.avg_tth is not None %}{{ row.avg_tth }} d{% else %}—{% endif %}</td>
+          <td class="report-share-col"><span class="report-share"><span class="report-share-bar"><span style="width: {{ row.share }}%"></span></span>{{ row.share }}%</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><th>Total</th><th class="report-no-print"></th><th class="text-end">{{ k.received }}</th><th class="text-end">{{ k.shortlisted }}</th><th class="text-end">{{ k.interviewed }}</th><th class="text-end">{{ k.selected }}</th><th class="text-end">{{ k.rejected }}</th><th class="text-end">{% if k.avg_time_to_hire is not None %}{{ k.avg_time_to_hire }} d{% else %}—{% endif %}</th><th></th></tr></tfoot>
+    </table>
+  </div>
+  {% else %}<p class="report-empty">No applications received in this period.</p>{% endif %}
+</details>
+
+<!-- By department -->
+<details class="report-section" open>
+  <summary>
+    <span class="report-section-title">Applications by department</span>
+    {% if report.by_department %}<span class="report-section-top">Top: {{ report.by_department.0.name }} ({{ report.by_department.0.total }})</span>{% endif %}
+  </summary>
+  {% if report.by_department %}
+  <div class="table-responsive">
+    <table class="app-table report-table">
+      <thead><tr><th>Department</th><th class="text-end">Jobs</th><th class="text-end">Received</th><th class="text-end">Selected</th><th class="text-end">Rejected</th><th class="text-end">Selection rate</th><th class="report-share-col">Share</th></tr></thead>
+      <tbody>
+        {% for row in report.by_department %}
+        <tr>
+          <td class="fw-600">{{ row.name }}</td>
+          <td class="text-end">{{ row.jobs }}</td>
+          <td class="text-end fw-600">{{ row.total }}</td>
+          <td class="text-end">{{ row.selected }}</td>
+          <td class="text-end">{{ row.rejected }}</td>
+          <td class="text-end">{{ row.conversion }}%</td>
+          <td class="report-share-col"><span class="report-share"><span class="report-share-bar"><span style="width: {{ row.share }}%"></span></span>{{ row.share }}%</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="report-empty">No applications received in this period.</p>{% endif %}
+</details>
+
+<div class="report-columns">
+  <!-- Current stage -->
+  <details class="report-section" open>
+    <summary>
+      <span class="report-section-title">Current stage</span>
+      {% if report.by_status %}<span class="report-section-top">Top: {{ report.by_status.0.label }} ({{ report.by_status.0.count }})</span>{% endif %}
+    </summary>
+    {% include "applications/includes/report_share_table.html" with rows=report.by_status heading="Stage" empty="No applications in this period." %}
+  </details>
+
+  <!-- Sources -->
+  <details class="report-section" open>
+    <summary>
+      <span class="report-section-title">Where applicants heard about the job</span>
+      {% if report.by_source %}<span class="report-section-top">Top: {{ report.by_source.0.label }} ({{ report.by_source.0.count }})</span>{% endif %}
+    </summary>
+    {% include "applications/includes/report_share_table.html" with rows=report.by_source heading="Source" empty="No applications in this period." %}
+  </details>
+
+  <!-- Rejection reasons -->
+  <details class="report-section" open>
+    <summary>
+      <span class="report-section-title">Rejection reasons</span>
+      <span class="report-section-top">{% if report.by_reason %}Top: {{ report.by_reason.0.label }} · {% endif %}{{ report.rejected_total }} rejected</span>
+    </summary>
+    {% include "applications/includes/report_share_table.html" with rows=report.by_reason heading="Reason" empty="No rejections in this period." %}
+  </details>
+
+  <!-- Applicant profile -->
+  <details class="report-section" open>
+    <summary>
+      <span class="report-section-title">Applicant profile</span>
+      <span class="report-section-top">{{ report.profiles_total }} applicant{{ report.profiles_total|pluralize }}</span>
+    </summary>
+    {% include "applications/includes/report_share_table.html" with rows=report.by_gender heading="Gender" empty="No applicants in this period." %}
+    {% if report.by_county %}
+    {% include "applications/includes/report_share_table.html" with rows=report.by_county heading="County (top 10)" empty="" %}
+    {% endif %}
+    <p class="report-footnote">Totals only. Individual personal details are not shown in this report.</p>
+  </details>
+</div>
+
+<!-- Interviews -->
+<details class="report-section" open>
+  <summary>
+    <span class="report-section-title">Interviews held in the period</span>
+    <span class="report-section-top">{{ report.interviews|length }} interview{{ report.interviews|length|pluralize }}</span>
+  </summary>
+  {% if report.interviews %}
+  <div class="table-responsive">
+    <table class="app-table report-table">
+      <thead><tr><th>Date</th><th>Candidate</th><th>Job</th><th>Mode</th><th>Panel</th><th class="text-end">Avg score</th><th>Outcome</th></tr></thead>
+      <tbody>
+        {% for iv in report.interviews %}
+        {% with app=iv.application summary=iv.application.feedback_summary %}
+        <tr>
+          <td class="text-nowrap">{{ iv.interview_date|date:"j M Y" }}<div class="small text-muted-2">{{ iv.interview_time|time:"H:i" }}</div></td>
+          <td><a href="{% url 'applicant_detail' app.id %}" class="fw-600">{{ app.applicant.user.display_name }}</a><div class="small text-muted-2">{{ app.reference }}</div></td>
+          <td>{{ app.job.title }}</td>
+          <td>{{ iv.get_mode_display }}</td>
+          <td>{% for m in iv.panel.all %}{{ m.short_name }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-muted-2">—</span>{% endfor %}</td>
+          <td class="text-end">{% if summary %}{{ summary.average }} <span class="small text-muted-2">({{ summary.count }})</span>{% else %}<span class="text-muted-2">—</span>{% endif %}</td>
+          <td><span class="status-pill status-{{ app.status }}">{{ app.get_status_display }}</span></td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="report-empty">No interviews dated in this period.</p>{% endif %}
+</details>
+
+<!-- Offers -->
+<details class="report-section" open>
+  <summary>
+    <span class="report-section-title">Offers issued in the period</span>
+    <span class="report-section-top">{{ report.offers|length }} offer{{ report.offers|length|pluralize }}</span>
+  </summary>
+  {% if report.offers %}
+  <div class="table-responsive">
+    <table class="app-table report-table">
+      <thead><tr><th>Issued</th><th>Candidate</th><th>Job</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for offer in report.offers %}
+        <tr>
+          <td class="text-nowrap">{{ offer.issued_at|date:"j M Y" }}</td>
+          <td><a href="{% url 'applicant_detail' offer.application.id %}" class="fw-600">{{ offer.application.applicant.user.display_name }}</a></td>
+          <td>{{ offer.application.job.title }}</td>
+          <td><span class="chip {% if offer.status == 'Accepted' %}chip-success{% elif offer.status == 'Declined' %}chip-danger{% else %}chip-warning{% endif %}">{{ offer.get_status_display }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="report-empty">No offers issued in this period.</p>{% endif %}
+</details>
+{% endif %}
+
+<p class="report-footnote mt-3">
+  Applications are counted by the date they were received; "Shortlisted", "Interviewed" and "Selected" count every application that reached that stage, even if it later moved on or was rejected.
+  Interviews and offers are counted by their own dates.
+</p>
+{% endwith %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  // Printing / PDF: open every section so nothing is left out, then restore.
+  var sections = Array.prototype.slice.call(document.querySelectorAll(".report-section"));
+  var saved = [];
+  window.addEventListener("beforeprint", function () {
+    saved = sections.map(function (s) { return s.open; });
+    sections.forEach(function (s) { s.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    sections.forEach(function (s, i) { s.open = saved[i] !== undefined ? saved[i] : true; });
+  });
+  var btn = document.querySelector("[data-report-print]");
+  if (btn) btn.addEventListener("click", function () { window.print(); });
+})();
+</script>
+{% endblock %}

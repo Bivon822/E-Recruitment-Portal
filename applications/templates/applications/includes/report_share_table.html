@@ -1,0 +1,14 @@
+{% if rows %}
+<table class="app-table report-table report-share-table">
+  <thead><tr><th>{{ heading }}</th><th class="text-end">Count</th><th class="report-share-col">Share</th></tr></thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row.label }}</td>
+      <td class="text-end fw-600">{{ row.count }}</td>
+      <td class="report-share-col"><span class="report-share"><span class="report-share-bar"><span style="width: {{ row.share }}%"></span></span>{{ row.share }}%</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% elif empty %}<p class="report-empty">{{ empty }}</p>{% endif %}
