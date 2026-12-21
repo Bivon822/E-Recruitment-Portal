@@ -1,0 +1,132 @@
+{% extends "applicants/base_applicant.html" %}
+
+{% block title %}{{ job.title }} · Application{% endblock %}
+
+{% block applicant_content %}
+
+<nav class="app-breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'my_applications' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>My applications</a>
+</nav>
+
+<header class="page-header">
+  <div class="d-flex gap-3 align-items-start">
+    <div class="job-logo" style="width:52px;height:52px" aria-hidden="true">{{ job.department.name|slice:":2"|upper }}</div>
+    <div>
+      <h1 class="page-title">{{ job.title }}</h1>
+      <p class="page-subtitle">{{ job.department.name }} · Ref {{ job.reference_number }} · Applied {{ application.applied_at|date:"M j, Y" }}</p>
+    </div>
+  </div>
+  {% include "applicants/includes/status_pill.html" %}
+</header>
+
+<!-- Progress -->
+<section class="app-card p-4 mb-4">
+  <h2 class="h6 fw-bold mb-4">Application progress</h2>
+  <ol class="stepper" aria-label="Application progress">
+    {% for step in application.progress_steps %}
+    <li class="step {{ step.state }}" {% if step.state == "current" %}aria-current="step"{% endif %}>
+      <span class="step-dot">{% if step.state == "done" %}<i class="bi bi-check-lg" aria-hidden="true"></i>{% else %}<i class="bi {{ step.icon }}" aria-hidden="true"></i>{% endif %}</span>
+      <span class="step-label">{{ step.label }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+
+  <div class="mt-4 p-3 rounded-3" style="background: var(--canvas)">
+    {% if application.status == "submitted" %}
+      <strong>Your application has been received.</strong> The hiring team will review it soon. We'll notify you when anything changes.
+    {% elif application.status == "under_review" %}
+      <strong>The hiring team is reviewing your application.</strong> No action is needed from you right now.
+    {% elif application.status == "shortlisted" %}
+      <strong>Good news — you've been shortlisted!</strong> If you're invited to an interview, the details will appear here and in your email.
+    {% elif application.status == "interview" %}
+      <strong>You've been invited to an interview.</strong> See the details below and prepare any documents you may need.
+    {% elif application.status == "selected" %}
+      <strong>Congratulations — you've been selected!</strong> {% if offer %}Your offer letter is ready below.{% else %}Your offer letter will be shared with you shortly.{% endif %}
+    {% elif application.status == "rejected" %}
+      <strong>Thank you for your interest.</strong> The hiring team has decided not to move forward with this application. We encourage you to apply for other roles that match your profile.
+    {% elif application.status == "withdrawn" %}
+      <strong>You withdrew this application.</strong> It's no longer being considered.
+    {% endif %}
+  </div>
+</section>
+
+<div class="row g-4">
+  <div class="col-lg-8 d-grid gap-4 align-content-start">
+
+    {% if interview and application.status == "interview" or interview and application.status == "selected" %}
+    <!-- Interview -->
+    <section class="app-card">
+      <div class="app-card-header"><h2 class="app-card-title"><i class="bi bi-calendar-event me-2 text-warning" aria-hidden="true"></i>Interview details</h2></div>
+      <div class="app-card-body">
+        <ul class="key-facts">
+          <li><span class="stat-icon tone-amber"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
+            <span><span class="label d-block">Date</span><span class="value">{{ interview.interview_date|date:"l, F j, Y" }}</span></span></li>
+          <li><span class="stat-icon tone-blue"><i class="bi bi-clock" aria-hidden="true"></i></span>
+            <span><span class="label d-block">Time</span><span class="value">{{ interview.interview_time|time:"g:i A" }}</span></span></li>
+          {% if interview.location %}
+          <li><span class="stat-icon tone-green"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+            <span><span class="label d-block">Location</span><span class="value">{{ interview.location }}</span></span></li>
+          {% endif %}
+        </ul>
+        {% if interview.notes %}
+        <div class="mt-3 p-3 rounded-3" style="background: var(--canvas); white-space: pre-line">{{ interview.notes }}</div>
+        {% endif %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if offer %}
+    <!-- Offer -->
+    <section class="app-card">
+      <div class="app-card-header"><h2 class="app-card-title"><i class="bi bi-award me-2 text-success" aria-hidden="true"></i>Offer letter</h2></div>
+      <div class="app-card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <div class="fw-600">Issued {{ offer.issued_at|date:"M j, Y" }}</div>
+          <div class="small text-muted-2">Response: {{ offer.get_status_display }}</div>
+        </div>
+        <a href="{% url 'my_offer_letter' %}?application={{ application.id }}" class="btn btn-brand">{% if offer.status == "Pending" %}View and respond{% else %}View offer{% endif %}</a>
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- Job summary -->
+    <section class="app-card p-4 prose">
+      <section>
+        <h2>About the role</h2>
+        <p class="mb-2" style="white-space: pre-line">{{ job.description|truncatewords:60 }}</p>
+        <a href="{% url 'job_detail' job.id %}" class="card-link">View full job description</a>
+      </section>
+    </section>
+  </div>
+
+  <div class="col-lg-4">
+    <aside class="sticky-aside d-grid gap-4">
+      <section class="app-card p-4">
+        <h2 class="h6 fw-bold mb-3">Summary</h2>
+        <ul class="key-facts">
+          <li><span class="stat-icon tone-green"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <span><span class="label d-block">Department</span><span class="value">{{ job.department.name }}</span></span></li>
+          <li><span class="stat-icon tone-blue"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+            <span><span class="label d-block">Location</span><span class="value">{{ job.location }}</span></span></li>
+          <li><span class="stat-icon tone-purple"><i class="bi bi-send" aria-hidden="true"></i></span>
+            <span><span class="label d-block">Applied on</span><span class="value">{{ application.applied_at|date:"M j, Y, g:i A" }}</span></span></li>
+        </ul>
+      </section>
+
+      {% if application.can_withdraw %}
+      <section class="app-card p-4">
+        <h2 class="h6 fw-bold mb-1">No longer interested?</h2>
+        <p class="small text-muted-2">Withdrawing removes you from consideration for this role. This can't be undone.</p>
+        <form method="POST" action="{% url 'withdraw_application' application.id %}"
+              data-confirm="You'll be removed from consideration for {{ job.title }}. You can't re-apply to this job afterwards."
+              data-confirm-title="Withdraw this application?" data-confirm-button="Withdraw application">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger-soft w-100">Withdraw application</button>
+        </form>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+
+{% endblock %}

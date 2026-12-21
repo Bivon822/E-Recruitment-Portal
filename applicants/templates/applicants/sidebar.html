@@ -1,203 +1,63 @@
-<style>
-:root {
-    --sidebar-width: 250px;
-    --navbar-height: 65px;
-}
+{% with url_name=request.resolver_match.url_name|default:"" %}
+{% comment %}
+Four destinations only. Profile sections live in tabs on the profile pages
+(applicants/includes/profile_tabs.html); the offer letter lives under My applications;
+Change password is in the account menu.
+{% endcomment %}
+<nav class="app-sidebar" id="appSidebar" aria-label="Main menu">
 
-/* SIDEBAR */
-.sidebar {
-    width: var(--sidebar-width);
-    height: 100vh;
-    background-color: #0f5132;
-
-    position: sticky;
-    top: 0;
-
-    padding: 10px 8px;
-    flex-shrink: 0;
-
-    display: flex;
-    flex-direction: column;   /* ✅ IMPORTANT */
-
-    transition: all 0.3s ease;
-}
-
-/* MENU AREA */
-.sidebar .nav {
-    flex-grow: 1;  /* pushes footer down */
-}
-
-/* LINKS */
-.sidebar .nav-link {
-    color: #d1e7dd;
-    font-size: 14px;
-    padding: 10px 15px;
-    border-radius: 8px;
-
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    transition: all 0.2s ease;
-}
-
-.sidebar .nav-link:hover {
-    background-color: rgba(255,255,255,0.1);
-    color: #fff;
-    transform: translateX(5px);
-}
-
-.sidebar .nav-link.active {
-    background-color: #198754;
-    color: #fff;
-    font-weight: 500;
-    position: relative;
-}
-
-.sidebar .nav-link.active::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 20%;
-    height: 60%;
-    width: 4px;
-    background-color: #fff;
-    border-radius: 4px;
-}
-
-/* MOBILE */
-@media (max-width: 768px) {
-    .sidebar {
-        position: fixed;
-        top: var(--navbar-height);
-        left: -250px;
-        height: calc(100vh - var(--navbar-height));
-        z-index: 1050;
-    }
-
-    .sidebar.active {
-        left: 0;
-    }
-}
-</style>
-
-
-
-<div class=" text-white p-3 sidebar">
-
-
-<h5 class="text-center mb-4"></h5>
-
-<ul class="nav flex-column">
-
-    <!-- DASHBOARD -->
-    <li class="nav-item mb-2">
-        <a href="{% url 'applicant_dashboard' %}"
-           class="nav-link text-white {% if request.resolver_match.url_name == 'applicant_dashboard' %}active {% endif %}">
-            <i class="bi bi-speedometer2"></i> Dashboard
-        </a>
+  <ul class="app-nav">
+    <li>
+      <a href="{% url 'applicant_dashboard' %}" class="app-nav-link {% if url_name == 'applicant_dashboard' %}active{% endif %}"
+         {% if url_name == 'applicant_dashboard' %}aria-current="page"{% endif %}>
+        <i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard
+      </a>
     </li>
-
-    <!-- JOBS -->
-    <li class="nav-item mb-2">
-        <a href="{% url 'job_list' %}"
-           class="nav-link text-white {% if request.resolver_match.url_name == 'job_list' %}active {% endif %}">
-            <i class="bi bi-briefcase"></i> Jobs
-        </a>
+    <li>
+      <a href="{% url 'job_list' %}" class="app-nav-link {% if url_name == 'job_list' or url_name == 'job_detail' %}active{% endif %}"
+         {% if url_name == 'job_list' %}aria-current="page"{% endif %}>
+        <i class="bi bi-search" aria-hidden="true"></i> Find jobs
+      </a>
     </li>
-
-    <!-- PROFILE -->
-    <li class="nav-item">
-
-        <a class="nav-link text-white d-flex justify-content-between"
-           data-bs-toggle="collapse"
-           href="#profileMenu">
-
-            <span><i class="bi bi-person"></i> My Profile</span>
-            <span>▼</span>
-        </a>
-
-        <div class="collapse show" id="profileMenu">
-
-            <ul class="nav flex-column ms-3 mt-2">
-
-                <li>
-                    <a href="{% url 'profile_detail' %}"
-                       class="nav-link text-white d-flex justify-content-between {% if request.resolver_match.url_name == 'profile_detail' %}active {% endif %}">
-                        Personal Info
-                    </a>
-                </li>
-
-                <li>
-                    <a href="{% url 'education_list' %}"
-                       class="nav-link text-white d-flex justify-content-between {% if request.resolver_match.url_name == 'education_list' %}active bg-#198754{% endif %}">
-                        Education
-                    </a>
-                </li>
-
-                <li>
-                    <a href="{% url 'certification_list' %}"
-                       class="nav-link text-white d-flex justify-content-between {% if request.resolver_match.url_name == 'certification_list' %}active bg-#198754{% endif %}">
-                        Certifications
-                    </a>
-                </li>
-
-                <li>
-                    <a href="{% url 'document_list' %}"
-                       class="nav-link text-white d-flex justify-content-between {% if request.resolver_match.url_name == 'document_list' %}active bg-#198754{% endif %}">
-                        Documents
-                    </a>
-                </li>
-
-                <li>
-                    <a href="{% url 'experience_list' %}"
-                       class="nav-link text-white d-flex justify-content-between {% if request.resolver_match.url_name == 'experience_list' %}active bg-#198754{% endif %}">
-                        Experience
-                    </a>
-                </li>
-
-                <li>
-                    <a href="{% url 'referee_list' %}"
-                       class="nav-link text-white d-flex justify-content-between {% if request.resolver_match.url_name == 'referee_list' %}active bg-#198754{% endif %}">
-                        Referees
-                    </a>
-                </li>
-
-            </ul>
-            
-
-        </div>
-
-        <li class="nav-item">
-                    <a href="{% url 'my_offer_letter' %}" class="nav-link text-white">
-                        <i class="bi bi-file-earmark-text"></i> Offer Letter
-                    </a>
-                </li>
-        <li>
-            <a href="{% url 'logout' %}"
-                class="nav-link text-white d-flex justify-content-between {% if request.resolver_match.url_name == 'logout' %}active bg-danger{% endif %}">
-                Logout
-            </a>
-        </li>
-
+    <li>
+      <a href="{% url 'my_applications' %}"
+         class="app-nav-link {% if url_name == 'my_applications' or url_name == 'my_application_detail' or url_name == 'application_submitted' or url_name == 'my_offer_letter' %}active{% endif %}"
+         {% if url_name == 'my_applications' %}aria-current="page"{% endif %}>
+        <i class="bi bi-file-earmark-text" aria-hidden="true"></i> My applications
+      </a>
     </li>
-
-    <!-- APPLICATIONS -->
-    <li class="nav-item mt-3">
-        <a href="{% url 'applicant_dashboard' %}"
-           class="nav-link text-info {% if request.resolver_match.url_name == 'applicant_dashboard' %}active bg-#198754{% endif %}">
-            <i class="bi bi-file-earmark-text"></i> My Applications
-        </a>
+    <li>
+      <a href="{% url 'profile_detail' %}"
+         class="app-nav-link {% if 'profile' in url_name or 'education' in url_name or 'experience' in url_name or 'certification' in url_name or 'document' in url_name or 'referee' in url_name %}active{% endif %}"
+         {% if url_name == 'profile_detail' %}aria-current="page"{% endif %}>
+        <i class="bi bi-person" aria-hidden="true"></i> My profile
+        {% if profile_nav.complete %}
+          <i class="bi bi-check-circle-fill nav-status done" aria-hidden="true"></i>
+          <span class="visually-hidden">(complete)</span>
+        {% else %}
+          <span class="nav-pill">{{ profile_nav.done }}/{{ profile_nav.total }}</span>
+          <span class="visually-hidden">sections complete</span>
+        {% endif %}
+      </a>
     </li>
+  </ul>
 
-</ul>
-
-<small style="color: #bcd0c7;">
-    &copy; <span id="year"></span> E-Recruitment Portal <br>
-    All rights reserved
-</small>
-
-<script>
-document.getElementById("year").innerText = new Date().getFullYear();
-</script>
-</div>
+  <!-- Profile strength (only while the profile is incomplete) -->
+  {% if not profile_nav.complete %}
+  <div class="sidebar-card">
+    <div class="d-flex justify-content-between align-items-baseline">
+      <span class="fw-600 small">Profile strength</span>
+      <span class="fw-bold small">{{ profile_nav.percent }}%</span>
+    </div>
+    <div class="meter my-2" role="progressbar" aria-label="Profile completion"
+         aria-valuenow="{{ profile_nav.percent }}" aria-valuemin="0" aria-valuemax="100">
+      <div class="meter-fill {% if profile_nav.percent < 50 %}is-low{% endif %}" style="width: {{ profile_nav.percent }}%"></div>
+    </div>
+    <p class="small text-muted-2 mb-2">Complete your profile to start applying.</p>
+    <a href="{% url profile_nav.next.url_name %}" class="btn btn-brand btn-sm w-100">
+      Add {{ profile_nav.next.label|lower }}
+    </a>
+  </div>
+  {% endif %}
+</nav>
+{% endwith %}

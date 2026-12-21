@@ -70,7 +70,7 @@ A modern, full-stack **E-Recruitment Portal** designed to streamline the hiring 
 
 * **Backend:** Django (Python)
 * **Frontend:** HTML, CSS, Bootstrap
-* **Database:** SQLite / MySQL
+* **Database:** SQLite (development)
 * **PDF Generation:** ReportLab, xhtml2pdf
 * **Email Service:** SMTP (Gmail / custom)
 * **Authentication:** Django Auth System
@@ -141,16 +141,35 @@ pip install -r requirements.txt
 
 ---
 
-### 4. Apply migrations
+### 4. Configure environment variables
+
+Secrets are read from environment variables (or a local `.env` file, which git ignores).
 
 ```bash
-python manage.py makemigrations
+cp .env.example .env
+```
+
+Then edit `.env`:
+
+* `DJANGO_DEBUG=True` for local development
+* `DJANGO_SECRET_KEY` — generate one with
+  `python -c "from django.core.management.utils import get_random_secret_key as g; print(g())"`
+* `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD` — SMTP credentials. In development,
+  emails are printed to the console unless you set `EMAIL_BACKEND`.
+
+Never commit `.env`, `db.sqlite3` or the `media/` folder.
+
+---
+
+### 5. Apply migrations
+
+```bash
 python manage.py migrate
 ```
 
 ---
 
-### 5. Create superuser
+### 6. Create superuser
 
 ```bash
 python manage.py createsuperuser
@@ -158,7 +177,19 @@ python manage.py createsuperuser
 
 ---
 
-### 6. Run the server
+Only superusers can create HR accounts (HR panel → *Add HR/Admin*).
+
+---
+
+### 7. Run the tests
+
+```bash
+python manage.py test
+```
+
+---
+
+### 8. Run the server
 
 ```bash
 python manage.py runserver
@@ -169,6 +200,18 @@ Open in browser:
 ```
 http://127.0.0.1:8000
 ```
+
+---
+
+## 🔒 Production notes
+
+* Set `DJANGO_DEBUG=False`, a strong `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`
+  and `DJANGO_CSRF_TRUSTED_ORIGINS`. Secure cookies, HTTPS redirect and HSTS turn on automatically.
+* Run `python manage.py check --deploy` before deploying.
+* **Do not let the web server serve the `media/` folder.** Uploaded CVs, IDs,
+  certificates and offer letters are only served through views that check the
+  user is the owner or HR.
+* Run `python manage.py collectstatic` and serve `staticfiles/`.
 
 ---
 

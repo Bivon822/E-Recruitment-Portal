@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+env/
+
+# Secrets and local config
+.env
+*.local
+
+# Local data — never commit applicant data or the dev database
+*.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

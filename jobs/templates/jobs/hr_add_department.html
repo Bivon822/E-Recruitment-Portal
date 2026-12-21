@@ -1,13 +1,16 @@
-{% extends "hr_base.html" %} {% block content %}
+{% extends "hr_base.html" %}
+{% load crispy_forms_tags %}
+ {% block content %}
 
-<h3 class="mb-3">Add Department</h3>
+<h3 class="mb-3">{% if form.instance.pk %}Edit Department{% else %}Add Department{% endif %}</h3>
 
 <div class="card shadow-sm">
   <div class="card-body">
     <form method="POST">
-      {% csrf_token %} {{ form.as_p }}
+      {% csrf_token %} {{ form|crispy }}
 
       <button class="btn btn-success">Save</button>
+      <a href="{% url 'hr_department_list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
     </form>
   </div>
 </div>

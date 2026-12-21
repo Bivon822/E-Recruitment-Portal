@@ -1,5 +1,8 @@
 from django.db import models
 from django.conf import settings
+from django.core.validators import FileExtensionValidator
+
+from .files import RandomUploadPath, validate_document, validate_image_size
 
 User = settings.AUTH_USER_MODEL
 
@@ -20,13 +23,21 @@ class ApplicantProfile(models.Model):
     county = models.CharField(max_length=100, blank=True, null=True)
     address = models.TextField(blank=True, null=True)
 
-    profile_photo = models.ImageField(upload_to='profile_photos/', blank=True, null=True)
+    profile_photo = models.ImageField(
+        upload_to=RandomUploadPath('profile_photos'),
+        blank=True,
+        null=True,
+        validators=[
+            FileExtensionValidator(['jpg', 'jpeg', 'png']),
+            validate_image_size,
+        ],
+    )
 
     # CV upload
-    cv = models.FileField(upload_to='cv/', blank=True, null=True)
+    cv = models.FileField(upload_to=RandomUploadPath('cv'), blank=True, null=True, validators=[validate_document])
 
     def __str__(self):
-        return self.user.username
+        return self.user.display_name
 
 
 
@@ -77,7 +88,12 @@ class Certification(models.Model):
     course_name = models.CharField(max_length=200)
     institution = models.CharField(max_length=200)
     year_completed = models.IntegerField()
-    certificate_file = models.FileField(upload_to='certificates/', blank=True, null=True)
+    certificate_file = models.FileField(
+        upload_to=RandomUploadPath('certificates'),
+        blank=True,
+        null=True,
+        validators=[validate_document],
+    )
 
     def __str__(self):
         return self.course_name
@@ -115,8 +131,8 @@ class Document(models.Model):
         max_length=50,
         choices=DOCUMENT_TYPES
     )
-    file = models.FileField(upload_to="documents/")
+    file = models.FileField(upload_to=RandomUploadPath("documents"), validators=[validate_document])
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.document_type} - {self.applicant.user.username}"
+        return f"{self.document_type} - {self.applicant.user.display_name}"

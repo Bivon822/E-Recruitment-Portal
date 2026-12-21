@@ -1,13 +1,145 @@
-body{
-    background-color:#f5f5f5;
+:root {
+    --brand-dark: #0f5132;
+    --brand: #198754;
+    --sidebar-width: 250px;
+    --navbar-height: 56px;
+}
+
+body {
+    background-color: #f5f5f5;
     margin: 0;
     overflow-x: hidden;
+    /* Room for the fixed-top navbar */
+    padding-top: var(--navbar-height);
 }
 
-.card{
-    border-radius:10px;
+.card {
+    border-radius: 10px;
 }
 
+/* ================= NAVBAR ================= */
 
+.navbar.fixed-top {
+    z-index: 1100;
+    min-height: var(--navbar-height);
+}
 
+/* ================= APPLICANT SIDEBAR ================= */
 
+.applicant-layout {
+    display: flex;
+    min-height: calc(100vh - var(--navbar-height));
+}
+
+.sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--brand-dark);
+    position: sticky;
+    top: var(--navbar-height);
+    height: calc(100vh - var(--navbar-height));
+    overflow-y: auto;
+    padding: 10px 8px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    transition: left 0.3s ease;
+}
+
+.sidebar .nav {
+    flex-grow: 1;
+}
+
+.sidebar .nav-link,
+.sidebar .sidebar-logout {
+    color: #d1e7dd;
+    font-size: 14px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .sidebar-logout:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    transform: translateX(5px);
+}
+
+.sidebar .nav-link.active {
+    background-color: var(--brand);
+    color: #fff;
+    font-weight: 500;
+    position: relative;
+}
+
+.sidebar .nav-link.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 20%;
+    height: 60%;
+    width: 4px;
+    background-color: #fff;
+    border-radius: 4px;
+}
+
+.sidebar .sidebar-logout {
+    width: 100%;
+    background: none;
+    border: 0;
+    text-align: left;
+}
+
+.sidebar-footer {
+    color: #bcd0c7;
+    font-size: 12px;
+    padding: 8px 15px;
+}
+
+.sidebar-backdrop {
+    display: none;
+}
+
+@media (max-width: 767.98px) {
+    .sidebar {
+        position: fixed;
+        left: calc(-1 * var(--sidebar-width));
+        z-index: 1050;
+    }
+
+    .sidebar.active {
+        left: 0;
+    }
+
+    .sidebar.active + .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: var(--navbar-height) 0 0 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 1040;
+    }
+}
+
+/* ================= CHATBOT ================= */
+
+/* Keep the floating button above form controls (Bootstrap raises input-group buttons). */
+#chatToggle {
+    z-index: 1080;
+}
+
+.chat-box {
+    position: fixed;
+    bottom: 80px;
+    right: 16px;
+    width: min(320px, calc(100vw - 32px));
+    z-index: 1080;
+}
+
+.chat-messages {
+    height: 260px;
+    overflow-y: auto;
+    font-size: 14px;
+}

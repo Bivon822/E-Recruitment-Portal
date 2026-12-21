@@ -25,4 +25,9 @@ urlpatterns = [
     path("certifications/edit/<int:id>/", views.edit_certification, name="edit_certification"),
     path("certifications/delete/<int:id>/", views.delete_certification, name="delete_certification"),
     path('offer-letter/', views.my_offer_letter, name='my_offer_letter'),
+
+    # Protected file downloads (owner or HR only)
+    path("files/cv/<int:profile_id>/", views.serve_cv, name="serve_cv"),
+    path("files/document/<int:id>/", views.serve_document, name="serve_document"),
+    path("files/certificate/<int:id>/", views.serve_certificate, name="serve_certificate"),
 ]

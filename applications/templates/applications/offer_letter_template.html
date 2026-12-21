@@ -61,7 +61,7 @@
 <div class="header">
 
     <!-- LOGO -->
-    <img src="{{ logo_path }}" class="logo">
+    {% if logo_path %}<img src="{{ logo_path }}" class="logo">{% endif %}
 
     <h2>PUBLIC SERVICE COMMISSION</h2>
     <p>P.O. Box 30095-00100, Nairobi, Kenya</p>
@@ -84,7 +84,7 @@
 
     <!-- SALUTATION -->
     <p>
-        <strong>{{ application.applicant.user.username }}</strong><br>
+        <strong>{{ application.applicant.user.display_name }}</strong><br>
     </p>
 
     <p>Dear Sir/Madam,</p>

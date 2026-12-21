@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.timezone import localdate
 from departments.models import Department
 
 
@@ -52,3 +53,16 @@ class Job(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.reference_number})"
+
+    @property
+    def days_left(self):
+        """Days until the application deadline (0 = closes today, negative = closed)."""
+        return (self.application_deadline - localdate()).days
+
+    @property
+    def is_open(self):
+        return self.is_active and self.days_left >= 0
+
+    @property
+    def closes_soon(self):
+        return self.is_open and self.days_left <= 7

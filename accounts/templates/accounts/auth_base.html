@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% comment %}
+Split-screen layout for authentication pages.
+Blocks: aside_title, aside_text, aside_points, auth_card_class, auth_content, auth_js
+{% endcomment %}
+
+{# One-screen layout with no page scrollbar; long forms (register) override this. #}
+{% block body_class %}auth-fit-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}" />
+{% endblock %}
+
+{# Messages are shown inline beside the form instead of as toasts. #}
+{% block toasts %}{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+
+  <!-- LEFT: brand + illustration -->
+  <aside class="auth-aside">
+    <h1>{% block aside_title %}Find the role that fits your future{% endblock %}</h1>
+    <p class="lead mb-0">{% block aside_text %}Browse open positions, build one profile and track every application in a single place.{% endblock %}</p>
+
+    <img
+      src="{% static 'img/auth-illustration.svg' %}"
+      alt=""
+      class="auth-illustration"
+      width="480"
+      height="360"
+    />
+
+    <ul class="auth-points">
+      {% block aside_points %}
+      <li><i class="bi bi-check-lg" aria-hidden="true"></i> Apply to multiple vacancies with one profile</li>
+      <li><i class="bi bi-check-lg" aria-hidden="true"></i> Real-time application status updates</li>
+      <li><i class="bi bi-check-lg" aria-hidden="true"></i> Interview invitations and offers by email</li>
+      {% endblock %}
+    </ul>
+  </aside>
+
+  <!-- RIGHT: form -->
+  <section class="auth-main">
+    <div class="auth-card {% block auth_card_class %}{% endblock %}">
+
+      {% if messages %}
+      <div aria-live="polite">
+        {% for message in messages %}
+        <div class="alert auth-alert d-flex align-items-start gap-2 {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'success' %}alert-success{% elif message.tags == 'warning' %}alert-warning{% else %}alert-info{% endif %}" role="alert">
+          <i class="bi {% if message.tags == 'error' %}bi-exclamation-circle{% elif message.tags == 'success' %}bi-check-circle{% else %}bi-info-circle{% endif %} mt-1" aria-hidden="true"></i>
+          <div>{{ message }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% block auth_content %}{% endblock %}
+    </div>
+  </section>
+</div>
+
+<script src="{% static 'js/auth.js' %}"></script>
+{% block auth_js %}{% endblock %}
+{% endblock %}

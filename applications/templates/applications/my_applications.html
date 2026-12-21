@@ -1,0 +1,73 @@
+{% extends "applicants/base_applicant.html" %}
+
+{% block title %}My applications{% endblock %}
+
+{% block applicant_content %}
+
+<header class="page-header">
+  <div>
+    <h1 class="page-title">My applications</h1>
+    <p class="page-subtitle">Track where each application is in the hiring process.</p>
+  </div>
+  <a href="{% url 'job_list' %}" class="btn btn-brand"><i class="bi bi-search me-1" aria-hidden="true"></i> Find more jobs</a>
+</header>
+
+<nav class="app-tabs mb-3" aria-label="Filter applications">
+  {% for key, label, count in tabs %}
+  <a href="?tab={{ key }}" class="app-tab {% if active_tab == key %}active{% endif %}" {% if active_tab == key %}aria-current="page"{% endif %}>
+    {{ label }} <span class="count">{{ count }}</span>
+  </a>
+  {% endfor %}
+</nav>
+
+<section class="app-card">
+  {% for application in applications %}
+  <article class="record flex-column flex-md-row">
+    <div class="d-flex gap-3 flex-grow-1 min-w-0">
+      <div class="job-logo" aria-hidden="true">{{ application.job.department.name|slice:":2"|upper }}</div>
+      <div class="record-body">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <h2 class="record-title h6 mb-0">
+            <a href="{% url 'my_application_detail' application.id %}" class="text-reset text-decoration-none stretched-link-md">{{ application.job.title }}</a>
+          </h2>
+          {% include "applicants/includes/status_pill.html" %}
+        </div>
+        <div class="record-meta mb-3">
+          <span>{{ application.job.department.name }}</span>
+          <span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ application.job.location }}</span>
+          <span>Applied {{ application.applied_at|date:"M j, Y" }}</span>
+        </div>
+        <ol class="stepper stepper-compact" aria-label="Application progress">
+          {% for step in application.progress_steps %}
+          <li class="step {{ step.state }}">
+            <span class="step-dot">{% if step.state == "done" %}<i class="bi bi-check-lg" aria-hidden="true"></i>{% elif step.state == "closed" %}<i class="bi bi-x-lg" aria-hidden="true"></i>{% else %}{{ forloop.counter }}{% endif %}</span>
+            <span class="step-label">{{ step.label }}</span>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+    <div class="record-actions align-self-md-center">
+      {% if application.offer_letter %}
+        <a href="{% url 'my_offer_letter' %}?application={{ application.id }}" class="btn btn-brand btn-sm"><i class="bi bi-award me-1" aria-hidden="true"></i>View offer</a>
+      {% endif %}
+      <a href="{% url 'my_application_detail' application.id %}" class="btn btn-ghost btn-sm">View details</a>
+    </div>
+  </article>
+  {% empty %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi bi-inbox" aria-hidden="true"></i></div>
+    {% if active_tab == "all" %}
+      <h3>You haven't applied for any jobs yet</h3>
+      <p>When you apply, you'll be able to follow each application's progress here.</p>
+      <a href="{% url 'job_list' %}" class="btn btn-brand">Browse open jobs</a>
+    {% else %}
+      <h3>Nothing here</h3>
+      <p>No applications in this category.</p>
+      <a href="?tab=all" class="btn btn-ghost">Show all applications</a>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+
+{% endblock %}

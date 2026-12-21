@@ -1,60 +1,72 @@
-{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
-<div class="container mt-4">
-  <h2>Complete Your Profile</h2>
+{% extends "applicants/base_applicant.html" %}
+{% load crispy_forms_tags %}
 
-  <p class="text-muted">Please fill in your information to apply for jobs.</p>
+{% block title %}Edit personal info{% endblock %}
 
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <form method="POST" enctype="multipart/form-data">
-        {% csrf_token %}
+{% block applicant_content %}
 
-        <div class="row">
-          <div class="col-md-6 mb-3">
-            <label>ID Number</label>
+<nav class="app-breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'profile_detail' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Personal info</a>
+</nav>
 
-            {{ form.id_number }}
-          </div>
-
-          <div class="col-md-6 mb-3">
-            <label>Date of Birth</label>
-
-            {{ form.date_of_birth }}
-          </div>
-
-          <div class="col-md-6 mb-3">
-            <label>Gender</label>
-
-            {{ form.gender }}
-          </div>
-
-          <div class="col-md-6 mb-3">
-            <label>County</label>
-
-            {{ form.county }}
-          </div>
-
-          <div class="col-md-12 mb-3">
-            <label>Address</label>
-
-            {{ form.address }}
-          </div>
-
-          <div class="col-md-12 mb-3">
-            <label>Upload CV</label>
-
-            {{ form.cv }}
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-success">Save Profile</button>
-
-        <a href="{% url 'applicant_dashboard' %}" class="btn btn-secondary">
-          Cancel
-        </a>
-      </form>
-    </div>
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Edit personal info</h1>
+    <p class="page-subtitle">Fill in every field to complete this section of your profile.</p>
   </div>
-</div>
+</header>
+
+<form method="POST" enctype="multipart/form-data" novalidate data-once style="max-width: 860px">
+  {% csrf_token %}
+
+  {% if account_form.non_field_errors or form.non_field_errors %}
+  <div class="alert alert-danger">{{ account_form.non_field_errors }}{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <section class="app-card mb-4">
+    <div class="app-card-header"><h2 class="app-card-title">Contact details</h2></div>
+    <div class="app-card-body">
+      <div class="row g-3">
+        <div class="col-md-6">{{ account_form.first_name|as_crispy_field }}</div>
+        <div class="col-md-6">{{ account_form.last_name|as_crispy_field }}</div>
+        <div class="col-md-6">
+          <label class="form-label">Email address</label>
+          <input type="email" class="form-control" value="{{ user.email }}" disabled aria-describedby="email-help" />
+          <div class="form-text" id="email-help">You sign in with this email. Contact HR to change it.</div>
+        </div>
+        <div class="col-md-6">{{ account_form.phone_number|as_crispy_field }}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="app-card mb-4">
+    <div class="app-card-header"><h2 class="app-card-title">Personal details</h2></div>
+    <div class="app-card-body">
+      <div class="row g-3">
+        <div class="col-md-6">{{ form.id_number|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.date_of_birth|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.gender|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.county|as_crispy_field }}</div>
+        <div class="col-12">{{ form.address|as_crispy_field }}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="app-card mb-4">
+    <div class="app-card-header"><h2 class="app-card-title">CV</h2></div>
+    <div class="app-card-body">
+      {% if profile.cv %}
+        <p class="small mb-2"><i class="bi bi-file-earmark-check text-success me-1" aria-hidden="true"></i>A CV is already on your profile. Upload a new file to replace it.</p>
+      {% endif %}
+      {{ form.cv|as_crispy_field }}
+      <div class="form-text">PDF, DOC or DOCX, up to 5MB. Tip: also upload it under <a href="{% url 'document_list' %}">Documents</a> as "CV / Resume".</div>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-brand px-4">Save changes</button>
+    <a href="{% url 'profile_detail' %}" class="btn btn-ghost">Cancel</a>
+  </div>
+</form>
 
 {% endblock %}

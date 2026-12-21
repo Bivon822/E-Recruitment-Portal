@@ -1,191 +1,79 @@
-{% extends "base.html" %}
+{% extends "accounts/auth_base.html" %}
 
-{% block content %}
+{% block title %}Create account{% endblock %}
 
-<div class="container mt-5 d-flex justify-content-center">
+{% block aside_title %}Start your journey with us{% endblock %}
+{% block aside_text %}Create a free account, complete your profile once and apply for vacancies that match your skills.{% endblock %}
 
-    <div class="card shadow-lg border-0" style="width: 440px; border-radius: 12px;">
+{% block aside_points %}
+<li><i class="auth-step" aria-hidden="true">1</i> Create your account</li>
+<li><i class="auth-step" aria-hidden="true">2</i> Complete your profile and upload documents</li>
+<li><i class="auth-step" aria-hidden="true">3</i> Apply and track every application</li>
+{% endblock %}
 
-        <div class="card-body p-4">
+{% block auth_card_class %}auth-card-wide{% endblock %}
 
-            <h4 class="text-center mb-2 fw-bold">Create Account</h4>
+{# The registration form is taller than one screen, so it scrolls normally. #}
+{% block body_class %}{% endblock %}
 
-            <p class="text-center text-muted mb-4">
-                Join the E-Recruitment Portal
-            </p>
+{% block auth_content %}
+<span class="auth-eyebrow">Get started</span>
+<h2 class="auth-title">Create your account</h2>
+<p class="auth-subtitle">It only takes a minute. All fields are required unless marked optional.</p>
 
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-warning">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
+{% if form.non_field_errors %}
+<div class="alert alert-danger auth-alert" role="alert">
+  {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+</div>
+{% endif %}
 
-            <form method="POST" id="registerForm">
-                {% csrf_token %}
+<form method="POST" id="registerForm" data-auth-form
+      data-password="{{ form.password1.id_for_label }}" data-password-confirm="{{ form.password2.id_for_label }}">
+  {% csrf_token %}
 
-                <!-- Username -->
-                <div class="mb-3">
-                    <label class="form-label">Username</label>
-                    <input type="text" name="username" class="form-control form-control-lg" required>
-                </div>
-
-                <!-- Email -->
-                <div class="mb-3">
-                    <label class="form-label">Email</label>
-                    <input type="email" name="email" class="form-control form-control-lg" required>
-                </div>
-
-                <!-- Password -->
-                <div class="mb-3">
-
-                    <label class="form-label">Password</label>
-
-                    <div class="position-relative">
-                        <input type="password" name="password" id="password"
-                               class="form-control form-control-lg pe-5" required>
-
-                        <i class="bi bi-eye-slash position-absolute top-50 end-0 translate-middle-y me-3"
-                           style="cursor:pointer;"
-                           id="togglePassword"></i>
-                    </div>
-
-                    <!-- Strength -->
-                    <small id="strengthText" class="text-muted">Password strength: weak</small>
-
-                    <div class="progress mt-1" style="height: 5px;">
-                        <div class="progress-bar" id="strengthBar"></div>
-                    </div>
-
-                </div>
-
-                <!-- Confirm Password -->
-                <div class="mb-3">
-
-                    <label class="form-label">Confirm Password</label>
-
-                    <div class="position-relative">
-                        <input type="password" id="confirmPassword"
-                               class="form-control form-control-lg pe-5" required>
-
-                        <i class="bi bi-eye-slash position-absolute top-50 end-0 translate-middle-y me-3"
-                           style="cursor:pointer;"
-                           id="toggleConfirmPassword"></i>
-                    </div>
-
-                    <small class="text-danger d-none" id="matchError">
-                        Passwords do not match
-                    </small>
-
-                </div>
-
-                <!-- Submit -->
-                <button type="submit" class="btn btn-success w-100 py-2 fw-semibold" id="registerBtn">
-
-                    <span class="btn-text">Create Account</span>
-
-                    <span class="btn-loading d-none">
-                        <span class="spinner-border spinner-border-sm me-2"></span>
-                        Creating account...
-                    </span>
-
-                </button>
-
-            </form>
-
-            <hr>
-
-            <p class="text-center mb-0">
-                Already have an account?
-                <a href="{% url 'login' %}" class="fw-semibold">Login</a>
-            </p>
-
-        </div>
+  <div class="row g-3">
+    <div class="col-sm-6">
+      {% include "accounts/includes/auth_input.html" with field=form.first_name label="First name" icon="bi-person" placeholder="Jane" autocomplete="given-name" required=True %}
+    </div>
+    <div class="col-sm-6">
+      {% include "accounts/includes/auth_input.html" with field=form.last_name label="Last name" icon="bi-person" placeholder="Doe" autocomplete="family-name" required=True %}
     </div>
 
-</div>
+    <div class="col-sm-7">
+      {% include "accounts/includes/auth_input.html" with field=form.email label="Email address" type="email" icon="bi-envelope" placeholder="you@example.com" autocomplete="username" hint="You'll use this to sign in." required=True %}
+    </div>
+    <div class="col-sm-5">
+      {% include "accounts/includes/auth_input.html" with field=form.phone_number label="Phone" type="tel" icon="bi-telephone" placeholder="07XX XXX XXX" autocomplete="tel" optional=True %}
+    </div>
 
-<script>
-const password = document.getElementById("password");
-const confirmPassword = document.getElementById("confirmPassword");
+    <div class="col-12">
+      {% include "accounts/includes/auth_input.html" with field=form.password1 label="Password" type="password" icon="bi-lock" placeholder="Create a password" autocomplete="new-password" required=True toggle=True %}
+      <div class="auth-strength" aria-hidden="true">
+        <div class="progress-bar" id="strengthBar" style="width: 0%"></div>
+      </div>
+      <div class="d-flex justify-content-between form-text">
+        <span>At least 8 characters, not too common or similar to your details.</span>
+        <span id="strengthText" class="fw-semibold text-nowrap ms-2" aria-live="polite"></span>
+      </div>
+    </div>
 
-const togglePassword = document.getElementById("togglePassword");
-const toggleConfirmPassword = document.getElementById("toggleConfirmPassword");
+    <div class="col-12">
+      {% include "accounts/includes/auth_input.html" with field=form.password2 label="Confirm password" type="password" icon="bi-shield-lock" placeholder="Re-enter your password" autocomplete="new-password" required=True toggle=True %}
+      <div class="form-text text-danger d-none" id="matchError">Passwords do not match.</div>
+    </div>
+  </div>
 
-const strengthBar = document.getElementById("strengthBar");
-const strengthText = document.getElementById("strengthText");
+  <button type="submit" class="btn btn-auth w-100 mt-4">
+    <span class="btn-text">Create account <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></span>
+    <span class="btn-loading d-none">
+      <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+      Creating account...
+    </span>
+  </button>
+</form>
 
-const matchError = document.getElementById("matchError");
-
-const registerForm = document.getElementById("registerForm");
-const registerBtn = document.getElementById("registerBtn");
-
-const btnText = document.querySelector(".btn-text");
-const btnLoading = document.querySelector(".btn-loading");
-
-// 👁️ Toggle password
-togglePassword.addEventListener("click", function () {
-    const isHidden = password.type === "password";
-
-    password.type = isHidden ? "text" : "password";
-
-    this.classList.toggle("bi-eye");
-    this.classList.toggle("bi-eye-slash");
-});
-
-//  Toggle confirm password
-toggleConfirmPassword.addEventListener("click", function () {
-    const isHidden = confirmPassword.type === "password";
-
-    confirmPassword.type = isHidden ? "text" : "password";
-
-    this.classList.toggle("bi-eye");
-    this.classList.toggle("bi-eye-slash");
-});
-
-//  Strength meter
-password.addEventListener("input", function () {
-
-    const val = password.value;
-    let strength = 0;
-
-    if (val.length >= 6) strength++;
-    if (val.match(/[A-Z]/)) strength++;
-    if (val.match(/[0-9]/)) strength++;
-    if (val.match(/[^A-Za-z0-9]/)) strength++;
-
-    const width = strength * 25;
-    strengthBar.style.width = width + "%";
-
-    if (strength <= 1) {
-        strengthText.textContent = "Password strength: weak";
-        strengthBar.className = "progress-bar bg-danger";
-    } else if (strength <= 3) {
-        strengthText.textContent = "Password strength: medium";
-        strengthBar.className = "progress-bar bg-warning";
-    } else {
-        strengthText.textContent = "Password strength: strong";
-        strengthBar.className = "progress-bar bg-success";
-    }
-});
-
-//  Match check
-confirmPassword.addEventListener("input", function () {
-    matchError.classList.toggle("d-none", confirmPassword.value === password.value);
-});
-
-//  Submit loading
-registerForm.addEventListener("submit", function (e) {
-
-    if (password.value !== confirmPassword.value) {
-        e.preventDefault();
-        matchError.classList.remove("d-none");
-        return;
-    }
-
-    registerBtn.disabled = true;
-    btnText.classList.add("d-none");
-    btnLoading.classList.remove("d-none");
-});
-</script>
-
+<p class="text-center mt-4 mb-0">
+  Already have an account?
+  <a href="{% url 'login' %}" class="auth-link">Sign in</a>
+</p>
 {% endblock %}

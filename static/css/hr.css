@@ -1,0 +1,122 @@
+:root {
+    --sidebar-width: 250px;
+    --brand-dark: #0f5132;
+    --brand: #198754;
+}
+
+body {
+    background-color: #f8f9fa;
+    overflow-x: hidden;
+}
+
+/* SIDEBAR */
+.hr-sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    background-color: var(--brand-dark);
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 10px;
+    flex-shrink: 0;
+    overflow-y: auto;
+    transition: left 0.3s ease;
+}
+
+.hr-sidebar .nav {
+    flex-grow: 1;
+}
+
+.hr-sidebar .nav-link {
+    color: #d1e7dd;
+    font-size: 14px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.hr-sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    transform: translateX(5px);
+}
+
+.hr-sidebar .nav-link.active {
+    background-color: var(--brand);
+    color: #fff;
+    font-weight: 500;
+    position: relative;
+}
+
+.hr-sidebar .nav-link.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 20%;
+    height: 60%;
+    width: 4px;
+    background-color: #fff;
+    border-radius: 4px;
+}
+
+.hr-sidebar .sidebar-footer {
+    font-size: 12px;
+    color: #bcd0c7;
+    text-align: center;
+    padding-top: 10px;
+}
+
+/* MAIN */
+.main-content {
+    min-height: 100vh;
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.hr-topbar {
+    height: 60px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.dropdown-menu {
+    border-radius: 10px;
+}
+
+.notification-menu {
+    width: min(340px, calc(100vw - 24px));
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.notification-menu .dropdown-item {
+    white-space: normal;
+}
+
+.sidebar-backdrop {
+    display: none;
+}
+
+/* MOBILE: slide-in sidebar */
+@media (max-width: 991.98px) {
+    .hr-sidebar {
+        position: fixed;
+        left: calc(-1 * var(--sidebar-width));
+        z-index: 1050;
+    }
+
+    .hr-sidebar.active {
+        left: 0;
+    }
+
+    .hr-sidebar.active + .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 1040;
+    }
+}

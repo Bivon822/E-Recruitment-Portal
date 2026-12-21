@@ -1,128 +1,114 @@
-{% extends "applicants/base_applicant.html" %}
+{% extends base_template %}
+
+{% block title %}Find jobs{% endblock %}
 
 {% block applicant_content %}
 
-<div class="container-fluid px-3 px-md-4 mt-3">
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Find your next role</h1>
+    <p class="page-subtitle">
+      {{ page_obj.paginator.count }} open position{{ page_obj.paginator.count|pluralize }}{% if has_filters %} match your search{% endif %}
+    </p>
+  </div>
+</header>
 
-<!-- HEADER -->
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h3 class="fw-bold mb-1">Available Jobs</h3>
-        <p class="text-muted mb-0">Browse and apply for open positions</p>
+<!-- Search & filters -->
+<form method="GET" class="app-card filter-bar mb-4" role="search" aria-label="Search jobs">
+  <div class="row g-2 align-items-center">
+    <div class="col-12 col-lg-4">
+      <label class="visually-hidden" for="q">Keyword</label>
+      <div class="search-field">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search" id="q" name="q" value="{{ filters.q }}" class="form-control"
+               placeholder="Job title, keyword or reference" />
+      </div>
     </div>
-</div>
-
-<div class="row g-4">
-
-    {% for job in page_obj %}
-
-    <div class="col-lg-6 col-xl-4">
-
-        <div class="card h-100 shadow-sm border-0 job-card">
-
-            <div class="card-body d-flex flex-column">
-
-                <h5 class="fw-semibold mb-2">
-                    {{ job.title }}
-                </h5>
-
-                <div class="mb-3 small text-muted">
-                    <div><strong>Ref:</strong> {{ job.reference_number }}</div>
-                    <div><strong>Dept:</strong> {{ job.department.name }}</div>
-                    <div><strong>Location:</strong> {{ job.location }}</div>
-                    <div><strong>Type:</strong> {{ job.employment_type }}</div>
-                </div>
-
-                <div class="mb-3">
-                    <span class="badge bg-light text-dark border">
-                        Deadline: {{ job.application_deadline|date:"M d, Y" }}
-                    </span>
-                </div>
-
-                <div class="mt-auto">
-                    <a href="{% url 'job_detail' job.id %}" 
-                       class="btn btn-success w-100">
-                        View Details
-                    </a>
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    {% empty %}
-
-    <div class="col-12">
-        <div class="alert alert-info text-center">
-            No jobs available at the moment.
-        </div>
-    </div>
-
-    {% endfor %}
-
-</div>
-
-<!-- PAGINATION -->
-{% if page_obj.has_other_pages %}
-<nav class="mt-4">
-    <ul class="pagination justify-content-center">
-
-        <!-- Previous -->
-        {% if page_obj.has_previous %}
-        <li class="page-item">
-            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
-                Previous
-            </a>
-        </li>
-        {% else %}
-        <li class="page-item disabled">
-            <span class="page-link">Previous</span>
-        </li>
-        {% endif %}
-
-        <!-- Page Numbers -->
-        {% for num in page_obj.paginator.page_range %}
-            {% if page_obj.number == num %}
-                <li class="page-item active">
-                    <span class="page-link">{{ num }}</span>
-                </li>
-            {% else %}
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
-                </li>
-            {% endif %}
+    <div class="col-6 col-md-3 col-lg-2">
+      <label class="visually-hidden" for="department">Department</label>
+      <select id="department" name="department" class="form-select">
+        <option value="">All departments</option>
+        {% for dept in departments %}
+        <option value="{{ dept.id }}" {% if filters.department == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
         {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3 col-lg-2">
+      <label class="visually-hidden" for="type">Job type</label>
+      <select id="type" name="type" class="form-select">
+        <option value="">Any type</option>
+        {% for value, label in employment_types %}
+        <option value="{{ value }}" {% if filters.type == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3 col-lg-2">
+      <label class="visually-hidden" for="location">Location</label>
+      <input type="text" id="location" name="location" value="{{ filters.location }}" class="form-control" placeholder="Location" />
+    </div>
+    <div class="col-6 col-md-3 col-lg-2 d-grid">
+      <button type="submit" class="btn btn-brand"><i class="bi bi-funnel me-1" aria-hidden="true"></i> Search</button>
+    </div>
+  </div>
 
-        <!-- Next -->
-        {% if page_obj.has_next %}
-        <li class="page-item">
-            <a class="page-link" href="?page={{ page_obj.next_page_number }}">
-                Next
-            </a>
-        </li>
-        {% else %}
-        <li class="page-item disabled">
-            <span class="page-link">Next</span>
-        </li>
-        {% endif %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+    <div>
+      {% if has_filters %}
+        <a href="{% url 'job_list' %}" class="card-link"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Clear filters</a>
+      {% endif %}
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <label for="sort" class="small text-muted-2 text-nowrap">Sort by</label>
+      <select id="sort" name="sort" class="form-select form-select-sm" style="min-height:34px;width:auto" onchange="this.form.submit()">
+        <option value="newest" {% if filters.sort != "closing" %}selected{% endif %}>Newest first</option>
+        <option value="closing" {% if filters.sort == "closing" %}selected{% endif %}>Closing soonest</option>
+      </select>
+    </div>
+  </div>
+</form>
 
-    </ul>
+<!-- Results -->
+<div class="row g-3 g-lg-4">
+  {% for job in page_obj %}
+  <div class="col-md-6 col-xxl-4">
+    {% include "jobs/includes/job_card.html" %}
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="app-card empty-state">
+      <div class="empty-icon"><i class="bi bi-search" aria-hidden="true"></i></div>
+      {% if has_filters %}
+        <h3>No jobs match your search</h3>
+        <p>Try a different keyword or remove some filters.</p>
+        <a href="{% url 'job_list' %}" class="btn btn-brand">Show all jobs</a>
+      {% else %}
+        <h3>No open positions right now</h3>
+        <p>New vacancies are posted regularly. Please check back soon.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Pagination (keeps filters) -->
+{% if page_obj.has_other_pages %}
+<nav class="mt-4" aria-label="Job pages">
+  <ul class="pagination justify-content-center flex-wrap">
+    {% if page_obj.has_previous %}
+    <li class="page-item"><a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" aria-label="Previous"><i class="bi bi-chevron-left" aria-hidden="true"></i></a></li>
+    {% endif %}
+    {% for num in page_obj.paginator.page_range %}
+      {% if num == page_obj.number %}
+      <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
+      {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+      <li class="page-item"><a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ num }}">{{ num }}</a></li>
+      {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+    <li class="page-item"><a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}" aria-label="Next"><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+    {% endif %}
+  </ul>
 </nav>
 {% endif %}
-
-</div>
-
-<style>
-.job-card {
-    border-radius: 12px;
-    transition: all 0.25s ease;
-}
-.job-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-}
-</style>
 
 {% endblock %}

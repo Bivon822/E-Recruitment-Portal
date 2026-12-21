@@ -1,0 +1,27 @@
+{% comment %}Params: job (with optional job.applied_id set by the view){% endcomment %}
+<article class="app-card job-card">
+  <div class="d-flex gap-3 mb-3">
+    <div class="job-logo" aria-hidden="true">{{ job.department.name|slice:":2"|upper }}</div>
+    <div class="min-w-0">
+      <h3 class="job-title"><a href="{% url 'job_detail' job.id %}">{{ job.title }}</a></h3>
+      <div class="job-dept text-truncate">{{ job.department.name }} · Ref {{ job.reference_number }}</div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <span class="chip"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ job.location }}</span>
+    {% if job.employment_type %}<span class="chip"><i class="bi bi-clock" aria-hidden="true"></i> {{ job.get_employment_type_display }}</span>{% endif %}
+    <span class="chip"><i class="bi bi-people" aria-hidden="true"></i> {{ job.vacancies }} opening{{ job.vacancies|pluralize }}</span>
+  </div>
+
+  <p class="job-summary mb-3">{{ job.description }}</p>
+
+  <div class="job-footer">
+    {% include "jobs/includes/deadline_chip.html" %}
+    {% if job.applied_id %}
+      <span class="chip chip-success job-actions"><i class="bi bi-check2-circle" aria-hidden="true"></i> Applied</span>
+    {% else %}
+      <span class="card-link">View details <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+    {% endif %}
+  </div>
+</article>

@@ -13,5 +13,5 @@ class ApplicationAdmin(admin.ModelAdmin):
 
     list_display = ("applicant", "job", "status", "applied_at")
     list_filter = ("status", "job")
-    search_fields = ("applicant__user__username", "job__title")
+    search_fields = ("applicant__user__email", "applicant__user__first_name", "applicant__user__last_name", "job__title")
     list_editable = ("status",)

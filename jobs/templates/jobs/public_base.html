@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}Layout for job pages when the visitor is not a signed-in applicant.{% endcomment %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/app.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="public-main">
+  <div class="app-container">
+    {% block applicant_content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}{% block page_js %}{% endblock %}{% endblock %}

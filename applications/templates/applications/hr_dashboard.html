@@ -1,5 +1,7 @@
 {% extends "hr_base.html" %}
 
+{% block title %}HR Dashboard{% endblock %}
+
 {% block content %}
 
 <h2 class="mb-4">HR Dashboard</h2>
@@ -8,7 +10,7 @@
 
 <div class="row mb-4">
 
-<div class="col-md-4">
+<div class="col-md-4 mb-3 mb-md-0">
 <div class="card shadow-sm text-center">
 <div class="card-body">
 <h6>Total Applications</h6>
@@ -17,7 +19,7 @@
 </div>
 </div>
 
-<div class="col-md-4">
+<div class="col-md-4 mb-3 mb-md-0">
 <div class="card shadow-sm text-center">
 <div class="card-body">
 <h6>Shortlisted</h6>
@@ -26,7 +28,7 @@
 </div>
 </div>
 
-<div class="col-md-4">
+<div class="col-md-4 mb-3 mb-md-0">
 <div class="card shadow-sm text-center">
 <div class="card-body">
 <h6>Rejected</h6>
@@ -41,7 +43,7 @@
 
 <!--  BAR CHART -->
 
-<div class="col-md-6">
+<div class="col-md-6 mb-3 mb-md-0">
 <div class="card shadow-sm">
 <div class="card-body">
 
@@ -57,7 +59,7 @@
 
 <!--  PIE CHART -->
 
-<div class="col-md-6">
+<div class="col-md-6 mb-3 mb-md-0">
 <div class="card shadow-sm">
 <div class="card-body">
 
@@ -73,104 +75,50 @@
 
 </div>
 
+{{ job_labels|json_script:"job-labels" }}
+{{ job_counts|json_script:"job-counts" }}
+{{ status_labels|json_script:"status-labels" }}
+{{ status_counts|json_script:"status-counts" }}
 
-
-
-<nav class="mt-3">
-<ul class="pagination">
-
-{% if applications.has_previous %}
-
-<li class="page-item">
-<a class="page-link"
-href="?page={{ applications.previous_page_number }}&q={{ query }}&job={{ selected_job }}&status={{ selected_status }}">
-Previous
-</a>
-</li>
-{% endif %}
-
-<li class="page-item active">
-<span class="page-link">{{ applications.number }}</span>
-</li>
-
-{% if applications.has_next %}
-
-<li class="page-item">
-<a class="page-link"
-href="?page={{ applications.next_page_number }}&q={{ query }}&job={{ selected_job }}&status={{ selected_status }}">
-Next
-</a>
-</li>
-{% endif %}
-
-</ul>
-</nav>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
 <script>
-const ctx = document.getElementById('jobChart');
+(function () {
+    // json_script safely embeds server data (no |safe, no HTML injection).
+    const read = (id) => JSON.parse(document.getElementById(id).textContent);
 
-new Chart(ctx, {
-    type: 'bar',
-    data: {
-        labels: {{ job_labels|safe }},
-        datasets: [{
-            label: 'Applications',
-            data: {{ job_counts|safe }},
-            backgroundColor: '#0d6efd',
-            borderRadius: 6
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-            legend: {
-                display: false
-            }
+    new Chart(document.getElementById('jobChart'), {
+        type: 'bar',
+        data: {
+            labels: read('job-labels'),
+            datasets: [{
+                label: 'Applications',
+                data: read('job-counts'),
+                backgroundColor: '#0d6efd',
+                borderRadius: 6
+            }]
         },
-        scales: {
-            y: {
-                beginAtZero: true,
-                ticks: {
-                    precision: 0
-                }
-            }
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
         }
-    }
-});
+    });
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'pie',
+        data: {
+            labels: read('status-labels'),
+            datasets: [{
+                data: read('status-counts'),
+                backgroundColor: ['#6c757d', '#0d6efd', '#0dcaf0', '#ffc107', '#198754', '#dc3545'],
+                borderWidth: 1
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+})();
 </script>
-
-<script>
-const ctx2 = document.getElementById('statusChart');
-
-new Chart(ctx2, {
-    type: 'pie',
-    data: {
-        labels: {{ status_labels|safe }},
-        datasets: [{
-            data: {{ status_counts|safe }},
-            backgroundColor: [
-                '#6c757d',
-                '#ffc107',
-                '#0dcaf0',
-                '#0d6efd',
-                '#198754',
-                '#dc3545'
-            ],
-            borderWidth: 1
-        }]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false
-    }
-});
-</script>
-
-
 
 {% endblock %}
-
-

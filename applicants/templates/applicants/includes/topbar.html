@@ -1,0 +1,78 @@
+<header class="app-topbar">
+  <button type="button" class="icon-btn d-lg-none ms-2" data-sidebar-toggle
+          aria-controls="appSidebar" aria-expanded="false" aria-label="Open menu">
+    <i class="bi bi-list" aria-hidden="true"></i>
+  </button>
+
+  <a href="{% url 'applicant_dashboard' %}" class="app-brand">
+    <span class="brand-mark"><i class="bi bi-briefcase-fill" aria-hidden="true"></i></span>
+    <span class="d-none d-sm-inline">E-Recruitment Portal</span>
+  </a>
+
+  <div class="topbar-actions">
+    <a href="{% url 'job_list' %}" class="btn btn-soft btn-sm d-none d-md-inline-flex align-items-center gap-2 me-1">
+      <i class="bi bi-search" aria-hidden="true"></i> Find jobs
+    </a>
+
+    <!-- Notifications -->
+    <div class="dropdown">
+      <button type="button" class="icon-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside"
+              aria-expanded="false"
+              aria-label="Notifications{% if unread_count %}, {{ unread_count }} unread{% endif %}">
+        <i class="bi bi-bell" aria-hidden="true"></i>
+        {% if unread_count %}<span class="count">{{ unread_count }}</span>{% endif %}
+      </button>
+      <div class="dropdown-menu dropdown-menu-end app-dropdown notif-menu">
+        <div class="dropdown-head d-flex justify-content-between align-items-center">
+          <strong>Notifications</strong>
+          {% if unread_count %}
+          <form method="POST" action="{% url 'mark_notifications_read' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+            <button type="submit" class="btn btn-link btn-sm p-0 card-link">Mark all as read</button>
+          </form>
+          {% endif %}
+        </div>
+        {% for note in notifications %}
+        <a href="{% url 'open_notification' note.id %}" class="dropdown-item notif-item {% if not note.is_read %}unread{% endif %}">
+          <span class="dot" aria-hidden="true"></span>
+          <span>
+            <span class="notif-text d-block">{{ note.message }}</span>
+            <small class="text-muted-2" title="{{ note.created_at }}">{{ note.created_at|timesince }} ago</small>
+          </span>
+        </a>
+        {% empty %}
+        <div class="empty-state py-4">
+          <div class="empty-icon" style="width:48px;height:48px;font-size:1.2rem"><i class="bi bi-bell" aria-hidden="true"></i></div>
+          <p class="mb-0 small">You're all caught up. Updates about your applications will appear here.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Account -->
+    <div class="dropdown">
+      <button type="button" class="account-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+        <span class="avatar" aria-hidden="true">
+          {% if user.first_name %}{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}{% else %}{{ user.email|slice:":1"|upper }}{% endif %}
+        </span>
+        <span class="account-name d-none d-md-inline">{{ user.short_name }}</span>
+        <i class="bi bi-chevron-down small text-muted-2 d-none d-md-inline" aria-hidden="true"></i>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end app-dropdown">
+        <div class="dropdown-head">
+          <div class="fw-600 text-truncate">{{ user.display_name }}</div>
+          <div class="small text-muted-2 text-truncate">{{ user.email }}</div>
+        </div>
+        <a class="dropdown-item" href="{% url 'profile_detail' %}"><i class="bi bi-person" aria-hidden="true"></i> My profile</a>
+        <a class="dropdown-item" href="{% url 'my_applications' %}"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> My applications</a>
+        <a class="dropdown-item" href="{% url 'password_change' %}"><i class="bi bi-shield-lock" aria-hidden="true"></i> Change password</a>
+        <div class="dropdown-divider"></div>
+        <form method="POST" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>

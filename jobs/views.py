@@ -1,3 +1,4 @@
+from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -10,56 +11,122 @@ from applicants.models import ApplicantProfile
 
 from .models import Job, Department
 from .forms import JobForm, DepartmentForm
-from applications.models import Notification
+from django.utils.timezone import localdate
 
 
 # ================= PUBLIC ================= #
 
+def open_jobs():
+    """Jobs that are active and whose deadline has not passed."""
+    return Job.objects.filter(
+        is_active=True, application_deadline__gte=localdate()
+    ).select_related("department")
+
+
 def home(request):
-    jobs = Job.objects.filter(is_active=True).order_by('-posted_at')[:6]
+    jobs = open_jobs().order_by('-posted_at')[:6]
     return render(request, "home.html", {"jobs": jobs})
 
 
 
+def _page_base(request):
+    """Signed-in applicants get the app shell; visitors and HR get the public layout."""
+    if request.user.is_authenticated and not request.user.is_staff:
+        return "applicants/base_applicant.html"
+    return "jobs/public_base.html"
+
+
+def _applicant_profile(request):
+    if request.user.is_authenticated and not request.user.is_staff:
+        profile, _ = ApplicantProfile.objects.get_or_create(user=request.user)
+        return profile
+    return None
+
+
 def job_list(request):
 
-    jobs_list = Job.objects.filter(is_active=True).order_by('-posted_at')
+    jobs = open_jobs()
 
-    paginator = Paginator(jobs_list, 6)
+    query = request.GET.get("q", "").strip()
+    department = request.GET.get("department", "")
+    employment_type = request.GET.get("type", "")
+    location = request.GET.get("location", "").strip()
+    sort = request.GET.get("sort", "newest")
 
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
+    if query:
+        jobs = jobs.filter(
+            Q(title__icontains=query)
+            | Q(description__icontains=query)
+            | Q(requirements__icontains=query)
+            | Q(reference_number__icontains=query)
+            | Q(category__icontains=query)
+        )
+    if department.isdigit():
+        jobs = jobs.filter(department_id=department)
+    if employment_type in dict(Job.EMPLOYMENT_TYPES):
+        jobs = jobs.filter(employment_type=employment_type)
+    if location:
+        jobs = jobs.filter(location__icontains=location)
 
-    if request.user.is_authenticated:
-        return render(request, "jobs/job_list.html", {
-            "page_obj": page_obj
-        })
-    else:
-        return render(request, "jobs/job_list_public.html", {
-            "page_obj": page_obj
-        })
+    jobs = jobs.order_by("application_deadline", "-posted_at") if sort == "closing" else jobs.order_by("-posted_at")
+
+    page_obj = Paginator(jobs, 9).get_page(request.GET.get("page"))
+
+    profile = _applicant_profile(request)
+    applied = {}
+    if profile:
+        applied = dict(
+            Application.objects.filter(applicant=profile).values_list("job_id", "id")
+        )
+
+    # Mark jobs the applicant already applied to (used by the job cards).
+    for job in page_obj:
+        job.applied_id = applied.get(job.id)
+
+    params = request.GET.copy()
+    params.pop("page", None)
+
+    return render(request, "jobs/job_list.html", {
+        "base_template": _page_base(request),
+        "page_obj": page_obj,
+        "departments": Department.objects.filter(jobs__in=open_jobs()).distinct().order_by("name"),
+        "employment_types": Job.EMPLOYMENT_TYPES,
+        "filters": {
+            "q": query,
+            "department": department,
+            "type": employment_type,
+            "location": location,
+            "sort": sort,
+        },
+        "has_filters": bool(query or department or employment_type or location),
+        "filter_querystring": params.urlencode(),
+    })
 
 
 def job_detail(request, job_id):
-    job = get_object_or_404(Job, id=job_id)
-    already_applied = False
+    from applicants.utils import profile_summary
 
-    if request.user.is_authenticated:
-        try:
-            profile = ApplicantProfile.objects.get(user=request.user)
-            already_applied = Application.objects.filter(
-                applicant=profile,
-                job=job
-            ).exists()
-        except ApplicantProfile.DoesNotExist:
-            pass
+    job = get_object_or_404(Job.objects.select_related("department"), id=job_id)
+    profile = _applicant_profile(request)
 
-        return render(request, "jobs/job_detail.html", {
-            "job": job,
-            "already_applied": already_applied
-        })
+    application = None
+    if profile:
+        application = Application.objects.filter(applicant=profile, job=job).first()
 
-    return render(request, "jobs/job_detail_public.html", {"job": job})
+    # Closed jobs stay visible to HR and to people who already applied,
+    # but are hidden from everyone else.
+    if not (job.is_open or application or request.user.is_staff):
+        raise Http404
+
+    return render(request, "jobs/job_detail.html", {
+        "base_template": _page_base(request),
+        "job": job,
+        "is_open": job.is_open,
+        "application": application,
+        "already_applied": application is not None,
+        "summary": profile_summary(profile) if profile else None,
+        "similar_jobs": open_jobs().filter(department=job.department).exclude(id=job.id).order_by("-posted_at")[:3],
+    })
 
 
 # ================= HR JOBS ================= #
@@ -117,7 +184,7 @@ def hr_edit_job(request, id):
     else:
         form = JobForm(instance=job)
 
-    return render(request, "jobs/hr_add_job.html", {"form": form})
+    return render(request, "jobs/hr_add_job.html", {"form": form, "job": job})
 
 
 @hr_required
@@ -191,21 +258,3 @@ def hr_delete_department(request, id):
     return render(request, "jobs/hr_delete_department.html", {
         "department": department
     })
-
-@hr_required
-def hr_dashboard(request):
-
-    notifications = Notification.objects.filter(
-        user=request.user
-    ).order_by('-applied_at ')[:5]
-
-    unread_count = Notification.objects.filter(
-        user=request.user,
-        is_read=False
-    ).count()
-
-    return render(request, "jobs/hr_dashboard.html", {
-        "notifications": notifications,
-        "unread_count": unread_count
-    })
-    

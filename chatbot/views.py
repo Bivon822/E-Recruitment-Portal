@@ -1,15 +1,29 @@
-from django.shortcuts import render
-from django.http import JsonResponse
 import json
+
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
 
 from applicants.models import ApplicantProfile
 from applications.models import Application
 from jobs.models import Job
+from jobs.views import open_jobs
 
 
+MAX_MESSAGE_LENGTH = 300
+
+
+@require_POST
 def chatbot_response(request):
-    data = json.loads(request.body)
-    message = data.get("message", "").lower()
+    try:
+        data = json.loads(request.body or b"{}")
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"reply": "Invalid request."}, status=400)
+
+    message = data.get("message", "") if isinstance(data, dict) else ""
+    if not isinstance(message, str):
+        return JsonResponse({"reply": "Invalid request."}, status=400)
+
+    message = message.strip().lower()[:MAX_MESSAGE_LENGTH]
     user = request.user
 
     reply = "Sorry, I didn't understand that. Try asking about jobs, applications, or account help."
@@ -21,7 +35,7 @@ def chatbot_response(request):
         reply = "To create an account, click on Register and fill in your details, then verify your email."
 
     elif "login" in message:
-        reply = "Click on Login and enter your username and password."
+        reply = "Click on Login and sign in with your email address and password."
 
     elif "forgot password" in message or "reset password" in message:
         reply = "Click 'Forgot Password' on the login page. A reset link will be sent to your email."
@@ -76,12 +90,12 @@ def chatbot_response(request):
                     reply = "No applications found."
 
             elif "offer" in message:
-                app = Application.objects.filter(
+                has_offer = Application.objects.filter(
                     applicant=profile,
-                    status="Selected"
-                ).first()
+                    offer_letter__isnull=False,
+                ).exists()
 
-                if app and hasattr(app, "offer_letter"):
+                if has_offer:
                     reply = "🎉 You have an offer letter. Check your dashboard to download it."
                 else:
                     reply = "No offer letter available yet."
@@ -99,12 +113,12 @@ def chatbot_response(request):
             reply = f"Total applications received: {total}"
 
         elif "recent" in message:
-            apps = Application.objects.order_by("-applied_at")[:5]
+            apps = Application.objects.select_related("applicant__user", "job").order_by("-applied_at")[:5]
 
             if apps:
                 reply = "Recent applications:\n"
                 for app in apps:
-                    reply += f"• {app.applicant.user.username} → {app.job.title}\n"
+                    reply += f"• {app.applicant.user.display_name} → {app.job.title}\n"
             else:
                 reply = "No applications yet."
 
@@ -116,7 +130,7 @@ def chatbot_response(request):
     # 🔹 JOB LIST (ALL USERS)
     # =========================
     if "jobs" in message and "my" not in message:
-        jobs = Job.objects.filter(is_active=True)[:5]
+        jobs = open_jobs().order_by("-posted_at")[:5]
 
         if jobs:
             reply = "Available jobs:\n"

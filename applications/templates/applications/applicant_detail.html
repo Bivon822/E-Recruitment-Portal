@@ -1,4 +1,7 @@
-{% extends "hr_base.html" %} 
+{% extends "hr_base.html" %}
+
+{% block title %}Applicant Profile{% endblock %}
+
 {% block content %}
 
 <h2 class="mb-4">Applicant Profile</h2>
@@ -8,32 +11,24 @@
   <div class="card-body">
     <h5>Personal Information</h5>
 
-    <p><strong>Name:</strong> {{ profile.user.username }}</p>
+    <p><strong>Name:</strong> {{ profile.user.display_name }}</p>
+    <p><strong>Email:</strong> {{ profile.user.email }}</p>
+    <p><strong>Job:</strong> {{ application.job.title }}</p>
     <p><strong>ID Number:</strong> {{ profile.id_number }}</p>
     <p><strong>County:</strong> {{ profile.county }}</p>
-    <p><strong>Gender:</strong> {{ profile.gender }}</p>
+    <p><strong>Gender:</strong> {{ profile.get_gender_display|default:"-" }}</p>
 
     <!-- 🎯 APPLICATION STATUS -->
     <p>
       <strong>Application Status:</strong>
 
-      {% if application.status == "selected" %}
-        <span class="badge bg-success">Selected</span>
-      {% elif application.status == "shortlisted" %}
-        <span class="badge bg-info text-dark">Shortlisted</span>
-      {% elif application.status == "interview" %}
-        <span class="badge bg-warning text-dark">Interview</span>
-      {% elif application.status == "rejected" %}
-        <span class="badge bg-danger">Rejected</span>
-      {% else %}
-        <span class="badge bg-secondary">{{ application.status }}</span>
-      {% endif %}
+      {% include "includes/status_badge.html" with application=application %}
     </p>
 
     <p>
       <strong>CV:</strong>
       {% if profile.cv %}
-      <a href="{{ profile.cv.url }}" target="_blank" class="btn btn-success btn-sm">
+      <a href="{% url 'serve_cv' profile.id %}" target="_blank" class="btn btn-success btn-sm">
         Download CV
       </a>
       {% else %}
@@ -62,7 +57,7 @@
         {% endif %}
       </p>
 
-      <a href="{{ application.offer_letter.file.url }}" 
+      <a href="{% url 'download_offer_letter' application.offer_letter.id %}" 
          target="_blank"
          class="btn btn-primary btn-sm">
         View Offer Letter
@@ -134,7 +129,7 @@
       <li>
         {{ cert.course_name }} - {{ cert.institution }} ({{ cert.year_completed }})
         {% if cert.certificate_file %}
-        <a href="{{ cert.certificate_file.url }}" target="_blank">View</a>
+        <a href="{% url 'serve_certificate' cert.id %}" target="_blank">View</a>
         {% endif %}
       </li>
       {% empty %}
@@ -153,7 +148,7 @@
       {% for doc in documents %}
       <li class="list-group-item d-flex justify-content-between">
         {{ doc.document_type }}
-        <a href="{{ doc.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+        <a href="{% url 'serve_document' doc.id %}" target="_blank" class="btn btn-sm btn-outline-primary">
           Download
         </a>
       </li>
@@ -190,33 +185,10 @@
     <form method="POST" action="{% url 'update_application_status' application.id %}">
       {% csrf_token %}
 
-      <!--FIXED SELECT -->
-      <select name="status" class="form-select mb-2">
-
-        <option value="submitted" {% if application.status == "submitted" %}selected{% endif %}>
-          Submitted
-        </option>
-
-        <option value="under_review" {% if application.status == "under_review" %}selected{% endif %}>
-          Under Review
-        </option>
-
-        <option value="shortlisted" {% if application.status == "shortlisted" %}selected{% endif %}>
-          Shortlisted
-        </option>
-
-        <option value="interview" {% if application.status == "interview" %}selected{% endif %}>
-          Interview
-        </option>
-
-        <option value="selected" {% if application.status == "selected" %}selected{% endif %}>
-          Selected
-        </option>
-
-        <option value="rejected" {% if application.status == "rejected" %}selected{% endif %}>
-          Rejected
-        </option>
-
+      <select name="status" class="form-select mb-2" aria-label="Application status">
+        {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if application.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
       </select>
 
       <div class="d-flex gap-2 flex-wrap">

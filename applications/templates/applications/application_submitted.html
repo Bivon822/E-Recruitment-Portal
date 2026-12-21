@@ -1,0 +1,82 @@
+{% extends "applicants/base_applicant.html" %}
+
+{% block title %}Application submitted{% endblock %}
+
+{% block applicant_content %}
+
+<div class="submitted-wrap">
+  <section class="app-card text-center submitted-card">
+    <div class="success-mark" aria-hidden="true">
+      <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg>
+    </div>
+
+    <h1 class="page-title mt-3">Application submitted!</h1>
+    <p class="page-subtitle mx-auto" style="max-width: 520px">
+      Thank you, {{ user.short_name }}. Your application for
+      <strong class="text-dark">{{ job.title }}</strong> has been sent to the hiring team.
+    </p>
+
+    <dl class="submitted-facts">
+      <div>
+        <dt>Application number</dt>
+        <dd>{{ application.reference }}</dd>
+      </div>
+      <div>
+        <dt>Submitted</dt>
+        <dd>{{ application.applied_at|date:"M j, Y · g:i A" }}</dd>
+      </div>
+      <div>
+        <dt>Status</dt>
+        <dd>{% include "applicants/includes/status_pill.html" %}</dd>
+      </div>
+    </dl>
+
+    <p class="small text-muted-2 mb-4">
+      <i class="bi bi-envelope-check me-1" aria-hidden="true"></i>
+      A confirmation has been sent to <strong>{{ user.email }}</strong>.
+    </p>
+
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <a href="{% url 'my_application_detail' application.id %}" class="btn btn-brand px-4">
+        Track my application <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+      </a>
+      <a href="{% url 'job_list' %}" class="btn btn-ghost">Browse more jobs</a>
+    </div>
+  </section>
+
+  <section class="app-card p-4 mt-4">
+    <h2 class="h6 fw-bold mb-3">What happens next?</h2>
+    <ol class="next-steps">
+      <li class="done">
+        <span class="ns-dot"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+        <div>
+          <div class="fw-600">Application received</div>
+          <div class="small text-muted-2">Your profile, documents and referees were shared with the hiring team.</div>
+        </div>
+      </li>
+      <li>
+        <span class="ns-dot">2</span>
+        <div>
+          <div class="fw-600">Review</div>
+          <div class="small text-muted-2">
+            Applications are reviewed{% if job.is_open %} after the closing date ({{ job.application_deadline|date:"M j, Y" }}){% endif %}.
+            You'll see the status change on your dashboard.
+          </div>
+        </div>
+      </li>
+      <li>
+        <span class="ns-dot">3</span>
+        <div>
+          <div class="fw-600">Shortlisting &amp; interview</div>
+          <div class="small text-muted-2">If you're shortlisted, we'll notify you here and by email with interview details.</div>
+        </div>
+      </li>
+    </ol>
+    <p class="small text-muted-2 mb-0 mt-3">
+      Changed your mind? You can withdraw this application from its
+      <a href="{% url 'my_application_detail' application.id %}" class="card-link">application page</a> until a decision is made.
+    </p>
+  </section>
+</div>
+
+{% endblock %}

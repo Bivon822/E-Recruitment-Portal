@@ -1,41 +1,23 @@
 {% extends "hr_base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Add HR/Admin{% endblock %}
 
 {% block content %}
 
-<div class="card shadow-sm border-0">
-<div class="card-body">
-{% if form.errors %}
-<div class="alert alert-danger">
-    <strong>Errors:</strong>
-    {{ form.errors }}
-</div>
-{% endif %}
-<h4 class="mb-3">Add New HR/Admin</h4>
+<div class="card shadow-sm border-0" style="max-width: 560px;">
+  <div class="card-body">
+    <h4 class="mb-3">Add New HR/Admin</h4>
 
-<form method="POST">
-    {% csrf_token %}
+    <form method="POST" novalidate>
+      {% csrf_token %}
+      {{ form|crispy }}
 
-    <div class="mb-3">
-        <label>Username</label>
-        {{ form.username }}
-    </div>
-
-    <div class="mb-3">
-        <label>Email</label>
-        {{ form.email }}
-    </div>
-
-    <div class="mb-3">
-        <label>Password</label>
-        {{ form.password }}
-    </div>
-
-    <button type="submit" class="btn btn-success">
+      <button type="submit" class="btn btn-success">
         Create HR
-    </button>
-</form>
-
-</div>
+      </button>
+    </form>
+  </div>
 </div>
 
 {% endblock %}

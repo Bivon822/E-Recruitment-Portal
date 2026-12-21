@@ -2,12 +2,12 @@
     <div class="container-fluid px-3">
 
     <!-- BRAND -->
-    <a class="navbar-brand fw-bold text-success" href="/">
+    <a class="navbar-brand fw-bold text-success" href="{% url 'home' %}">
         E-Recruitment Portal
     </a>
 
     <!-- TOGGLER (MOBILE) -->
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
     </button>
 
@@ -24,14 +24,15 @@
 
                 <li class="nav-item me-3">
                     <span class="fw-semibold text-dark">
-                        Welcome, {{ user.username }}
+                        Welcome, {{ user.short_name }}
                     </span>
                 </li>
 
                 <li class="nav-item">
-                    <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm">
-                        Logout
-                    </a>
+                    <form method="POST" action="{% url 'logout' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
+                    </form>
                 </li>
 
             {% else %}
@@ -57,16 +58,3 @@
 </div>
 
 </nav>
-
-<style>
-/* Ensure navbar stays above everything */
-.navbar {
-    z-index: 1100;
-}
-
-/* Fix body spacing (important for fixed navbar) */
-body {
-    padding-top: 45px;
-}
-
-</style>

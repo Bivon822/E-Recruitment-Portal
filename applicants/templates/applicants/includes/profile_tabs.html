@@ -1,0 +1,27 @@
+{% with url_name=request.resolver_match.url_name|default:"" %}
+{% comment %}Section navigation shown at the top of every "My profile" page.{% endcomment %}
+<div class="profile-head">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="profile-eyebrow"><i class="bi bi-person me-1" aria-hidden="true"></i>My profile</span>
+    {% if profile_nav.complete %}
+      <span class="chip chip-success"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Complete. You can apply for jobs</span>
+    {% else %}
+      <span class="chip chip-warning">{{ profile_nav.done }} of {{ profile_nav.total }} sections complete</span>
+    {% endif %}
+  </div>
+  <nav class="profile-nav" aria-label="Profile sections">
+    {% for item in profile_nav.items %}
+    <a href="{% url item.url_name %}" class="profile-nav-link {% if item.match in url_name %}active{% endif %}"
+       {% if item.match in url_name %}aria-current="page"{% endif %}>
+      <i class="bi {{ item.icon }}" aria-hidden="true"></i>
+      <span>{{ item.label }}</span>
+      {% if item.done %}
+        <i class="bi bi-check-circle-fill text-success small" aria-hidden="true"></i><span class="visually-hidden">(complete)</span>
+      {% else %}
+        <span class="nav-status todo" aria-hidden="true"></span><span class="visually-hidden">(incomplete)</span>
+      {% endif %}
+    </a>
+    {% endfor %}
+  </nav>
+</div>
+{% endwith %}

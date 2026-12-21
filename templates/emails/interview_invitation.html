@@ -17,7 +17,7 @@
 <tr>
 <td style="padding:20px;">
 
-<p>Dear {{ user.username }},</p>
+<p>Dear {{ user.first_name|default:user.display_name }},</p>
 
 <p>
 You have been invited for an interview for the position of 

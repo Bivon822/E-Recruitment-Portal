@@ -1,53 +1,67 @@
-{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
+{% extends "applicants/base_applicant.html" %}
 
-<div class="container mt-4">
-  <h2>My Documents</h2>
+{% block title %}Documents{% endblock %}
 
-  <a href="{% url 'upload_document' %}" class="btn btn-success mb-3">
-    Upload Document
-  </a>
+{% block applicant_content %}
 
-  <table class="table table-bordered">
-    <thead>
-      <tr>
-        <th>Document Type</th>
-        <th>File</th>
-        <th>Uploaded</th>
-        <th>Action</th>
-      </tr>
-    </thead>
+{% include "applicants/includes/profile_tabs.html" %}
 
-    <tbody>
-      {% for doc in documents %}
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Documents</h1>
+    <p class="page-subtitle">Files the hiring team can view when you apply. Only you and HR can open them.</p>
+  </div>
+  <a href="{% url 'upload_document' %}" class="btn btn-brand"><i class="bi bi-cloud-arrow-up me-1" aria-hidden="true"></i> Upload document</a>
+</header>
 
-      <tr>
-        <td>{{ doc.get_document_type_display }}</td>
-
-        <td>
-          <a href="{{ doc.file.url }}" target="_blank"> Download </a>
-        </td>
-
-        <td>{{ doc.uploaded_at }}</td>
-
-        <td>
-          <a
-            href="{% url 'delete_document' doc.id %}"
-            class="btn btn-danger btn-sm"
-          >
-            Delete
-          </a>
-        </td>
-      </tr>
-
-      {% empty %}
-
-      <tr>
-        <td colspan="4">No documents uploaded.</td>
-      </tr>
-
-      {% endfor %}
-    </tbody>
-  </table>
+<!-- Required documents -->
+<div class="row g-3 mb-4">
+  {% for req in required_documents %}
+  <div class="col-md-6">
+    <div class="app-card stat-card">
+      <span class="stat-icon {% if req.uploaded %}tone-green{% else %}tone-amber{% endif %}">
+        <i class="bi {% if req.uploaded %}bi-check-lg{% else %}bi-exclamation-lg{% endif %}" aria-hidden="true"></i>
+      </span>
+      <span class="flex-grow-1">
+        <span class="fw-600 d-block">{{ req.label }} <span class="text-muted-2 fw-normal small">· required</span></span>
+        <span class="stat-label">{% if req.uploaded %}Uploaded{% else %}Not uploaded yet{% endif %}</span>
+      </span>
+      {% if not req.uploaded %}
+        <a href="{% url 'upload_document' %}?type={{ req.type }}" class="btn btn-soft btn-sm">Upload</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
 </div>
+
+<section class="app-card">
+  <div class="app-card-header"><h2 class="app-card-title">Uploaded files</h2><span class="small text-muted-2">PDF, DOC or DOCX · max 5MB</span></div>
+  {% for doc in documents %}
+  <article class="record">
+    <div class="record-icon tone-red"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></div>
+    <div class="record-body">
+      <h2 class="record-title h6">{{ doc.get_document_type_display }}</h2>
+      <div class="record-meta">
+        <span>Uploaded {{ doc.uploaded_at|date:"M j, Y" }}</span>
+      </div>
+    </div>
+    <div class="record-actions">
+      <a href="{% url 'serve_document' doc.id %}" class="btn-icon" target="_blank" rel="noopener" title="View" aria-label="View {{ doc.get_document_type_display }}"><i class="bi bi-eye" aria-hidden="true"></i></a>
+      <form method="POST" action="{% url 'delete_document' doc.id %}"
+            data-confirm="This {{ doc.get_document_type_display }} file will be deleted." data-confirm-title="Delete this document?" data-confirm-button="Delete">
+        {% csrf_token %}
+        <button type="submit" class="btn-icon danger" title="Delete" aria-label="Delete {{ doc.get_document_type_display }}"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+      </form>
+    </div>
+  </article>
+  {% empty %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi bi-folder2-open" aria-hidden="true"></i></div>
+    <h3>No documents yet</h3>
+    <p>Upload your CV and a copy of your National ID to complete this section.</p>
+    <a href="{% url 'upload_document' %}?type=cv" class="btn btn-brand"><i class="bi bi-cloud-arrow-up me-1" aria-hidden="true"></i> Upload your CV</a>
+  </div>
+  {% endfor %}
+</section>
 
 {% endblock %}

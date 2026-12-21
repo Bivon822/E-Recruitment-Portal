@@ -1,0 +1,47 @@
+{% extends "applicants/base_applicant.html" %}
+{% load crispy_forms_tags %}
+
+{% comment %}
+Shared add/edit page for profile sections.
+Context: form, title, subtitle, back_url_name, submit_label, icon, multipart, is_edit, datalist (optional)
+{% endcomment %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block applicant_content %}
+
+<nav class="app-breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url back_url_name %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back</a>
+</nav>
+
+<div style="max-width: 880px">
+  <header class="page-header">
+    <div class="d-flex gap-3 align-items-center">
+      <span class="stat-icon tone-green"><i class="bi {{ icon }}" aria-hidden="true"></i></span>
+      <div>
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-subtitle">{{ subtitle }}</p>
+      </div>
+    </div>
+  </header>
+
+  <form method="POST" {% if multipart %}enctype="multipart/form-data"{% endif %} novalidate data-once class="app-card">
+    {% csrf_token %}
+    <div class="app-card-body">
+      {% if form.helper %}{% crispy form %}{% else %}{{ form|crispy }}{% endif %}
+      {% if datalist %}
+      <datalist id="qualification-options">
+        {% for option in datalist %}<option value="{{ option }}"></option>{% endfor %}
+      </datalist>
+      {% endif %}
+    </div>
+    <div class="app-card-body border-top">
+      <div class="form-actions pt-0">
+        <button type="submit" class="btn btn-brand px-4">{{ submit_label }}</button>
+        <a href="{% url back_url_name %}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

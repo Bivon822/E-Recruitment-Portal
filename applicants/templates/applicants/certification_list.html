@@ -1,56 +1,52 @@
-{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
-<div class="container mt-4">
-  <h2>My Certifications</h2>
+{% extends "applicants/base_applicant.html" %}
 
-  <a href="{% url 'add_certification' %}" class="btn btn-success mb-3">
-    Add Certification
-  </a>
+{% block title %}Certifications{% endblock %}
 
-  <table class="table table-bordered">
-    <thead>
-      <tr>
-        <th>Course Name</th>
-        <th>Institution</th>
-        <th>Year Completed</th>
-        <th>File</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for cert in certifications %}
-      <tr>
-        <td>{{ cert.course_name }}</td>
-        <td>{{ cert.institution }}</td>
-        <td>{{ cert.year_completed }}</td>
-        <td>
-          {% if cert.certificate_file %}
-          <a
-            href="{{ cert.certificate_file.url }}"
-            target="_blank"
-            class="btn btn-sm btn-info"
-            >View</a
-          >
-          {% else %} N/A {% endif %}
-        </td>
-        <td>
-          <a
-            href="{% url 'edit_certification' cert.id %}"
-            class="btn btn-warning btn-sm"
-            >Edit</a
-          >
-          <a
-            href="{% url 'delete_certification' cert.id %}"
-            class="btn btn-danger btn-sm"
-            >Delete</a
-          >
-        </td>
-      </tr>
-      {% empty %}
-      <tr>
-        <td colspan="5">No certifications added.</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
+{% block applicant_content %}
+
+{% include "applicants/includes/profile_tabs.html" %}
+
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Certifications</h1>
+    <p class="page-subtitle">Professional certificates, licences and short courses.</p>
+  </div>
+  {% if certifications %}<a href="{% url 'add_certification' %}" class="btn btn-brand"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add certification</a>{% endif %}
+</header>
+
+<section class="app-card">
+  {% for cert in certifications %}
+  <article class="record">
+    <div class="record-icon tone-amber"><i class="bi bi-patch-check" aria-hidden="true"></i></div>
+    <div class="record-body">
+      <h2 class="record-title h6">{{ cert.course_name }}</h2>
+      <div class="record-meta">
+        <span><i class="bi bi-building me-1" aria-hidden="true"></i>{{ cert.institution }}</span>
+        <span><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ cert.year_completed }}</span>
+        {% if cert.certificate_file %}
+          <a href="{% url 'serve_certificate' cert.id %}" class="card-link" target="_blank" rel="noopener"><i class="bi bi-paperclip me-1" aria-hidden="true"></i>View certificate</a>
+        {% else %}
+          <span class="text-muted-2"><i class="bi bi-paperclip me-1" aria-hidden="true"></i>No file attached</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="record-actions">
+      <a href="{% url 'edit_certification' cert.id %}" class="btn-icon" title="Edit" aria-label="Edit {{ cert.course_name }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+      <form method="POST" action="{% url 'delete_certification' cert.id %}"
+            data-confirm="{{ cert.course_name }} will be removed from your profile." data-confirm-title="Delete this certification?" data-confirm-button="Delete">
+        {% csrf_token %}
+        <button type="submit" class="btn-icon danger" title="Delete" aria-label="Delete {{ cert.course_name }}"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+      </form>
+    </div>
+  </article>
+  {% empty %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi bi-patch-check" aria-hidden="true"></i></div>
+    <h3>Add a certification</h3>
+    <p>Add at least one certificate or course. You can attach a copy as proof.</p>
+    <a href="{% url 'add_certification' %}" class="btn btn-brand"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add certification</a>
+  </div>
+  {% endfor %}
+</section>
+
 {% endblock %}

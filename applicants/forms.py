@@ -1,9 +1,55 @@
+from crispy_forms.helper import FormHelper
+from crispy_forms.layout import Column, Layout, Row
 from django import forms
 from .models import Education
 from datetime import datetime
 from .models import ApplicantProfile
 from .models import Experience, Certification
 from .models import Document, Referee
+from django.contrib.auth import get_user_model
+
+
+class GridFormMixin:
+    """Lay fields out side by side.
+
+    ``grid`` is a list of rows; each row is a list of (field name, Bootstrap column
+    classes). Fields not listed are appended full width. Render with
+    ``{% crispy form %}`` (the helper leaves the <form> tag to the template).
+    """
+
+    grid = ()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        placed = {name for row in self.grid for name, _ in row}
+        rows = [
+            Row(*[Column(name, css_class=cols) for name, cols in row], css_class="gx-3")
+            for row in self.grid
+        ]
+        rows += [name for name in self.fields if name not in placed]
+        self.helper = FormHelper()
+        self.helper.form_tag = False
+        self.helper.disable_csrf = True
+        self.helper.layout = Layout(*rows)
+
+
+class AccountDetailsForm(forms.ModelForm):
+    """Name and phone live on the user account; edited alongside the profile."""
+
+    class Meta:
+        model = get_user_model()
+        fields = ["first_name", "last_name", "phone_number"]
+        labels = {"phone_number": "Phone number"}
+        widgets = {
+            "first_name": forms.TextInput(attrs={"autocomplete": "given-name"}),
+            "last_name": forms.TextInput(attrs={"autocomplete": "family-name"}),
+            "phone_number": forms.TextInput(attrs={"autocomplete": "tel", "placeholder": "07XX XXX XXX"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["first_name"].required = True
+        self.fields["last_name"].required = True
 
 
 
@@ -26,14 +72,30 @@ class ApplicantProfileForm(forms.ModelForm):
 
             "date_of_birth": forms.DateInput(attrs={"type": "date"}),
 
+            # Plain file input: the "currently" link of ClearableFileInput would
+            # point at /media/, which is no longer served publicly.
+            "cv": forms.FileInput(attrs={"accept": ".pdf,.doc,.docx"}),
+
             "address": forms.Textarea(attrs={
-                "rows": 3
-            })
+                "rows": 3,
+                "placeholder": "e.g. P.O. Box 12345-00100, Nairobi",
+            }),
+            "id_number": forms.TextInput(attrs={"placeholder": "National ID or passport number"}),
+            "county": forms.TextInput(attrs={"placeholder": "e.g. Nairobi"}),
+        }
+        labels = {
+            "id_number": "ID / passport number",
+            "cv": "CV / résumé",
         }
 
 
 
-class EducationForm(forms.ModelForm):
+class EducationForm(GridFormMixin, forms.ModelForm):
+
+    grid = (
+        (("institution", "col-md-7"), ("qualification", "col-md-5")),
+        (("course", "col-md-6"), ("start_year", "col-6 col-md-3"), ("end_year", "col-6 col-md-3")),
+    )
 
     class Meta:
         model = Education
@@ -44,6 +106,15 @@ class EducationForm(forms.ModelForm):
             "start_year",
             "end_year"
         ]
+        labels = {"course": "Course / field of study"}
+        widgets = {
+            "institution": forms.TextInput(attrs={"placeholder": "e.g. University of Nairobi"}),
+            "course": forms.TextInput(attrs={"placeholder": "e.g. Statistics"}),
+            "qualification": forms.TextInput(attrs={
+                "placeholder": "e.g. Bachelor's degree", "list": "qualification-options"}),
+            "start_year": forms.NumberInput(attrs={"min": 1950, "max": datetime.now().year, "placeholder": "YYYY"}),
+            "end_year": forms.NumberInput(attrs={"min": 1950, "max": datetime.now().year + 8, "placeholder": "YYYY"}),
+        }
 
 
     def clean(self):
@@ -69,22 +140,32 @@ class EducationForm(forms.ModelForm):
 
 
 
-class ExperienceForm(forms.ModelForm):
+class ExperienceForm(GridFormMixin, forms.ModelForm):
+
+    grid = (
+        (("company_name", "col-md-6"), ("job_title", "col-md-6")),
+        (("start_date", "col-md-6"), ("end_date", "col-md-6")),
+    )
 
     class Meta:
         model = Experience
         fields = [
             "company_name",
             "job_title",
-            "responsibilities",
             "start_date",
             "end_date",
             "currently_working",
+            "responsibilities",
         ]
 
+        labels = {"currently_working": "I currently work here"}
         widgets = {
-            "start_date": forms.DateInput(attrs={"type": "date"}),
-            "end_date": forms.DateInput(attrs={"type": "date"}),
+            "company_name": forms.TextInput(attrs={"placeholder": "e.g. Acme Ltd"}),
+            "job_title": forms.TextInput(attrs={"placeholder": "e.g. Data Analyst"}),
+            "responsibilities": forms.Textarea(attrs={
+                "rows": 4, "placeholder": "Key responsibilities and achievements, one per line"}),
+            "start_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "end_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
         }
 
     def clean(self):
@@ -110,35 +191,30 @@ class ExperienceForm(forms.ModelForm):
 
 
 
-class DocumentForm(forms.ModelForm):
+class DocumentForm(GridFormMixin, forms.ModelForm):
+
+    grid = (
+        (("document_type", "col-md-5"), ("file", "col-md-7")),
+    )
 
     class Meta:
         model = Document
         fields = ["document_type", "file"]
+        help_texts = {"file": "PDF, DOC or DOCX, up to 5MB."}
+        widgets = {
+            "file": forms.FileInput(attrs={"accept": ".pdf,.doc,.docx"}),
+        }
 
-    def clean_file(self):
-
-        file = self.cleaned_data.get("file")
-
-        if file.size > 5 * 1024 * 1024:
-            raise forms.ValidationError(
-                "File size must not exceed 5MB."
-            )
-
-        allowed_extensions = ["pdf", "doc", "docx"]
-
-        extension = file.name.split(".")[-1].lower()
-
-        if extension not in allowed_extensions:
-            raise forms.ValidationError(
-                "Only PDF, DOC, and DOCX files are allowed."
-            )
-
-        return file
-    
+    # Size, extension and content checks live on the model field (applicants.files.validate_document).
 
 
-class RefereeForm(forms.ModelForm):
+class RefereeForm(GridFormMixin, forms.ModelForm):
+
+    grid = (
+        (("name", "col-md-6"), ("relationship", "col-md-6")),
+        (("position", "col-md-6"), ("organization", "col-md-6")),
+        (("email", "col-md-6"), ("phone_number", "col-md-6")),
+    )
     class Meta:
         model = Referee
         fields = [
@@ -149,6 +225,14 @@ class RefereeForm(forms.ModelForm):
             "phone_number",
             "relationship",
         ]
+        widgets = {
+            "name": forms.TextInput(attrs={"placeholder": "Full name"}),
+            "organization": forms.TextInput(attrs={"placeholder": "Where they work"}),
+            "position": forms.TextInput(attrs={"placeholder": "Their job title"}),
+            "email": forms.EmailInput(attrs={"placeholder": "name@example.com"}),
+            "phone_number": forms.TextInput(attrs={"placeholder": "07XX XXX XXX"}),
+            "relationship": forms.TextInput(attrs={"placeholder": "e.g. Former supervisor"}),
+        }
 
     def clean_email(self):
         email = self.cleaned_data.get("email")
@@ -158,7 +242,12 @@ class RefereeForm(forms.ModelForm):
     
 
 
-class CertificationForm(forms.ModelForm):
+class CertificationForm(GridFormMixin, forms.ModelForm):
+
+    grid = (
+        (("course_name", "col-md-8"), ("year_completed", "col-md-4")),
+        (("institution", "col-md-6"), ("certificate_file", "col-md-6")),
+    )
     class Meta:
         model = Certification
         fields = [
@@ -167,6 +256,20 @@ class CertificationForm(forms.ModelForm):
             "year_completed",
             "certificate_file",
         ]
+        labels = {"certificate_file": "Certificate (optional)"}
+        help_texts = {"certificate_file": "PDF, DOC or DOCX, up to 5MB."}
+        widgets = {
+            "course_name": forms.TextInput(attrs={"placeholder": "e.g. Project Management Professional"}),
+            "institution": forms.TextInput(attrs={"placeholder": "Issuing body"}),
+            "year_completed": forms.NumberInput(attrs={"min": 1950, "max": datetime.now().year, "placeholder": "YYYY"}),
+            "certificate_file": forms.FileInput(attrs={"accept": ".pdf,.doc,.docx"}),
+        }
+
+    def clean_year_completed(self):
+        year = self.cleaned_data.get("year_completed")
+        if year and not (1950 <= year <= datetime.now().year):
+            raise forms.ValidationError("Enter a valid year of completion.")
+        return year
 
     def clean_course_name(self):
         name = self.cleaned_data.get("course_name")

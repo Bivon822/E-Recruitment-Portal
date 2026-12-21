@@ -1,61 +1,47 @@
-{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
+{% extends "applicants/base_applicant.html" %}
 
-<div class="container mt-4">
-  <h2>Education</h2>
+{% block title %}Education{% endblock %}
 
-  <a href="{% url 'add_education' %}" class="btn btn-success mb-3">
-    Add Education
-  </a>
+{% block applicant_content %}
 
-  <table class="table table-bordered">
-    <thead>
-      <tr>
-        <th>Institution</th>
-        <th>Course</th>
-        <th>Qualification</th>
-        <th>Years</th>
-        <th>Action</th>
-      </tr>
-    </thead>
+{% include "applicants/includes/profile_tabs.html" %}
 
-    <tbody>
-      {% for edu in educations %}
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Education</h1>
+    <p class="page-subtitle">Your academic qualifications, most recent first.</p>
+  </div>
+  {% if educations %}<a href="{% url 'add_education' %}" class="btn btn-brand"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add education</a>{% endif %}
+</header>
 
-      <tr>
-        <td>{{ edu.institution }}</td>
-
-        <td>{{ edu.course }}</td>
-
-        <td>{{ edu.qualification }}</td>
-
-        <td>{{ edu.start_year }} - {{ edu.end_year }}</td>
-
-        <td>
-          <a
-            href="{% url 'edit_education' edu.id %}"
-            class="btn btn-warning btn-sm"
-          >
-            Edit
-          </a>
-
-          <a
-            href="{% url 'delete_education' edu.id %}"
-            class="btn btn-danger btn-sm"
-          >
-            Delete
-          </a>
-        </td>
-      </tr>
-
-      {% empty %}
-
-      <tr>
-        <td colspan="5">No education records added.</td>
-      </tr>
-
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
+<section class="app-card">
+  {% for edu in educations %}
+  <article class="record">
+    <div class="record-icon tone-blue"><i class="bi bi-mortarboard" aria-hidden="true"></i></div>
+    <div class="record-body">
+      <h2 class="record-title h6">{{ edu.qualification }} · {{ edu.course }}</h2>
+      <div class="record-meta">
+        <span><i class="bi bi-building me-1" aria-hidden="true"></i>{{ edu.institution }}</span>
+        <span><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ edu.start_year }} – {{ edu.end_year }}</span>
+      </div>
+    </div>
+    <div class="record-actions">
+      <a href="{% url 'edit_education' edu.id %}" class="btn-icon" title="Edit" aria-label="Edit {{ edu.course }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+      <form method="POST" action="{% url 'delete_education' edu.id %}"
+            data-confirm="{{ edu.qualification }} in {{ edu.course }} will be removed from your profile." data-confirm-title="Delete this qualification?" data-confirm-button="Delete">
+        {% csrf_token %}
+        <button type="submit" class="btn-icon danger" title="Delete" aria-label="Delete {{ edu.course }}"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+      </form>
+    </div>
+  </article>
+  {% empty %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi bi-mortarboard" aria-hidden="true"></i></div>
+    <h3>Add your education</h3>
+    <p>List at least one qualification. Start with your highest or most relevant one.</p>
+    <a href="{% url 'add_education' %}" class="btn btn-brand"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add education</a>
+  </div>
+  {% endfor %}
+</section>
 
 {% endblock %}

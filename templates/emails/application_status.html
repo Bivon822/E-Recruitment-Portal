@@ -22,7 +22,7 @@
 <tr>
 <td style="padding:20px; color:#333;">
 
-<p>Dear {{ user.username }},</p>
+<p>Dear {{ user.first_name|default:user.display_name }},</p>
 
 {% if status == "shortlisted" %}
 

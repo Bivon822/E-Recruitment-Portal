@@ -1,122 +1,214 @@
-{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
+{% extends "applicants/base_applicant.html" %}
 
-<div class="container-fluid mt-3">
-  <!-- HEADER -->
+{% block title %}Dashboard{% endblock %}
 
-  <div class="d-flex justify-content-between align-items-center mb-4">
+{% block applicant_content %}
+
+<!-- Welcome -->
+<section class="hero-card mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
     <div>
-      <h4 class="fw-bold">Dashboard</h4>
-      <p class="text-muted mb-0">Track your applications and progress</p>
+      <h1>{{ greeting }}, {{ user.short_name }} 👋</h1>
+      <p>
+        {% if not summary.complete %}
+          Your profile is {{ summary.percent }}% complete. Finish it to start applying.
+        {% elif stats.in_progress %}
+          You have {{ stats.in_progress }} application{{ stats.in_progress|pluralize }} in progress.
+        {% else %}
+          Your profile is ready. Find a role that fits you.
+        {% endif %}
+      </p>
     </div>
-
-    <a href="{% url 'job_list' %}" class="btn btn-success"> Browse Jobs </a>
+    {% if summary.complete %}
+      <a href="{% url 'job_list' %}" class="btn btn-light fw-600"><i class="bi bi-search me-1" aria-hidden="true"></i> Browse jobs</a>
+    {% else %}
+      <a href="{% url summary.next.url_name %}" class="btn btn-light fw-600">Continue profile <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+    {% endif %}
   </div>
+</section>
 
-  <!-- STATS -->
-
-  <div class="row g-3 mb-4">
-    <div class="col-md-4">
-      <div class="card shadow-sm border-0 text-center p-3">
-        <h4>{{ total_applications }}</h4>
-        <small class="text-muted">Total Applications</small>
-      </div>
-    </div>
-
-    <div class="col-md-4">
-      <div class="card shadow-sm border-0 text-center p-3">
-        <h4>{{ applications|length }}</h4>
-        <small class="text-muted">Active Applications</small>
-      </div>
-    </div>
-
-    <div class="col-md-4">
-      <div class="card shadow-sm border-0 p-3">
-        <small>Profile Completion</small>
-        <div class="progress mt-2">
-          <div
-            class="progress-bar bg-success"
-            style="width: {{ profile_percentage }}%"
-          >
-            {{ profile_percentage }}%
-          </div>
-        </div>
-      </div>
-    </div>
+<!-- Offers awaiting a response -->
+{% for offer in pending_offers %}
+<section class="offer-banner mb-4" aria-label="Offer awaiting your response">
+  <span class="stat-icon tone-amber"><i class="bi bi-award" aria-hidden="true"></i></span>
+  <div class="flex-grow-1">
+    <div class="fw-bold">You have a job offer for {{ offer.application.job.title }}</div>
+    <div class="small text-muted-2">Issued {{ offer.issued_at|date:"M j, Y" }}. Please review the offer letter and respond.</div>
   </div>
+  <a href="{% url 'my_offer_letter' %}?application={{ offer.application_id }}" class="btn btn-brand">View and respond</a>
+</section>
+{% endfor %}
 
-  <!-- APPLICATION TABLE -->
-
-  <div class="card shadow-sm border-0">
-    <div class="card-body">
-      <h5 class="mb-3">Your Applications</h5>
-
-      {% if applications %}
-
-      <div class="table-responsive">
-        <table class="table table-hover align-middle">
-          <thead class="table-light">
-            <tr>
-              <th>Ref No</th>
-              <!-- NEW -->
-              <th>Job Title</th>
-              <th>Department</th>
-              <th>Status</th>
-              <th>Date Applied</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for application in applications %}
-            <tr>
-              <td class="fw-semibold text-primary">
-                {{ application.job.reference_number }}
-              </td>
-
-              <td>{{ application.job.title }}</td>
-
-              <td>{{ application.job.department }}</td>
-
-              <td>
-                  {% if application.status == "pending" %}
-                      <span class="badge bg-secondary">Pending</span>
-
-                  {% elif application.status == "under_review" %}
-                      <span class="badge bg-info text-dark">Under Review</span>
-
-                  {% elif application.status == "shortlisted" %}
-                      <span class="badge bg-primary">Shortlisted</span>
-
-                  {% elif application.status == "interview" %}
-                      <span class="badge bg-warning text-dark">Interview</span>
-
-                  {% elif application.status == "selected" %}
-                      <span class="badge bg-success">Selected</span>
-
-                  {% elif application.status == "rejected" %}
-                      <span class="badge bg-danger">Rejected</span>
-
-                  {% else %}
-                      <span class="badge bg-dark">{{ application.status }}</span>
-                  {% endif %}
-              </td>
-
-              <td>{{ application.applied_at|date:"M d, Y" }}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-
-      {% else %}
-
-      <p class="text-muted">No applications yet.</p>
-
-      <a href="{% url 'job_list' %}" class="btn btn-success">
-        Apply for Jobs
-      </a>
-
-      {% endif %}
-    </div>
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <a href="{% url 'my_applications' %}" class="app-card stat-card">
+      <span class="stat-icon tone-blue"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
+      <span><span class="stat-value d-block">{{ stats.total }}</span><span class="stat-label">Applications</span></span>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a href="{% url 'my_applications' %}?tab=active" class="app-card stat-card">
+      <span class="stat-icon tone-purple"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+      <span><span class="stat-value d-block">{{ stats.in_progress }}</span><span class="stat-label">In progress</span></span>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a href="{% url 'my_applications' %}?tab=active" class="app-card stat-card">
+      <span class="stat-icon tone-amber"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+      <span><span class="stat-value d-block">{{ stats.interviews }}</span><span class="stat-label">Interviews</span></span>
+    </a>
+  </div>
+  <div class="col-6 col-xl-3">
+    <a href="{% url 'my_applications' %}?tab=offers" class="app-card stat-card">
+      <span class="stat-icon tone-green"><i class="bi bi-award" aria-hidden="true"></i></span>
+      <span><span class="stat-value d-block">{{ stats.offers }}</span><span class="stat-label">Offers</span></span>
+    </a>
   </div>
 </div>
 
+<div class="row g-4">
+  <!-- LEFT -->
+  <div class="col-xl-8">
+
+    <!-- Recent applications -->
+    <section class="app-card mb-4">
+      <div class="app-card-header">
+        <h2 class="app-card-title">Recent applications</h2>
+        {% if recent_applications %}<a href="{% url 'my_applications' %}" class="card-link">View all</a>{% endif %}
+      </div>
+
+      {% for application in recent_applications %}
+      <a href="{% url 'my_application_detail' application.id %}" class="record text-reset text-decoration-none" style="display:flex">
+        <div class="job-logo">{{ application.job.department.name|slice:":2"|upper }}</div>
+        <div class="record-body">
+          <div class="d-flex flex-wrap justify-content-between gap-2">
+            <p class="record-title mb-0">{{ application.job.title }}</p>
+            {% include "applicants/includes/status_pill.html" %}
+          </div>
+          <div class="record-meta mb-3">
+            <span>{{ application.job.department.name }}</span>
+            <span>Applied {{ application.applied_at|date:"M j, Y" }}</span>
+          </div>
+          <ol class="stepper stepper-compact" aria-label="Application progress">
+            {% for step in application.progress_steps %}
+            <li class="step {{ step.state }}">
+              <span class="step-dot">{% if step.state == "done" %}<i class="bi bi-check-lg" aria-hidden="true"></i>{% elif step.state == "closed" %}<i class="bi bi-x-lg" aria-hidden="true"></i>{% else %}{{ forloop.counter }}{% endif %}</span>
+              <span class="step-label">{{ step.label }}</span>
+            </li>
+            {% endfor %}
+          </ol>
+        </div>
+      </a>
+      {% empty %}
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-send" aria-hidden="true"></i></div>
+        <h3>No applications yet</h3>
+        {% if summary.complete %}
+          <p>Your profile is ready. Browse open positions and apply in one click.</p>
+          <a href="{% url 'job_list' %}" class="btn btn-brand">Browse jobs</a>
+        {% else %}
+          <p>Complete your profile first; then you can apply to any open position in one click.</p>
+          <a href="{% url summary.next.url_name %}" class="btn btn-brand">Continue profile</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </section>
+
+    <!-- Recommended jobs -->
+    <section class="app-card">
+      <div class="app-card-header">
+        <h2 class="app-card-title">Open positions for you</h2>
+        <a href="{% url 'job_list' %}" class="card-link">See all jobs</a>
+      </div>
+      {% for job in recommended_jobs %}
+      <a href="{% url 'job_detail' job.id %}" class="record text-reset text-decoration-none" style="display:flex">
+        <div class="job-logo">{{ job.department.name|slice:":2"|upper }}</div>
+        <div class="record-body">
+          <p class="record-title">{{ job.title }}</p>
+          <div class="record-meta">
+            <span><i class="bi bi-building me-1" aria-hidden="true"></i>{{ job.department.name }}</span>
+            <span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ job.location }}</span>
+            {% if job.employment_type %}<span><i class="bi bi-clock me-1" aria-hidden="true"></i>{{ job.get_employment_type_display }}</span>{% endif %}
+          </div>
+        </div>
+        <div class="align-self-center">
+          {% include "jobs/includes/deadline_chip.html" %}
+        </div>
+      </a>
+      {% empty %}
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-briefcase" aria-hidden="true"></i></div>
+        <h3>No new openings right now</h3>
+        <p>You've seen everything that's open. Check back soon for new positions.</p>
+      </div>
+      {% endfor %}
+    </section>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="col-xl-4">
+
+    <!-- Profile checklist -->
+    <section class="app-card mb-4">
+      <div class="app-card-header">
+        <h2 class="app-card-title">Your profile</h2>
+        <span class="fw-bold {% if summary.complete %}text-success{% endif %}">{{ summary.percent }}%</span>
+      </div>
+      <div class="app-card-body pt-3">
+        <div class="meter mb-3" role="progressbar" aria-label="Profile completion"
+             aria-valuenow="{{ summary.percent }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="meter-fill {% if summary.percent < 50 %}is-low{% endif %}" style="width: {{ summary.percent }}%"></div>
+        </div>
+        <ul class="checklist">
+          {% for item in summary.items %}
+          <li>
+            <a href="{% url item.url_name %}">
+              {% if item.done %}
+                <span class="check-icon done"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+                <span class="done-text">{{ item.label }}</span>
+                <span class="visually-hidden">(complete)</span>
+              {% else %}
+                <span class="check-icon todo" aria-hidden="true"></span>
+                <span>
+                  <span class="d-block fw-600">{{ item.label }}</span>
+                  <small class="text-muted-2">{{ item.requirement }}</small>
+                </span>
+                <i class="bi bi-chevron-right ms-auto text-muted-2" aria-hidden="true"></i>
+              {% endif %}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Upcoming interviews -->
+    <section class="app-card">
+      <div class="app-card-header">
+        <h2 class="app-card-title">Upcoming interviews</h2>
+      </div>
+      {% for interview in upcoming_interviews %}
+      <a href="{% url 'my_application_detail' interview.application.id %}" class="record text-reset text-decoration-none" style="display:flex">
+        <div class="record-icon tone-amber text-center" style="flex-direction:column;line-height:1.05">
+          <small class="fw-bold" style="font-size:.65rem">{{ interview.interview_date|date:"M"|upper }}</small>
+          <span class="fw-bold">{{ interview.interview_date|date:"j" }}</span>
+        </div>
+        <div class="record-body">
+          <p class="record-title">{{ interview.application.job.title }}</p>
+          <div class="record-meta">
+            <span><i class="bi bi-clock me-1" aria-hidden="true"></i>{{ interview.interview_time|time:"g:i A" }}</span>
+            {% if interview.location %}<span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ interview.location }}</span>{% endif %}
+          </div>
+        </div>
+      </a>
+      {% empty %}
+      <div class="empty-state py-4">
+        <div class="empty-icon"><i class="bi bi-calendar-check" aria-hidden="true"></i></div>
+        <p class="mb-0">No interviews scheduled. When HR invites you, the details will show here.</p>
+      </div>
+      {% endfor %}
+    </section>
+  </div>
+</div>
 {% endblock %}

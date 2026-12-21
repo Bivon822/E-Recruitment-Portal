@@ -1,281 +1,167 @@
-<!doctype html>
-<html>
+{% load static %}<!doctype html>
+<html lang="en">
   <head>
-    <title>HR Dashboard</title>
-
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
+    <title>{% block title %}HR Dashboard{% endblock %} | E-Recruitment Portal</title>
+
     <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
       rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
     />
     <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css"
       rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     />
-
-    <style>
-      :root {
-        --sidebar-width: 250px;
-      }
-
-      /* SIDEBAR */
-      .sidebar {
-        width: var(--sidebar-width);
-        height: 100vh;
-        background-color: #0f5132;
-
-        position: sticky;
-        top: 0;
-
-        display: flex;
-        flex-direction: column;
-
-        padding: 12px 10px;
-      }
-
-      /* NAV LINKS */
-      .sidebar .nav-link {
-        color: #d1e7dd;
-        font-size: 14px;
-        padding: 10px 15px;
-        border-radius: 8px;
-
-        display: flex;
-        align-items: center;
-        gap: 10px;
-
-        transition: 0.2s;
-      }
-
-      .sidebar .nav-link:hover {
-        background-color: rgba(255, 255, 255, 0.1);
-        color: #fff;
-        transform: translateX(5px);
-      }
-
-      .sidebar .nav-link.active {
-        background-color: #198754;
-        color: #fff;
-        font-weight: 500;
-        position: relative;
-      }
-
-      .sidebar .nav-link.active::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        top: 20%;
-        height: 60%;
-        width: 4px;
-        background-color: #fff;
-        border-radius: 4px;
-      }
-
-      /* PUSH FOOTER DOWN */
-      .sidebar .nav {
-        flex-grow: 1;
-      }
-
-      /* MAIN CONTENT */
-      .main-content {
-        background-color: #f8f9fa;
-        min-height: 100vh;
-        padding: 25px;
-        width: 100%;
-      }
-      .navbar {
-        border-bottom: 1px solid #e9ecef;
-        position:;
-      }
-
-      .dropdown-menu {
-        border-radius: 10px;
-      }
-
-      /* FOOTER */
-      .sidebar-footer {
-        font-size: 12px;
-        color: #bcd0c7;
-        text-align: center;
-        padding-top: 10px;
-      }
-    </style>
+    <link rel="stylesheet" href="{% static 'css/hr.css' %}" />
   </head>
 
   <body>
+    {% with url_name=request.resolver_match.url_name %}
     <div class="d-flex">
       <!-- SIDEBAR -->
-      <div class="sidebar text-white">
+      <nav class="hr-sidebar text-white" id="hrSidebar" aria-label="HR menu">
         <h5 class="text-center mb-4">HR Panel</h5>
 
         <ul class="nav flex-column">
           <li class="nav-item mb-2">
-            <a
-              href="{% url 'hr_dashboard' %}"
-              class="nav-link {% if request.resolver_match.url_name == 'hr_dashboard' %}active{% endif %}"
-            >
+            <a href="{% url 'hr_dashboard' %}"
+               class="nav-link {% if url_name == 'hr_dashboard' %}active{% endif %}">
               <i class="bi bi-speedometer2"></i> Dashboard
             </a>
           </li>
 
           <li class="nav-item mb-2">
-            <a
-              href="{% url 'interview_calendar' %}"
-              class="nav-link {% if request.resolver_match.url_name == 'interview_calendar' %}active{% endif %}"
-            >
+            <a href="{% url 'interview_calendar' %}"
+               class="nav-link {% if url_name == 'interview_calendar' %}active{% endif %}">
               <i class="bi bi-calendar-event"></i> Calendar
             </a>
           </li>
 
           <li class="nav-item mb-2">
-            <a
-              href="{% url 'hr_department_list' %}"
-              class="nav-link {% if request.resolver_match.url_name == 'hr_department_list' %}active{% endif %}"
-            >
+            <a href="{% url 'hr_department_list' %}"
+               class="nav-link {% if url_name == 'hr_department_list' or url_name == 'hr_add_department' or url_name == 'hr_edit_department' or url_name == 'hr_delete_department' %}active{% endif %}">
               <i class="bi bi-diagram-3"></i> Departments
             </a>
           </li>
 
           <li class="nav-item mb-2">
-            <a
-              href="{% url 'hr_job_list' %}"
-              class="nav-link {% if request.resolver_match.url_name == 'hr_job_list' %}active{% endif %}"
-            >
+            <a href="{% url 'hr_job_list' %}"
+               class="nav-link {% if url_name == 'hr_job_list' or url_name == 'hr_add_job' or url_name == 'hr_edit_job' or url_name == 'hr_delete_job' %}active{% endif %}">
               <i class="bi bi-briefcase"></i> Jobs
             </a>
           </li>
 
           <li class="nav-item mb-2">
-            <a
-              href="{% url 'hr_applicant_list' %}"
-              class="nav-link {% if request.resolver_match.url_name == 'hr_applicant_list' %}active{% endif %}"
-            >
+            <a href="{% url 'hr_applicant_list' %}"
+               class="nav-link {% if url_name == 'hr_applicant_list' or url_name == 'applicant_detail' or url_name == 'schedule_interview' %}active{% endif %}">
               <i class="bi bi-people"></i> Applicants
             </a>
           </li>
-          <li class="nav-item">
-            <a href="{% url 'create_hr_user' %}" class="nav-link text-white">
-              Add HR/Admin
+
+          {% if user.is_superuser %}
+          <li class="nav-item mb-2">
+            <a href="{% url 'create_hr_user' %}"
+               class="nav-link {% if url_name == 'create_hr_user' %}active{% endif %}">
+              <i class="bi bi-person-plus"></i> Add HR/Admin
             </a>
           </li>
+          {% endif %}
         </ul>
 
         <!-- LOGOUT -->
-        <div class="mt-2">
-          <a href="{% url 'logout' %}" class="btn btn-danger w-100"> Logout </a>
-        </div>
+        <form method="POST" action="{% url 'logout' %}" class="mt-2">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger w-100">Logout</button>
+        </form>
 
-        <!-- FOOTER -->
-        <div class="sidebar-footer mt-auto">
-          &copy; <span id="year"></span> E-Recruitment Portal <br />
+        <div class="sidebar-footer mt-3">
+          &copy; {% now "Y" %} E-Recruitment Portal <br />
           All rights reserved
         </div>
-      </div>
+      </nav>
+      <div class="sidebar-backdrop" onclick="toggleSidebar()"></div>
 
       <!-- MAIN CONTENT -->
-
-      <div class="main-content p-0">
+      <div class="main-content">
         <!-- TOP NAVBAR -->
-        <nav
-          class="navbar navbar-expand-lg bg-white shadow-sm px-4"
-          style="height: 60px"
-        >
-          <div class="container-fluid">
-            <!-- LEFT -->
+        <nav class="navbar bg-white shadow-sm px-3 px-lg-4 hr-topbar">
+          <div class="container-fluid px-0">
             <div class="d-flex align-items-center gap-3">
-              <!-- MENU BUTTON (for future mobile use) -->
-              <button class="btn btn-light d-lg-none" onclick="toggleSidebar()">
+              <button type="button" class="btn btn-light d-lg-none" onclick="toggleSidebar()"
+                      aria-controls="hrSidebar" aria-label="Open menu">
                 <i class="bi bi-list"></i>
               </button>
-
               <span class="fw-semibold">HR Dashboard</span>
             </div>
 
-            <!-- RIGHT -->
             <div class="d-flex align-items-center gap-3">
-              <li class="nav-item dropdown">
-                <a
-                  class="nav-link position-relative"
-                  data-bs-toggle="dropdown"
-                  href="#"
-                >
-                  <i class="bi bi-bell"></i>
-
+              <!-- NOTIFICATIONS -->
+              <div class="dropdown">
+                <button type="button" class="btn btn-link nav-link position-relative"
+                        data-bs-toggle="dropdown" aria-expanded="false"
+                        aria-label="Notifications{% if unread_count %} ({{ unread_count }} unread){% endif %}">
+                  <i class="bi bi-bell fs-5"></i>
                   {% if unread_count > 0 %}
-                  <span
-                    class="badge bg-danger position-absolute top-0 start-100 translate-middle"
-                  >
+                  <span class="badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle">
                     {{ unread_count }}
                   </span>
                   {% endif %}
-                </a>
+                </button>
 
-                <ul class="dropdown-menu dropdown-menu-end shadow">
-               {% for note in notifications %}
-                  {% if not note.is_read %}
-                  <li>
-                      <a href="{% url 'open_notification' note.id %}" 
-                        class="dropdown-item">
-
-                          <div class="small">
-                              {{ note.message }}
-                          </div>
-
-                          <div class="text-muted small" title="{{ note.created_at }}">
-                              {{ note.created_at|timesince }} ago
-                          </div>
+                <ul class="dropdown-menu dropdown-menu-end shadow notification-menu">
+                  {% for note in notifications %}
+                    {% if not note.is_read %}
+                    <li>
+                      <a href="{% url 'open_notification' note.id %}" class="dropdown-item">
+                        <div class="small">{{ note.message }}</div>
+                        <div class="text-muted small" title="{{ note.created_at }}">
+                          {{ note.created_at|timesince }} ago
+                        </div>
                       </a>
+                    </li>
+                    {% endif %}
+                  {% endfor %}
+
+                  {% if unread_count == 0 %}
+                  <li>
+                    <span class="dropdown-item text-muted text-center">No new notifications</span>
+                  </li>
+                  {% else %}
+                  <li><hr class="dropdown-divider" /></li>
+                  <li>
+                    <form method="POST" action="{% url 'mark_notifications_read' %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                      <button type="submit" class="dropdown-item text-center text-success">
+                        Mark all as read
+                      </button>
+                    </form>
                   </li>
                   {% endif %}
-              {% endfor %}
-
-                {% if unread_count == 0 %}
-                <li>
-                    <span class="dropdown-item text-muted text-center">
-                        No new notifications
-                    </span>
-                </li>
-                {% endif %}
-
-                  <li><hr class="dropdown-divider" /></li>
-
-                  <li>
-                    <a
-                      href="{% url 'mark_notifications_read' %}"
-                      class="dropdown-item text-center text-success"
-                    >
-                      Mark all as read
-                    </a>
-                  </li>
                 </ul>
-              </li>
+              </div>
 
               <!-- USER DROPDOWN -->
               <div class="dropdown">
-                <button
-                  class="btn btn-light dropdown-toggle d-flex align-items-center gap-2"
-                  data-bs-toggle="dropdown"
-                >
+                <button type="button"
+                        class="btn btn-light dropdown-toggle d-flex align-items-center gap-2"
+                        data-bs-toggle="dropdown" aria-expanded="false">
                   <i class="bi bi-person-circle fs-5"></i>
-
-                  <span>{{ request.user.username }}</span>
+                  <span class="d-none d-sm-inline">{{ request.user.display_name }}</span>
                 </button>
 
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                   <li>
-                    <a class="dropdown-item" href="#"> Profile </a>
+                    <a class="dropdown-item" href="{% url 'password_change' %}">Change password</a>
                   </li>
-
                   <li><hr class="dropdown-divider" /></li>
-
                   <li>
-                    <a
-                      class="dropdown-item text-danger"
-                      href="{% url 'logout' %}"
-                    >
-                      Logout
-                    </a>
+                    <form method="POST" action="{% url 'logout' %}">
+                      {% csrf_token %}
+                      <button type="submit" class="dropdown-item text-danger">Logout</button>
+                    </form>
                   </li>
                 </ul>
               </div>
@@ -284,40 +170,43 @@
         </nav>
 
         <!-- PAGE CONTENT -->
-        <div class="p-4">{% block content %}{% endblock %}</div>
+        <div class="p-3 p-lg-4">{% block content %}{% endblock %}</div>
       </div>
     </div>
+    {% endwith %}
 
     <!-- TOASTS -->
-    <div class="toast-container position-fixed top-0 end-0 p-3">
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090">
       {% for message in messages %}
       <div
         class="toast align-items-center text-white {% if message.tags == 'success' %}bg-success {% elif message.tags == 'error' %}bg-danger {% elif message.tags == 'warning' %}bg-warning text-dark {% else %}bg-info {% endif %} border-0 mb-2"
         role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
       >
         <div class="d-flex">
           <div class="toast-body">{{ message }}</div>
-          <button
-            type="button"
-            class="btn-close btn-close-white me-2 m-auto"
-            data-bs-dismiss="toast"
-          ></button>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                  data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
       </div>
       {% endfor %}
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
+      function toggleSidebar() {
+        document.getElementById("hrSidebar").classList.toggle("active");
+      }
+
       document.addEventListener("DOMContentLoaded", function () {
-        document.querySelectorAll(".toast").forEach((el) => {
+        document.querySelectorAll(".toast").forEach(function (el) {
           new bootstrap.Toast(el).show();
         });
-
-        // Auto year
-        document.getElementById("year").innerText = new Date().getFullYear();
       });
     </script>
+
+    {% block extra_js %}{% endblock %}
   </body>
 </html>

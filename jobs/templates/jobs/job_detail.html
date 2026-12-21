@@ -1,109 +1,159 @@
-{% extends "applicants/base_applicant.html" %}
+{% extends base_template %}
+
+{% block title %}{{ job.title }}{% endblock %}
 
 {% block applicant_content %}
 
-<div class="container-fluid px-3 px-md-4 mt-3">
+<nav class="app-breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'job_list' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>All jobs</a>
+</nav>
 
-<div class="mb-4">
-    <h3 class="fw-bold">{{ job.title }}</h3>
-    <p class="text-muted">Reference: {{ job.reference_number }}</p>
-</div>
+<!-- Header -->
+<header class="app-card p-4 mb-4">
+  <div class="d-flex flex-wrap gap-3 align-items-start">
+    <div class="job-logo" style="width:56px;height:56px;font-size:1.1rem" aria-hidden="true">{{ job.department.name|slice:":2"|upper }}</div>
+    <div class="flex-grow-1 min-w-0">
+      <h1 class="page-title">{{ job.title }}</h1>
+      <p class="page-subtitle mb-3">{{ job.department.name }} · Ref {{ job.reference_number }} · Posted {{ job.posted_at|date:"M j, Y" }}</p>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="chip"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ job.location }}</span>
+        {% if job.employment_type %}<span class="chip"><i class="bi bi-clock" aria-hidden="true"></i> {{ job.get_employment_type_display }}</span>{% endif %}
+        <span class="chip"><i class="bi bi-people" aria-hidden="true"></i> {{ job.vacancies }} opening{{ job.vacancies|pluralize }}</span>
+        {% include "jobs/includes/deadline_chip.html" %}
+      </div>
+    </div>
+  </div>
+</header>
 
 <div class="row g-4">
+  <!-- Description -->
+  <div class="col-lg-8">
+    <article class="app-card p-4 prose">
+      <section>
+        <h2>About the role</h2>
+        <p class="mb-0" style="white-space: pre-line">{{ job.description }}</p>
+      </section>
 
-    <!-- LEFT -->
-    <div class="col-lg-8">
-        <div class="card shadow-sm border-0 mb-4">
-            <div class="card-body">
-
-                <h5 class="fw-semibold mb-3">Job Description</h5>
-                <p>{{ job.description }}</p>
-
-                <hr>
-
-                <h5 class="fw-semibold mb-3">Responsibilities</h5>
-                <ol class="ps-3">
-                    {% for item in job.responsibilities.splitlines %}
-                        {% if item %}
-                            <li class="mb-1">{{ item }}</li>
-                        {% endif %}
-                    {% endfor %}
-                </ol>
-
-                <hr>
-
-                <h5 class="fw-semibold mb-3">Requirements</h5>
-                <ol class="ps-3">
-                    {% for item in job.requirements.splitlines %}
-                        {% if item %}
-                            <li class="mb-1">{{ item }}</li>
-                        {% endif %}
-                    {% endfor %}
-                </ol>
-
-            </div>
-        </div>
-    </div>
-
-  <!-- RIGHT -->
-
-<div class="col-lg-4">
-    <div class="card shadow-sm border-0">
-        <div class="card-body">
-
-        <h6 class="fw-bold mb-3">Job Details</h6>
-
-        <ul class="list-unstyled job-details">
-
-            <li>
-                <strong>Department:</strong> {{ job.department.name }}
-            </li>
-
-            <li>
-                <strong>Location:</strong> {{ job.location }}
-            </li>
-
-            <li>
-                <strong>Type:</strong> {{ job.employment_type }}
-            </li>
-
-            <li>
-                <strong>Vacancies:</strong> {{ job.vacancies }}
-            </li>
-
-            <li>
-                <strong>Salary:</strong> {{ job.salary_range }}
-            </li>
-
-            <li>
-                <strong>Deadline:</strong>
-                <span class="badge bg-light text-dark border ms-1">
-                    {{ job.application_deadline|date:"M d, Y" }}
-                </span>
-            </li>
-
+      {% if job.responsibilities %}
+      <section>
+        <h2>Key responsibilities</h2>
+        <ul class="mb-0">
+          {% for item in job.responsibilities.splitlines %}{% if item.strip %}<li>{{ item }}</li>{% endif %}{% endfor %}
         </ul>
+      </section>
+      {% endif %}
 
-        <hr>
+      {% if job.requirements %}
+      <section>
+        <h2>Requirements</h2>
+        <ul class="mb-0">
+          {% for item in job.requirements.splitlines %}{% if item.strip %}<li>{{ item }}</li>{% endif %}{% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+    </article>
+  </div>
 
-        {% if already_applied %}
-            <button class="btn btn-secondary w-100" disabled>
-                Applied 
-            </button>
+  <!-- Apply panel (shown above the description on small screens) -->
+  <div class="col-lg-4 order-first order-lg-last">
+    <aside class="sticky-aside d-grid gap-4">
+
+      <section class="app-card p-4">
+        {% if not user.is_authenticated %}
+          {% if is_open %}
+            <h2 class="h6 fw-bold mb-1">Interested in this role?</h2>
+            <p class="text-muted-2 small">Create a free account to apply and track your application.</p>
+            <a href="{% url 'register' %}" class="btn btn-brand w-100 mb-2">Create account to apply</a>
+            <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-ghost w-100">I already have an account</a>
+          {% else %}
+            <p class="mb-0 fw-600"><i class="bi bi-lock me-1" aria-hidden="true"></i> Applications for this role are closed.</p>
+          {% endif %}
+
+        {% elif user.is_staff %}
+          <p class="text-muted-2 small">You're viewing this as HR.</p>
+          <a href="{% url 'hr_edit_job' job.id %}" class="btn btn-ghost w-100"><i class="bi bi-pencil me-1" aria-hidden="true"></i> Edit this job</a>
+
+        {% elif application %}
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-check2-circle text-success fs-4" aria-hidden="true"></i>
+            <h2 class="h6 fw-bold mb-0">You applied on {{ application.applied_at|date:"M j, Y" }}</h2>
+          </div>
+          <p class="mb-3">Status: {% include "applicants/includes/status_pill.html" %}</p>
+          <a href="{% url 'my_application_detail' application.id %}" class="btn btn-soft w-100">Track your application</a>
+
+        {% elif not is_open %}
+          <p class="mb-0 fw-600"><i class="bi bi-lock me-1" aria-hidden="true"></i> Applications for this role are closed.</p>
+
+        {% elif not summary.complete %}
+          <div class="d-flex gap-2 mb-2">
+            <i class="bi bi-info-circle-fill text-warning fs-5" aria-hidden="true"></i>
+            <div>
+              <h2 class="h6 fw-bold mb-1">Finish your profile to apply</h2>
+              <p class="small text-muted-2 mb-0">HR reviews your full profile, so these sections are required:</p>
+            </div>
+          </div>
+          <ul class="checklist my-2">
+            {% for item in summary.missing %}
+            <li>
+              <a href="{% url item.url_name %}">
+                <span class="check-icon todo" aria-hidden="true"></span>
+                <span><span class="d-block fw-600 small">{{ item.label }}</span><small class="text-muted-2">{{ item.requirement }}</small></span>
+                <i class="bi bi-chevron-right ms-auto text-muted-2" aria-hidden="true"></i>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+          <button type="button" class="btn btn-brand w-100" disabled>Apply now</button>
+          <p class="small text-muted-2 text-center mt-2 mb-0">{{ summary.done }} of {{ summary.total }} sections complete</p>
+
         {% else %}
-            <a href="{% url 'apply_job' job.id %}" class="btn btn-success w-100">
-                Apply for this Job
-            </a>
+          <h2 class="h6 fw-bold mb-1">Ready to apply</h2>
+          <p class="text-muted-2 small">Your profile, documents and referees will be shared with the hiring team.</p>
+          <form method="POST" action="{% url 'apply_job' job.id %}" data-once data-progress-submit
+                data-progress-title="Submitting your application" data-progress-done="Application sent!"
+                data-progress-steps="Checking your profile|Attaching your documents and referees|Sending to the hiring team"
+                data-confirm="Your current profile, documents and referees will be sent to the hiring team for {{ job.title }}."
+                data-confirm-title="Submit your application?" data-confirm-button="Submit application" data-confirm-tone="brand">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-brand w-100 py-2">Apply now <i class="bi bi-send ms-1" aria-hidden="true"></i></button>
+          </form>
+          <a href="{% url 'profile_detail' %}" class="d-block text-center card-link mt-3">Review my profile first</a>
         {% endif %}
+      </section>
 
-    </div>
+      <!-- Key facts -->
+      <section class="app-card p-4">
+        <h2 class="h6 fw-bold mb-3">Job overview</h2>
+        <ul class="key-facts">
+          <li><span class="stat-icon tone-green"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <span><span class="label d-block">Department</span><span class="value">{{ job.department.name }}</span></span></li>
+          <li><span class="stat-icon tone-blue"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+            <span><span class="label d-block">Location</span><span class="value">{{ job.location }}</span></span></li>
+          {% if job.employment_type %}
+          <li><span class="stat-icon tone-purple"><i class="bi bi-clock" aria-hidden="true"></i></span>
+            <span><span class="label d-block">Employment type</span><span class="value">{{ job.get_employment_type_display }}</span></span></li>
+          {% endif %}
+          {% if job.salary_range %}
+          <li><span class="stat-icon tone-amber"><i class="bi bi-cash-stack" aria-hidden="true"></i></span>
+            <span><span class="label d-block">Salary</span><span class="value">{{ job.salary_range }}</span></span></li>
+          {% endif %}
+          <li><span class="stat-icon tone-red"><i class="bi bi-calendar-x" aria-hidden="true"></i></span>
+            <span><span class="label d-block">Application deadline</span><span class="value">{{ job.application_deadline|date:"l, M j, Y" }}</span></span></li>
+        </ul>
+      </section>
+    </aside>
+  </div>
 </div>
 
-</div>
-
-
-</div>
-
-</div>
+{% if similar_jobs %}
+<section class="mt-5">
+  <h2 class="h5 fw-bold mb-3">More jobs in {{ job.department.name }}</h2>
+  <div class="row g-3">
+    {% for job in similar_jobs %}
+    <div class="col-md-6 col-xl-4">{% include "jobs/includes/job_card.html" %}</div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 
 {% endblock %}

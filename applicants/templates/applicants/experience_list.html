@@ -1,53 +1,52 @@
-{% extends "applicants/base_applicant.html" %} {% block applicant_content %}
+{% extends "applicants/base_applicant.html" %}
 
-<div class="container mt-4">
-  <h2>Work Experience</h2>
+{% block title %}Experience{% endblock %}
 
-  <a href="{% url 'add_experience' %}" class="btn btn-success mb-3">
-    Add Experience
-  </a>
+{% block applicant_content %}
 
-  {% for exp in experiences %}
+{% include "applicants/includes/profile_tabs.html" %}
 
-  <div class="card mb-3 shadow-sm">
-    <div class="card-body">
-      <h5>{{ exp.job_title }}</h5>
-
-      <p class="text-muted">{{ exp.company_name }}</p>
-
-      <p>
-        <strong>Period:</strong>
-        {{ exp.start_date }} - {% if exp.currently_working %} Present {% else %}
-        {{ exp.end_date }} {% endif %}
-      </p>
-
-      <h6 class="fw-semibold mt-3">Responsibilities</h6>
-
-      <ol class="exp-list">
-        {% for item in exp.responsibilities.splitlines %} {% if item %}
-        <li>{{ item }}</li>
-        {% endif %} {% endfor %}
-      </ol>
-
-      <a
-        href="{% url 'edit_experience' exp.id %}"
-        class="btn btn-warning btn-sm"
-        >Edit</a
-      >
-
-      <a
-        href="{% url 'delete_experience' exp.id %}"
-        class="btn btn-danger btn-sm"
-        >Delete</a
-      >
-    </div>
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Work experience</h1>
+    <p class="page-subtitle">Your employment history, current role first.</p>
   </div>
+  {% if experiences %}<a href="{% url 'add_experience' %}" class="btn btn-brand"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add experience</a>{% endif %}
+</header>
 
+<section class="app-card">
+  {% for exp in experiences %}
+  <article class="record">
+    <div class="record-icon tone-purple"><i class="bi bi-briefcase" aria-hidden="true"></i></div>
+    <div class="record-body">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <h2 class="record-title h6 mb-0">{{ exp.job_title }}</h2>
+        {% if exp.currently_working %}<span class="chip chip-success">Current</span>{% endif %}
+      </div>
+      <div class="record-meta mt-1">
+        <span><i class="bi bi-building me-1" aria-hidden="true"></i>{{ exp.company_name }}</span>
+        <span><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ exp.start_date|date:"M Y" }} – {% if exp.currently_working %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}
+          · {% if exp.currently_working %}{{ exp.start_date|timesince }}{% else %}{{ exp.start_date|timesince:exp.end_date }}{% endif %}</span>
+      </div>
+      {% if exp.responsibilities %}<p class="record-text">{{ exp.responsibilities }}</p>{% endif %}
+    </div>
+    <div class="record-actions">
+      <a href="{% url 'edit_experience' exp.id %}" class="btn-icon" title="Edit" aria-label="Edit {{ exp.job_title }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+      <form method="POST" action="{% url 'delete_experience' exp.id %}"
+            data-confirm="{{ exp.job_title }} at {{ exp.company_name }} will be removed from your profile." data-confirm-title="Delete this experience?" data-confirm-button="Delete">
+        {% csrf_token %}
+        <button type="submit" class="btn-icon danger" title="Delete" aria-label="Delete {{ exp.job_title }}"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+      </form>
+    </div>
+  </article>
   {% empty %}
-
-  <p>No work experience added.</p>
-
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi bi-briefcase" aria-hidden="true"></i></div>
+    <h3>Add your work experience</h3>
+    <p>Include internships and volunteer roles too; they all count.</p>
+    <a href="{% url 'add_experience' %}" class="btn btn-brand"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add experience</a>
+  </div>
   {% endfor %}
-</div>
+</section>
 
 {% endblock %}

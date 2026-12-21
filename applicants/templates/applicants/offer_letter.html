@@ -1,93 +1,128 @@
 {% extends "applicants/base_applicant.html" %}
 
+{% block title %}Offer letter{% endblock %}
+
 {% block applicant_content %}
 
-<div class="container mt-4">
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Offer letter</h1>
+    <p class="page-subtitle">Review your offer of employment and let us know your decision.</p>
+  </div>
+</header>
 
-    <h3 class="fw-bold mb-3">My Offer Letter</h3>
+{% if application and application.offer_letter %}
+{% with offer=application.offer_letter %}
 
-    {% if application and application.offer_letter %}
-
-        <div class="card shadow-sm border-0">
-            <div class="card-body">
-
-                <p>
-                    🎉 <strong>Congratulations!</strong> You have received an offer letter.
-                </p>
-
-                <!-- STATUS WITH COLORS -->
-                <p>
-                    <strong>Status:</strong>
-
-                    {% if application.offer_letter.status == "Pending" %}
-                        <span class="badge bg-warning text-dark">Pending</span>
-
-                    {% elif application.offer_letter.status == "Accepted" %}
-                        <span class="badge bg-success">Accepted</span>
-
-                    {% elif application.offer_letter.status == "Declined" %}
-                        <span class="badge bg-danger">Declined</span>
-                    {% endif %}
-                </p>
-
-                <!-- ISSUE DATE -->
-                <p>
-                    <strong>Issued On:</strong> 
-                    {{ application.offer_letter.issued_at|date:"M d, Y" }}
-                </p>
-
-                <hr>
-
-                <!-- DOWNLOAD -->
-                <a href="{{ application.offer_letter.file.url }}" 
-                   class="btn btn-success mb-3"
-                   target="_blank">
-                    Download Offer Letter
-                </a>
-
-                <!-- ACCEPT / DECLINE -->
-                {% if application.offer_letter.status == "Pending" %}
-
-                <form method="POST" action="{% url 'respond_offer' application.offer_letter.id %}">
-                    {% csrf_token %}
-
-                    <button name="action" value="accept" 
-                            class="btn btn-success me-2">
-                        Accept Offer
-                    </button>
-
-                    <button name="action" value="decline" 
-                            class="btn btn-danger">
-                        Decline Offer
-                    </button>
-
-                </form>
-
-                {% elif application.offer_letter.status == "Accepted" %}
-
-                <div class="alert alert-success mt-3">
-                    You have accepted this offer. HR will contact you soon.
-                </div>
-
-                {% elif application.offer_letter.status == "Declined" %}
-
-                <div class="alert alert-danger mt-3">
-                    You have declined this offer.
-                </div>
-
-                {% endif %}
-
-            </div>
+<div class="row g-4">
+  <div class="col-xl-8">
+    <section class="app-card overflow-hidden">
+      <div class="hero-card rounded-0">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <span class="brand-mark" style="width:52px;height:52px;font-size:1.4rem;background:rgba(255,255,255,.15)"><i class="bi bi-award" aria-hidden="true"></i></span>
+          <div>
+            <h2 class="h4 fw-bold mb-1">
+              {% if offer.status == "Accepted" %}Welcome aboard!{% elif offer.status == "Declined" %}Offer declined{% else %}Congratulations!{% endif %}
+            </h2>
+            <p>You've been offered the position of <strong>{{ application.job.title }}</strong>.</p>
+          </div>
         </div>
+      </div>
 
-    {% else %}
+      <div class="app-card-body">
+        <ul class="key-facts mb-4">
+          <li><span class="stat-icon tone-green"><i class="bi bi-briefcase" aria-hidden="true"></i></span>
+            <span><span class="label d-block">Position</span><span class="value">{{ application.job.title }} · {{ application.job.department.name }}</span></span></li>
+          <li><span class="stat-icon tone-blue"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
+            <span><span class="label d-block">Issued on</span><span class="value">{{ offer.issued_at|date:"F j, Y" }}</span></span></li>
+          <li><span class="stat-icon {% if offer.status == 'Accepted' %}tone-green{% elif offer.status == 'Declined' %}tone-red{% else %}tone-amber{% endif %}"><i class="bi bi-flag" aria-hidden="true"></i></span>
+            <span><span class="label d-block">Your response</span><span class="value">{% if offer.status == "Pending" %}Awaiting your decision{% else %}{{ offer.get_status_display }}{% endif %}</span></span></li>
+        </ul>
 
-        <div class="alert alert-warning">
-            No offer letter available yet.
+        <a href="{% url 'download_offer_letter' offer.id %}" class="btn btn-ghost">
+          <i class="bi bi-file-earmark-pdf me-1 text-danger" aria-hidden="true"></i> Download offer letter (PDF)
+        </a>
+      </div>
+
+      {% if offer.status == "Pending" %}
+      <div class="app-card-body border-top">
+        <h3 class="h6 fw-bold mb-1">Your decision</h3>
+        <p class="small text-muted-2">Please read the offer letter carefully before responding. Your decision is final.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <form method="POST" action="{% url 'respond_offer' offer.id %}"
+                data-confirm="You're accepting the offer for {{ application.job.title }}. HR will contact you about next steps."
+                data-confirm-title="Accept this offer?" data-confirm-button="Accept offer" data-confirm-tone="brand">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="accept" />
+            <button type="submit" class="btn btn-brand px-4"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i> Accept offer</button>
+          </form>
+          <form method="POST" action="{% url 'respond_offer' offer.id %}"
+                data-confirm="You're declining the offer for {{ application.job.title }}. This can't be undone."
+                data-confirm-title="Decline this offer?" data-confirm-button="Decline offer">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="decline" />
+            <button type="submit" class="btn btn-danger-soft">Decline</button>
+          </form>
         </div>
+      </div>
+      {% elif offer.status == "Accepted" %}
+      <div class="app-card-body border-top">
+        <div class="alert alert-success mb-0 d-flex gap-2"><i class="bi bi-check-circle-fill mt-1" aria-hidden="true"></i>
+          <div>You accepted this offer. HR will contact you with onboarding details.</div></div>
+      </div>
+      {% else %}
+      <div class="app-card-body border-top">
+        <div class="alert alert-secondary mb-0">You declined this offer. Thank you for letting us know.</div>
+      </div>
+      {% endif %}
+    </section>
+  </div>
 
+  <div class="col-xl-4">
+    <section class="app-card p-4">
+      <h2 class="h6 fw-bold mb-3">What happens next?</h2>
+      <ol class="small text-muted-2 ps-3 mb-0 d-grid gap-2">
+        <li>Download and read your offer letter.</li>
+        <li>Accept or decline it here.</li>
+        <li>If you accept, HR will contact you about documents and your start date.</li>
+      </ol>
+      <a href="{% url 'my_application_detail' application.id %}" class="card-link d-inline-block mt-3">View application</a>
+    </section>
+
+    {% if other_offers %}
+    <section class="app-card mt-4">
+      <div class="app-card-header"><h2 class="app-card-title">Your other offers</h2></div>
+      {% for other in other_offers %}
+      <a href="?application={{ other.id }}" class="record text-reset text-decoration-none">
+        <div class="record-body">
+          <p class="record-title mb-0">{{ other.job.title }}</p>
+          <div class="record-meta">
+            <span>{% if other.offer_letter.status == "Pending" %}Awaiting your response{% else %}{{ other.offer_letter.get_status_display }}{% endif %}</span>
+          </div>
+        </div>
+        <i class="bi bi-chevron-right align-self-center text-muted-2" aria-hidden="true"></i>
+      </a>
+      {% endfor %}
+    </section>
     {% endif %}
-
+  </div>
 </div>
+
+{% endwith %}
+{% elif application %}
+<section class="app-card empty-state">
+  <div class="empty-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></div>
+  <h3>Your offer letter is being prepared</h3>
+  <p>You've been selected for {{ application.job.title }}. We'll notify you as soon as the offer letter is ready.</p>
+  <a href="{% url 'my_application_detail' application.id %}" class="btn btn-ghost">View application</a>
+</section>
+{% else %}
+<section class="app-card empty-state">
+  <div class="empty-icon"><i class="bi bi-award" aria-hidden="true"></i></div>
+  <h3>No offers yet</h3>
+  <p>When you're selected for a position, your offer letter will appear here and you'll be notified.</p>
+  <a href="{% url 'my_applications' %}" class="btn btn-brand">Track my applications</a>
+</section>
+{% endif %}
 
 {% endblock %}

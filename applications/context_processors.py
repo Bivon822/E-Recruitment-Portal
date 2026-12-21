@@ -1,21 +1,13 @@
 from .models import Notification
 
+
 def notifications_processor(request):
+    """Latest notifications and unread count for the signed-in user (HR or applicant)."""
+    if not request.user.is_authenticated:
+        return {}
 
-    if request.user.is_authenticated and request.user.is_staff:
-
-        notifications = Notification.objects.filter(
-            user=request.user
-        ).order_by('-created_at')[:5]
-
-        unread_count = Notification.objects.filter(
-            user=request.user,
-            is_read=False
-        ).count()
-
-        return {
-            "notifications": notifications,
-            "unread_count": unread_count
-        }
-
-    return {}
+    notifications = Notification.objects.filter(user=request.user)
+    return {
+        "notifications": notifications.order_by("-created_at")[:6],
+        "unread_count": notifications.filter(is_read=False).count(),
+    }

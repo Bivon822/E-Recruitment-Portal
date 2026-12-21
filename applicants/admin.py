@@ -5,7 +5,7 @@ from .models import ApplicantProfile, Education, Experience, Certification, Refe
 class ApplicantProfileAdmin(admin.ModelAdmin):
 
     list_display = ("user", "id_number", "county")
-    search_fields = ("user__username", "id_number")
+    search_fields = ("user__email", "user__first_name", "user__last_name", "id_number")
 
 #admin.site.register(ApplicantProfile)
 admin.site.register(Education)

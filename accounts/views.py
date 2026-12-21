@@ -1,124 +1,117 @@
-from django.shortcuts import render, redirect
-from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
-from django.contrib.auth import get_user_model
-from applicants.models import ApplicantProfile
-from accounts.decorators import hr_required
-from .forms import HRUserCreateForm
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import views as auth_views
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
-User = get_user_model()
+from accounts.decorators import superuser_required
+from applicants.models import ApplicantProfile
+
+from .forms import HRUserCreateForm, RegisterForm
+
+
+def _home_for(user):
+    return "hr_dashboard" if user.is_staff else "applicant_dashboard"
 
 
 def register(request):
 
+    if request.user.is_authenticated:
+        return redirect(_home_for(request.user))
+
     if request.method == "POST":
+        form = RegisterForm(request.POST)
 
-        username = request.POST.get('username', '').strip()
-        email = request.POST.get('email', '').strip()
-        password = request.POST.get('password', '')
+        if form.is_valid():
+            user = form.save()
+            # The post_save signal creates the profile; this is a safety net.
+            ApplicantProfile.objects.get_or_create(user=user)
 
-        #  Basic validation layer (important upgrade)
-        if not username or not email or not password:
-            messages.error(request, "All fields are required")
-            return redirect('register')
+            messages.success(request, "Account created successfully. Please login.")
+            return redirect('login')
+    else:
+        form = RegisterForm()
 
-        if len(password) < 6:
-            messages.error(request, "Password must be at least 6 characters long")
-            return redirect('register')
-
-        if User.objects.filter(username=username).exists():
-            messages.error(request, "Username already exists")
-            return redirect('register')
-
-        if User.objects.filter(email=email).exists():
-            messages.error(request, "Email already registered")
-            return redirect('register')
-
-        #  Create user safely
-        user = User.objects.create_user(
-            username=username,
-            email=email,
-            password=password
-        )
-
-        # Create profile
-        ApplicantProfile.objects.get_or_create(user=user)
-
-        messages.success(request, "Account created successfully. Please login.")
-
-        return redirect('login')
-
-    return render(request, "accounts/register.html")
-
-
+    return render(request, "accounts/register.html", {"form": form})
 
 
 def user_login(request):
 
     if request.user.is_authenticated:
-        return redirect(
-            "hr_dashboard" if request.user.is_staff else "applicant_dashboard"
-        )
+        return redirect(_home_for(request.user))
 
     if request.method == "POST":
 
-        username = request.POST.get("username", "").strip()
+        email = request.POST.get("email", "").strip()
         password = request.POST.get("password", "")
 
-        if not username or not password:
-            messages.error(request, "Both username and password are required.")
-            return redirect("login")
+        if not email or not password:
+            messages.error(request, "Both email and password are required.")
+            return render(request, "accounts/login.html", {"next": request.POST.get("next", ""), "email": email})
 
-        user = authenticate(request, username=username, password=password)
+        # EmailBackend matches the email case-insensitively. Inactive users are
+        # rejected too, with the same generic message (no account enumeration).
+        user = authenticate(request, email=email, password=password)
 
-        if user is not None:
+        if user is None:
+            messages.error(request, "Invalid email or password.")
+            return render(request, "accounts/login.html", {"next": request.POST.get("next", ""), "email": email})
 
-            if not user.is_active:
-                messages.error(request, "Account is inactive. Contact admin.")
-                return redirect("login")
+        login(request, user)
+        messages.success(request, f"Welcome back, {user.first_name or user.display_name}!")
 
-            login(request, user)
+        next_url = request.POST.get("next") or request.GET.get("next")
+        if next_url and url_has_allowed_host_and_scheme(
+            next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        ):
+            return redirect(next_url)
 
-            messages.success(request, f"Welcome back, {user.username}! You have successfully logged in.")
+        return redirect(_home_for(user))
 
-            # Role-based redirect
-            if user.is_staff:
-                return redirect("hr_dashboard")
-            else:
-                return redirect("applicant_dashboard")
-
-        else:
-            messages.error(request, "Invalid username or password.")
-            return redirect("login")
-
-    return render(request, "accounts/login.html")
+    return render(request, "accounts/login.html", {"next": request.GET.get("next", "")})
 
 
-
-@hr_required
+@superuser_required
 def create_hr_user(request):
+    """Only superusers may create new HR/staff accounts."""
 
     if request.method == "POST":
         form = HRUserCreateForm(request.POST)
 
         if form.is_valid():
-            user = form.save()
-            print("USER CREATED:", user.username)  # DEBUG
-
+            form.save()
             messages.success(request, "New HR/Admin created successfully.")
             return redirect("hr_dashboard")
-
-        else:
-            print("FORM ERRORS:", form.errors)  # DEBUG
-
     else:
         form = HRUserCreateForm()
 
     return render(request, "accounts/create_hr_user.html", {"form": form})
-    
 
 
-
+@require_POST
 def user_logout(request):
     logout(request)
+    messages.success(request, "You have been logged out.")
     return redirect("login")
+
+
+class PasswordChangeView(auth_views.PasswordChangeView):
+    """Change password while signed in; shown inside the user's own layout."""
+
+    template_name = "accounts/password_change.html"
+
+    def get_success_url(self):
+        return reverse("hr_dashboard" if self.request.user.is_staff else "applicant_dashboard")
+
+    def form_valid(self, form):
+        messages.success(self.request, "Your password has been changed.")
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["base_template"] = (
+            "hr_base.html" if self.request.user.is_staff else "applicants/base_applicant.html"
+        )
+        return context
