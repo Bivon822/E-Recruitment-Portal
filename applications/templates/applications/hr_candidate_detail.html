@@ -1,0 +1,78 @@
+{% extends "hr_base.html" %}
+
+{% block title %}{{ profile.user.display_name }} · Talent pool{% endblock %}
+
+{% block content %}
+{% with user_obj=profile.user %}
+<nav class="app-breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'hr_candidates' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Talent pool</a>
+</nav>
+
+<header class="app-card p-4 mb-4">
+  <div class="d-flex flex-wrap gap-3 align-items-start">
+    <span class="avatar" style="width:60px;height:60px;font-size:1.2rem" aria-hidden="true">
+      {% if user_obj.first_name %}{{ user_obj.first_name|slice:":1"|upper }}{{ user_obj.last_name|slice:":1"|upper }}{% else %}{{ user_obj.email|slice:":1"|upper }}{% endif %}
+    </span>
+    <div class="flex-grow-1 min-w-0">
+      <h1 class="page-title mb-1">{{ user_obj.display_name }}</h1>
+      <div class="d-flex flex-wrap gap-3 small">
+        <a href="mailto:{{ user_obj.email }}" class="text-reset text-decoration-none"><i class="bi bi-envelope me-1 text-muted-2" aria-hidden="true"></i>{{ user_obj.email }}</a>
+        {% if user_obj.phone_number %}<span><i class="bi bi-telephone me-1 text-muted-2" aria-hidden="true"></i>{{ user_obj.phone_number }}</span>{% endif %}
+        {% if profile.county %}<span><i class="bi bi-geo-alt me-1 text-muted-2" aria-hidden="true"></i>{{ profile.county }}</span>{% endif %}
+        <span><i class="bi bi-calendar3 me-1 text-muted-2" aria-hidden="true"></i>Joined {{ user_obj.date_joined|date:"M Y" }}</span>
+      </div>
+    </div>
+    <div style="min-width: 200px">
+      <div class="d-flex justify-content-between small"><span class="text-muted-2">Profile complete</span><strong>{{ completion }}%</strong></div>
+      <div class="meter mt-1"><div class="meter-fill {% if completion < 50 %}is-low{% endif %}" style="width: {{ completion }}%"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="row g-4">
+  <div class="col-xl-8 d-grid gap-4 align-content-start">
+    {% include "applications/includes/candidate_profile.html" %}
+  </div>
+
+  <div class="col-xl-4 d-grid gap-4 align-content-start">
+    <section class="app-card p-4">
+      <h2 class="h6 fw-bold mb-1">Invite to apply</h2>
+      {% if invitable_jobs %}
+      <p class="small text-muted-2">They'll get an email and a notification with a link to the job.</p>
+      <form method="POST" action="{% url 'hr_invite_candidate' profile.id %}" data-once>
+        {% csrf_token %}
+        <label for="inviteJob" class="form-label small">Job</label>
+        <select id="inviteJob" name="job" class="form-select mb-2" required>
+          {% for job in invitable_jobs %}<option value="{{ job.id }}">{{ job.title }} (closes {{ job.application_deadline|date:"M j" }})</option>{% endfor %}
+        </select>
+        <label for="inviteMessage" class="form-label small">Personal message (optional)</label>
+        <textarea id="inviteMessage" name="message" rows="3" maxlength="1000" class="form-control mb-3"
+                  placeholder="e.g. Your research experience looks like a great fit for this role."></textarea>
+        <button type="submit" class="btn btn-brand w-100"><i class="bi bi-send me-1" aria-hidden="true"></i> Send invitation</button>
+      </form>
+      {% else %}
+      <p class="small text-muted-2 mb-0">There are no open jobs this candidate hasn't already applied for.</p>
+      {% endif %}
+    </section>
+
+    <section class="app-card">
+      <div class="app-card-header"><h2 class="app-card-title">Applications</h2><span class="small text-muted-2">{{ applications|length }}</span></div>
+      {% for app in applications %}
+      <a href="{% url 'applicant_detail' app.id %}" class="record text-reset text-decoration-none">
+        <div class="record-body">
+          <p class="record-title mb-0 text-truncate">{{ app.job.title }}</p>
+          <div class="record-meta"><span>{{ app.applied_at|date:"M j, Y" }}</span></div>
+        </div>
+        {% include "applicants/includes/status_pill.html" with application=app %}
+      </a>
+      {% empty %}
+      <div class="app-card-body text-muted-2 small">No applications{% if hidden_applications %} that you can see{% endif %}.</div>
+      {% endfor %}
+      {% if hidden_applications %}
+      <div class="app-card-body border-top small text-muted-2">+ {{ hidden_applications }} in departments outside your access.</div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

@@ -1,54 +1,204 @@
-{% extends "hr_base.html" %} {% block content %}
+{% extends "hr_base.html" %}
+{% load crispy_forms_tags %}
 
-<div class="container">
-  <h3 class="mb-4">Schedule Interview</h3>
+{% block title %}Schedule interview{% endblock %}
 
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <p>
-        <strong>Applicant:</strong> {{ application.applicant.user.display_name }}
-        <br />
-        <strong>Job:</strong> {{ application.job.title }}
-      </p>
+{% block content %}
+<nav class="app-breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'applicant_detail' application.id %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ application.applicant.user.display_name }}</a>
+</nav>
 
-      <hr />
-
-      <form method="POST">
-        {% csrf_token %}
-
-        <div class="mb-3">
-          <label class="form-label">Interview Date</label>
-          {{ form.interview_date }}
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Interview Time</label>
-          {{ form.interview_time }}
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Location</label>
-          {{ form.location }}
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Notes</label>
-          {{ form.notes }}
-        </div>
-
-        <button type="submit" class="btn btn-success">
-          Schedule Interview
-        </button>
-
-        <a
-          href="{% url 'applicant_detail' application.id %}"
-          class="btn btn-secondary"
-        >
-          Cancel
-        </a>
-      </form>
+<header class="page-header">
+  <div class="d-flex gap-3 align-items-center">
+    <span class="stat-icon tone-amber"><i class="bi bi-calendar-plus" aria-hidden="true"></i></span>
+    <div>
+      <h1 class="page-title">{% if form.instance.pk %}Reschedule interview{% else %}Schedule interview{% endif %}</h1>
+      <p class="page-subtitle">{{ application.applicant.user.display_name }} · {{ application.job.title }}</p>
     </div>
+  </div>
+</header>
+
+<div class="row g-4">
+  <div class="col-xl-7">
+    <form method="POST" class="app-card" novalidate data-once>
+      {% csrf_token %}
+      <div class="app-card-body">
+        {{ form.non_field_errors }}
+        <fieldset>
+          <legend>When</legend>
+          <div class="row gx-3">
+            <div class="col-md-5">{{ form.interview_date|as_crispy_field }}</div>
+            <div class="col-6 col-md-4">{{ form.interview_time|as_crispy_field }}</div>
+            <div class="col-6 col-md-3">{{ form.duration_minutes|as_crispy_field }}</div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Where</legend>
+          <div class="row gx-3">
+            <div class="col-md-4">{{ form.mode|as_crispy_field }}</div>
+            <div class="col-md-8" data-mode-show="in_person phone">{{ form.location|as_crispy_field }}</div>
+            <div class="col-md-8" data-mode-show="video">{{ form.meeting_link|as_crispy_field }}</div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Message to the candidate</legend>
+          <label for="{{ form.notes.id_for_label }}" class="form-label">{{ form.notes.label }}</label>
+          {{ form.notes.errors }}
+          <textarea name="{{ form.notes.html_name }}" id="{{ form.notes.id_for_label }}" rows="3" class="form-control"
+                    placeholder="{{ form.notes.field.widget.attrs.placeholder }}"
+                    aria-describedby="notesHelp notesWarning">{{ form.notes.value|default:"" }}</textarea>
+          <div class="form-text" id="notesHelp">{{ form.notes.help_text }}</div>
+
+          <div class="snippet-chips mt-2" aria-label="Quick add">
+            <span class="small text-muted-2 me-1">Quick add:</span>
+            {% for snippet in instruction_snippets %}
+            <button type="button" class="chip snippet-chip" data-snippet="{{ snippet }}"><i class="bi bi-plus" aria-hidden="true"></i>{{ snippet }}</button>
+            {% endfor %}
+          </div>
+
+          {# No d-flex on this element: Bootstrap's display utilities override the hidden attribute. #}
+          <div class="alert alert-warning small mt-2 mb-0 py-2" id="notesWarning" role="status" hidden>
+            <div class="d-flex gap-2">
+              <i class="bi bi-lightbulb mt-1" aria-hidden="true"></i>
+              <div>Heads-up: the <strong>date and time are already in the email</strong>, so you probably don't need to repeat them here.</div>
+            </div>
+          </div>
+          <div class="small text-muted-2 mt-2" id="notesDefault" hidden>
+            <i class="bi bi-info-circle me-1" aria-hidden="true"></i>Left empty, so the standard instructions for this format will be sent (see preview).
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Panel</legend>
+          <div class="check-grid">
+            {% for box in form.panel %}
+            <label class="check-card">{{ box.tag }}<span>{{ box.choice_label }}</span></label>
+            {% empty %}<p class="small text-muted-2 mb-0">No active staff accounts.</p>
+            {% endfor %}
+          </div>
+          {% if form.panel.help_text %}<div class="form-text">{{ form.panel.help_text }}</div>{% endif %}
+          {% if form.panel.errors %}<div class="text-danger small">{{ form.panel.errors.0 }}</div>{% endif %}
+        </fieldset>
+
+        <div class="alert alert-info small d-flex gap-2 mb-0">
+          <i class="bi bi-calendar-check mt-1" aria-hidden="true"></i>
+          <div>Saving moves the application to <strong>Interview</strong>. The candidate and every panel member receive an email with a
+            <strong>calendar invite (.ics)</strong> they can add to Outlook, Google or Apple Calendar.</div>
+        </div>
+      </div>
+      <div class="app-card-body border-top">
+        <div class="form-actions pt-0">
+          <button type="submit" class="btn btn-brand px-4">{% if form.instance.pk %}Update &amp; resend invites{% else %}Schedule &amp; send invites{% endif %}</button>
+          <a href="{% url 'applicant_detail' application.id %}" class="btn btn-ghost">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Live preview -->
+  <div class="col-xl-5">
+    <section class="app-card sticky-aside">
+      <div class="app-card-header">
+        <h2 class="app-card-title"><i class="bi bi-envelope me-1 text-muted-2" aria-hidden="true"></i>What the candidate will receive</h2>
+      </div>
+      <div class="app-card-body">
+        {% if email_preview.active %}
+        <div class="small text-muted-2">To</div>
+        <div class="fw-600 mb-2 text-truncate">{{ application.applicant.user.email }}</div>
+        <div class="small text-muted-2">Subject</div>
+        <div class="fw-600 mb-3" id="previewSubject"></div>
+        <div class="email-preview" id="previewBody" aria-live="polite"></div>
+        <div class="small text-muted-2 mt-2"><i class="bi bi-paperclip me-1" aria-hidden="true"></i>interview.ics (calendar invite)</div>
+        {% if user.is_superuser %}<a href="{% url 'hr_edit_email_template' 'interview_invitation' %}" class="card-link small d-inline-block mt-2">Edit this email's wording</a>{% endif %}
+        {% else %}
+        <div class="alert alert-warning mb-0">The interview invitation email is switched off, so the candidate won't get an email (they'll still be notified in the portal).</div>
+        {% endif %}
+      </div>
+    </section>
   </div>
 </div>
 
+{{ email_preview|json_script:"email-preview-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const data = JSON.parse(document.getElementById("email-preview-data").textContent);
+  const $ = (id) => document.getElementById(id);
+  const mode = $("id_mode"), date = $("id_interview_date"), time = $("id_interview_time"),
+        duration = $("id_duration_minutes"), location = $("id_location"), link = $("id_meeting_link"),
+        notes = $("id_notes");
+
+  /* Show the room field for in-person/phone and the link field for video calls. */
+  function syncMode() {
+    document.querySelectorAll("[data-mode-show]").forEach(function (el) {
+      el.hidden = !el.dataset.modeShow.split(" ").includes(mode.value);
+    });
+  }
+
+  function fmtDate(value) {
+    if (!value) return "(date)";
+    const d = new Date(value + "T00:00");
+    const weekday = d.toLocaleDateString("en-GB", { weekday: "long" });
+    return weekday + ", " + d.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
+  }
+  function fmtTime(value) {
+    if (!value) return "(time)";
+    const [h, m] = value.split(":").map(Number);
+    return ((h + 11) % 12 + 1) + ":" + String(m).padStart(2, "0") + " " + (h >= 12 ? "PM" : "AM");
+  }
+  function fmtDuration(min) {
+    min = parseInt(min, 10) || 60;
+    const h = Math.floor(min / 60), m = min % 60;
+    if (h && m) return h + " hour" + (h > 1 ? "s" : "") + " " + m + " minutes";
+    if (h) return h > 1 ? h + " hours" : "1 hour";
+    return m + " minutes";
+  }
+
+  // Dates, times and weekdays in free text usually duplicate the structured fields.
+  const DUPLICATE = /\b\d{1,2}(:\d{2})?\s?(am|pm)\b|\b\d{1,2}(st|nd|rd|th)\b|\b(mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(january|february|march|april|june|july|august|september|october|november|december)\b|\b(today|tomorrow)\b/i;
+
+  function render() {
+    const typed = notes.value.trim();
+    $("notesWarning").hidden = !DUPLICATE.test(typed);
+    $("notesDefault").hidden = typed !== "";
+    if (!data.active) return;
+
+    const where = mode.value === "video" && link.value ? link.value : (location.value.trim() || data.modes[mode.value]);
+    const ctx = Object.assign({}, data.context, {
+      interview_date: fmtDate(date.value),
+      interview_time: fmtTime(time.value),
+      interview_duration: fmtDuration(duration.value),
+      interview_mode: data.modes[mode.value] || "",
+      interview_location: where || "",
+      interview_notes: typed || data.defaults[mode.value] || "",
+    });
+    const fill = (text) => text.replace(/\{(\w+)\}/g, (m, key) => (key in ctx ? ctx[key] : m))
+                               .replace(/\n{3,}/g, "\n\n").trim();
+    $("previewSubject").textContent = fill(data.subject);
+    $("previewBody").textContent = fill(data.body);
+  }
+
+  // Quick-add chips append a sentence to the instructions.
+  document.querySelectorAll("[data-snippet]").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      const current = notes.value.trim();
+      if (current.includes(chip.dataset.snippet)) return;
+      notes.value = current ? current + " " + chip.dataset.snippet : chip.dataset.snippet;
+      notes.focus();
+      render();
+    });
+  });
+
+  [mode, date, time, duration, location, link, notes].forEach(function (el) {
+    if (el) { el.addEventListener("input", render); el.addEventListener("change", render); }
+  });
+  mode.addEventListener("change", syncMode);
+  syncMode();
+  render();
+})();
+</script>
 {% endblock %}

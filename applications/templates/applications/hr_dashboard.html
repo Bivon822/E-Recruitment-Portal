@@ -1,124 +1,234 @@
 {% extends "hr_base.html" %}
 
-{% block title %}HR Dashboard{% endblock %}
+{% block title %}Dashboard{% endblock %}
 
 {% block content %}
 
-<h2 class="mb-4">HR Dashboard</h2>
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Hiring overview</h1>
+    <p class="page-subtitle">{% now "l, j F Y" %}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'hr_analytics' %}" class="btn btn-ghost"><i class="bi bi-graph-up me-1" aria-hidden="true"></i>Analytics</a>
+    <a href="{% url 'hr_applicant_list' %}?status=submitted" class="btn btn-ghost">Review new ({{ kpis.needs_review }})</a>
+    <a href="{% url 'hr_add_job' %}" class="btn btn-brand"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Post a job</a>
+  </div>
+</header>
 
-<!--  ANALYTICS CARDS -->
-
-<div class="row mb-4">
-
-<div class="col-md-4 mb-3 mb-md-0">
-<div class="card shadow-sm text-center">
-<div class="card-body">
-<h6>Total Applications</h6>
-<h3>{{ total_applications }}</h3>
-</div>
-</div>
-</div>
-
-<div class="col-md-4 mb-3 mb-md-0">
-<div class="card shadow-sm text-center">
-<div class="card-body">
-<h6>Shortlisted</h6>
-<h3 class="text-info">{{ shortlisted }}</h3>
-</div>
-</div>
-</div>
-
-<div class="col-md-4 mb-3 mb-md-0">
-<div class="card shadow-sm text-center">
-<div class="card-body">
-<h6>Rejected</h6>
-<h3 class="text-danger">{{ rejected }}</h3>
-</div>
-</div>
-</div>
-
-</div>
-
-<div class="row mb-4">
-
-<!--  BAR CHART -->
-
-<div class="col-md-6 mb-3 mb-md-0">
-<div class="card shadow-sm">
-<div class="card-body">
-
-<h6 class="mb-3">Applications per Job</h6>
-
-<div style="height: 300px;">
-<canvas id="jobChart"></canvas>
-</div>
-
-</div>
-</div>
+<!-- KPIs -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl">
+    <a href="{% url 'hr_job_list' %}" class="app-card stat-card">
+      <span class="stat-icon tone-green"><i class="bi bi-briefcase" aria-hidden="true"></i></span>
+      <span><span class="stat-value d-block">{{ kpis.open_jobs }}</span><span class="stat-label">Open jobs</span></span>
+    </a>
+  </div>
+  <div class="col-6 col-xl">
+    <a href="{% url 'hr_applicant_list' %}" class="app-card stat-card">
+      <span class="stat-icon tone-blue"><i class="bi bi-people" aria-hidden="true"></i></span>
+      <span><span class="stat-value d-block">{{ kpis.applications }}</span>
+        <span class="stat-label">Applications{% if kpis.new_this_week %} · <span class="text-success fw-600">+{{ kpis.new_this_week }} this week</span>{% endif %}</span></span>
+    </a>
+  </div>
+  <div class="col-6 col-xl">
+    <a href="{% url 'hr_applicant_list' %}?status=submitted" class="app-card stat-card">
+      <span class="stat-icon tone-amber"><i class="bi bi-inbox" aria-hidden="true"></i></span>
+      <span><span class="stat-value d-block">{{ kpis.needs_review }}</span><span class="stat-label">Awaiting review</span></span>
+    </a>
+  </div>
+  <div class="col-6 col-xl">
+    <a href="{% url 'hr_interviews' %}" class="app-card stat-card">
+      <span class="stat-icon tone-purple"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+      <span><span class="stat-value d-block">{{ kpis.interviews_this_week }}</span><span class="stat-label">Interviews (7 days)</span></span>
+    </a>
+  </div>
+  <div class="col-12 col-xl">
+    <a href="{% url 'hr_applicant_list' %}?offer_status=Pending" class="app-card stat-card">
+      <span class="stat-icon tone-red"><i class="bi bi-award" aria-hidden="true"></i></span>
+      <span><span class="stat-value d-block">{{ kpis.offers_pending }}</span>
+        <span class="stat-label">Offers pending · {{ kpis.offers_accepted }} accepted</span></span>
+    </a>
+  </div>
 </div>
 
-<!--  PIE CHART -->
+<div class="row g-4">
+  <!-- LEFT -->
+  <div class="col-xl-8 d-grid gap-4 align-content-start">
 
-<div class="col-md-6 mb-3 mb-md-0">
-<div class="card shadow-sm">
-<div class="card-body">
+    <!-- Funnel -->
+    <section class="app-card">
+      <div class="app-card-header">
+        <h2 class="app-card-title">Hiring pipeline</h2>
+        <a href="{% url 'hr_applicant_list' %}" class="card-link">Open pipeline</a>
+      </div>
+      <div class="app-card-body">
+        <ul class="bar-list">
+          {% for stage in funnel %}
+          <li>
+            <a href="{% url 'hr_applicant_list' %}?status={{ stage.value }}" class="bar-row">
+              <span class="bar-label">{{ stage.label }}</span>
+              <span class="bar-track"><span class="bar-fill d-block status-bar-{{ stage.value }}" style="width: {{ stage.percent }}%"></span></span>
+              <span class="bar-value">{{ stage.count }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
 
-<h6 class="mb-3">Status Distribution</h6>
+    <!-- Recent applications -->
+    <section class="app-card">
+      <div class="app-card-header">
+        <h2 class="app-card-title">Recent applications</h2>
+        <a href="{% url 'hr_applicant_list' %}" class="card-link">View all</a>
+      </div>
+      {% if recent_applications %}
+      <div class="table-responsive">
+        <table class="app-table">
+          <thead><tr><th>Applicant</th><th>Job</th><th>Status</th><th>Applied</th></tr></thead>
+          <tbody>
+            {% for app in recent_applications %}
+            <tr>
+              <td>
+                <div class="person">
+                  <span class="avatar" aria-hidden="true">{{ app.applicant.user.short_name|slice:":1"|upper }}</span>
+                  <a href="{% url 'applicant_detail' app.id %}" class="person-name text-truncate">{{ app.applicant.user.display_name }}</a>
+                </div>
+              </td>
+              <td class="text-truncate" style="max-width: 220px">{{ app.job.title }}</td>
+              <td>{% include "applicants/includes/status_pill.html" with application=app %}</td>
+              <td class="text-muted-2 small text-nowrap" title="{{ app.applied_at }}">{{ app.applied_at|timesince }} ago</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-inbox" aria-hidden="true"></i></div>
+        <h3>No applications yet</h3>
+        <p>Applications will appear here as soon as candidates apply.</p>
+      </div>
+      {% endif %}
+    </section>
 
-<div style="height: 300px;">
-<canvas id="statusChart"></canvas>
+    <!-- Applications per job -->
+    <section class="app-card">
+      <div class="app-card-header"><h2 class="app-card-title">Most applied jobs</h2></div>
+      <div class="app-card-body">
+        {% if top_jobs %}
+        <ul class="bar-list">
+          {% for job in top_jobs %}
+          <li>
+            <a href="{% url 'hr_applicant_list' %}?job={{ job.id }}" class="bar-row">
+              <span class="bar-label" title="{{ job.title }}">{{ job.title }}</span>
+              <span class="bar-track"><span class="bar-fill d-block" style="width: {% widthratio job.n top_max 100 %}%"></span></span>
+              <span class="bar-value">{{ job.n }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted-2 mb-0">No applications yet.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="col-xl-4 d-grid gap-4 align-content-start">
+
+    {% if awaiting_approval %}
+    <section class="app-card" style="border-color:#f3d98a">
+      <div class="app-card-header">
+        <h2 class="app-card-title"><i class="bi bi-patch-question text-warning me-1" aria-hidden="true"></i>Jobs awaiting your approval</h2>
+        <a href="{% url 'hr_job_list' %}?state=pending" class="card-link">All</a>
+      </div>
+      {% for job in awaiting_approval %}
+      <a href="{% url 'hr_edit_job' job.id %}" class="record text-reset text-decoration-none">
+        <div class="record-body">
+          <p class="record-title mb-0 text-truncate">{{ job.title }}</p>
+          <div class="record-meta"><span>{% if job.created_by %}by {{ job.created_by.short_name }}{% endif %}</span><span>{{ job.department.name|truncatechars:30 }}</span></div>
+        </div>
+        <span class="btn btn-brand btn-sm align-self-center">Review</span>
+      </a>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if my_feedback_due %}
+    <section class="app-card">
+      <div class="app-card-header"><h2 class="app-card-title"><i class="bi bi-star text-warning me-1" aria-hidden="true"></i>Feedback you owe</h2></div>
+      {% for interview in my_feedback_due %}
+      <a href="{% url 'interview_feedback' interview.application.id %}" class="record text-reset text-decoration-none">
+        <div class="record-body">
+          <p class="record-title mb-0 text-truncate">{{ interview.application.applicant.user.display_name }}</p>
+          <div class="record-meta"><span class="text-truncate">{{ interview.application.job.title }}</span><span>{{ interview.interview_date|date:"M j" }}</span></div>
+        </div>
+        <i class="bi bi-chevron-right align-self-center text-muted-2" aria-hidden="true"></i>
+      </a>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="app-card">
+      <div class="app-card-header">
+        <h2 class="app-card-title">Upcoming interviews</h2>
+        <a href="{% url 'hr_interviews' %}" class="card-link">All</a>
+      </div>
+      {% for interview in upcoming_interviews %}
+      <a href="{% url 'applicant_detail' interview.application.id %}" class="record text-reset text-decoration-none">
+        <div class="record-icon tone-amber text-center" style="line-height:1.05">
+          <small class="fw-bold" style="font-size:.65rem">{{ interview.interview_date|date:"M"|upper }}</small>
+          <span class="fw-bold">{{ interview.interview_date|date:"j" }}</span>
+        </div>
+        <div class="record-body">
+          <p class="record-title mb-0 text-truncate">{{ interview.application.applicant.user.display_name }}</p>
+          <div class="record-meta">
+            <span>{{ interview.interview_time|time:"g:i A" }}</span>
+            <span class="text-truncate">{{ interview.application.job.title }}</span>
+          </div>
+        </div>
+      </a>
+      {% empty %}
+      <div class="empty-state py-4"><p class="mb-0">No interviews scheduled.</p></div>
+      {% endfor %}
+    </section>
+
+    <section class="app-card">
+      <div class="app-card-header"><h2 class="app-card-title">Offers awaiting reply</h2></div>
+      {% for offer in pending_offers %}
+      <a href="{% url 'applicant_detail' offer.application.id %}" class="record text-reset text-decoration-none">
+        <div class="record-icon tone-green"><i class="bi bi-award" aria-hidden="true"></i></div>
+        <div class="record-body">
+          <p class="record-title mb-0 text-truncate">{{ offer.application.applicant.user.display_name }}</p>
+          <div class="record-meta"><span class="text-truncate">{{ offer.application.job.title }}</span><span>Sent {{ offer.issued_at|timesince }} ago</span></div>
+        </div>
+      </a>
+      {% empty %}
+      <div class="empty-state py-4"><p class="mb-0">No offers waiting for a reply.</p></div>
+      {% endfor %}
+    </section>
+
+    <section class="app-card">
+      <div class="app-card-header">
+        <h2 class="app-card-title">Closing within 7 days</h2>
+        <a href="{% url 'hr_job_list' %}" class="card-link">Jobs</a>
+      </div>
+      {% for job in closing_soon %}
+      <a href="{% url 'hr_applicant_list' %}?job={{ job.id }}" class="record text-reset text-decoration-none">
+        <div class="record-body">
+          <p class="record-title mb-0 text-truncate">{{ job.title }}</p>
+          <div class="record-meta"><span>{{ job.n }} applicant{{ job.n|pluralize }}</span></div>
+        </div>
+        <div class="align-self-center">{% include "jobs/includes/deadline_chip.html" %}</div>
+      </a>
+      {% empty %}
+      <div class="empty-state py-4"><p class="mb-0">No jobs closing this week.</p></div>
+      {% endfor %}
+    </section>
+  </div>
 </div>
-
-</div>
-</div>
-</div>
-
-</div>
-
-{{ job_labels|json_script:"job-labels" }}
-{{ job_counts|json_script:"job-counts" }}
-{{ status_labels|json_script:"status-labels" }}
-{{ status_counts|json_script:"status-counts" }}
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
-<script>
-(function () {
-    // json_script safely embeds server data (no |safe, no HTML injection).
-    const read = (id) => JSON.parse(document.getElementById(id).textContent);
-
-    new Chart(document.getElementById('jobChart'), {
-        type: 'bar',
-        data: {
-            labels: read('job-labels'),
-            datasets: [{
-                label: 'Applications',
-                data: read('job-counts'),
-                backgroundColor: '#0d6efd',
-                borderRadius: 6
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
-        }
-    });
-
-    new Chart(document.getElementById('statusChart'), {
-        type: 'pie',
-        data: {
-            labels: read('status-labels'),
-            datasets: [{
-                data: read('status-counts'),
-                backgroundColor: ['#6c757d', '#0d6efd', '#0dcaf0', '#ffc107', '#198754', '#dc3545'],
-                borderWidth: 1
-            }]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-    });
-})();
-</script>
 
 {% endblock %}

@@ -1,41 +1,40 @@
 {% extends "hr_base.html" %}
+
+{% block title %}Delete job{% endblock %}
+
 {% block content %}
-
-<div class="container mt-5">
-
-    <div class="card shadow-sm border-0 text-center p-4 mx-auto" style="max-width: 500px;">
-
-        <div class="fs-1 text-danger">
-            <i class="bi bi-exclamation-triangle-fill"></i>
-        </div>
-
-        <h3 class="mt-3 text-danger">Delete Job</h3>
-
-        <p class="mt-3 text-muted">
-            Are you sure you want to delete 
-            <strong>{{ job.title }}</strong>? <br>
-            <strong>This action cannot be undone.</strong>
-        </p>
-
-        <form method="POST">
+<div class="app-card p-4 mx-auto" style="max-width: 560px">
+  {% if application_count %}
+    <div class="d-flex gap-3">
+      <span class="stat-icon tone-amber"><i class="bi bi-shield-exclamation" aria-hidden="true"></i></span>
+      <div>
+        <h1 class="h5 fw-bold">This job can't be deleted</h1>
+        <p class="text-muted-2"><strong>{{ job.title }}</strong> has {{ application_count }} application{{ application_count|pluralize }}.
+          Deleting it would also delete those applications. Close the job instead; it stops new applications and keeps the records.</p>
+        <div class="d-flex flex-wrap gap-2">
+          {% if job.is_active %}
+          <form method="POST" action="{% url 'hr_toggle_job' job.id %}">
             {% csrf_token %}
-
-            <div class="d-flex justify-content-center gap-3 mt-4">
-
-                <button type="submit" class="btn btn-danger">
-                    <i class="bi bi-trash"></i> Delete
-                </button>
-
-                <a href="{% url 'hr_job_list' %}" class="btn btn-secondary">
-                    <i class="bi bi-x-circle"></i> Cancel
-                </a>
-
-            </div>
-
-        </form>
-
+            <button type="submit" class="btn btn-brand">Close applications</button>
+          </form>
+          {% endif %}
+          <a href="{% url 'hr_job_list' %}" class="btn btn-ghost">Back to jobs</a>
+        </div>
+      </div>
     </div>
-
+  {% else %}
+    <div class="d-flex gap-3">
+      <span class="stat-icon tone-red"><i class="bi bi-trash3" aria-hidden="true"></i></span>
+      <div>
+        <h1 class="h5 fw-bold">Delete "{{ job.title }}"?</h1>
+        <p class="text-muted-2">Nobody has applied yet. The job will be removed from the careers site permanently.</p>
+        <form method="POST" class="d-flex gap-2">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Delete job</button>
+          <a href="{% url 'hr_job_list' %}" class="btn btn-ghost">Cancel</a>
+        </form>
+      </div>
+    </div>
+  {% endif %}
 </div>
-
 {% endblock %}

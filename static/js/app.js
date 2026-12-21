@@ -79,7 +79,16 @@
   document.querySelectorAll("form[data-once]").forEach((form) => {
     form.addEventListener("submit", (e) => {
       if (e.defaultPrevented) return;
-      const btn = form.querySelector("[type=submit]");
+      const btn = e.submitter || form.querySelector("[type=submit]");
+      // A disabled button's name/value isn't submitted, so keep which button was
+      // pressed (e.g. action=publish vs action=draft) in a hidden field.
+      if (btn && btn.name) {
+        const keep = document.createElement("input");
+        keep.type = "hidden";
+        keep.name = btn.name;
+        keep.value = btn.value;
+        form.appendChild(keep);
+      }
       if (btn) {
         btn.disabled = true;
         btn.dataset.originalText = btn.innerHTML;

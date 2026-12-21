@@ -1,214 +1,224 @@
 {% extends "hr_base.html" %}
 
-{% block title %}Applicant Profile{% endblock %}
+{% block title %}{{ profile.user.display_name }} · {{ application.job.title }}{% endblock %}
 
 {% block content %}
+{% with user_obj=profile.user %}
 
-<h2 class="mb-4">Applicant Profile</h2>
+<nav class="app-breadcrumb" aria-label="Breadcrumb">
+  {% if can_manage %}
+  <a href="{% url 'hr_applicant_list' %}">Applicants</a>
+  <i class="bi bi-chevron-right small" aria-hidden="true"></i>
+  <a href="{% url 'hr_applicant_list' %}?job={{ application.job.id }}">{{ application.job.title }}</a>
+  {% else %}
+  <a href="{% url 'hr_interviews' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>My interviews</a>
+  {% endif %}
+</nav>
 
-<!-- BASIC INFO -->
-<div class="card mb-4 shadow-sm">
-  <div class="card-body">
-    <h5>Personal Information</h5>
-
-    <p><strong>Name:</strong> {{ profile.user.display_name }}</p>
-    <p><strong>Email:</strong> {{ profile.user.email }}</p>
-    <p><strong>Job:</strong> {{ application.job.title }}</p>
-    <p><strong>ID Number:</strong> {{ profile.id_number }}</p>
-    <p><strong>County:</strong> {{ profile.county }}</p>
-    <p><strong>Gender:</strong> {{ profile.get_gender_display|default:"-" }}</p>
-
-    <!-- 🎯 APPLICATION STATUS -->
-    <p>
-      <strong>Application Status:</strong>
-
-      {% include "includes/status_badge.html" with application=application %}
-    </p>
-
-    <p>
-      <strong>CV:</strong>
-      {% if profile.cv %}
-      <a href="{% url 'serve_cv' profile.id %}" target="_blank" class="btn btn-success btn-sm">
-        Download CV
-      </a>
-      {% else %}
-      No CV uploaded
+<!-- Candidate header -->
+<header class="app-card p-4 mb-4">
+  <div class="d-flex flex-wrap gap-3 align-items-start">
+    <span class="avatar" style="width:60px;height:60px;font-size:1.2rem" aria-hidden="true">
+      {% if user_obj.first_name %}{{ user_obj.first_name|slice:":1"|upper }}{{ user_obj.last_name|slice:":1"|upper }}{% else %}{{ user_obj.email|slice:":1"|upper }}{% endif %}
+    </span>
+    <div class="flex-grow-1 min-w-0">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <h1 class="page-title mb-0">{{ user_obj.display_name }}</h1>
+        {% include "applicants/includes/status_pill.html" %}
+        {% if feedback_summary %}<span class="chip chip-success" title="Average interview score"><i class="bi bi-star-fill" aria-hidden="true"></i> {{ feedback_summary.average }}/5</span>{% endif %}
+      </div>
+      <p class="page-subtitle mb-2">Applied for <strong class="text-dark">{{ application.job.title }}</strong> · {{ application.reference }} · {{ application.applied_at|date:"M j, Y, g:i A" }}
+        {% if application.source %}· via {{ application.get_source_display }}{% endif %}</p>
+      <div class="d-flex flex-wrap gap-3 small">
+        <a href="mailto:{{ user_obj.email }}" class="text-reset text-decoration-none"><i class="bi bi-envelope me-1 text-muted-2" aria-hidden="true"></i>{{ user_obj.email }}</a>
+        {% if user_obj.phone_number %}<a href="tel:{{ user_obj.phone_number }}" class="text-reset text-decoration-none"><i class="bi bi-telephone me-1 text-muted-2" aria-hidden="true"></i>{{ user_obj.phone_number }}</a>{% endif %}
+        {% if profile.county %}<span><i class="bi bi-geo-alt me-1 text-muted-2" aria-hidden="true"></i>{{ profile.county }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      {% if profile.cv %}<a href="{% url 'serve_cv' profile.id %}" target="_blank" rel="noopener" class="btn btn-ghost"><i class="bi bi-file-earmark-person me-1" aria-hidden="true"></i>CV</a>{% endif %}
+      <a href="{% url 'export_applicant_pdf' application.id %}" class="btn btn-ghost"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Profile PDF</a>
+      {% if can_manage %}
+      <a href="{% url 'schedule_interview' application.id %}" class="btn btn-soft"><i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>{% if interview %}Reschedule{% else %}Schedule{% endif %} interview</a>
       {% endif %}
-    </p>
+    </div>
   </div>
-</div>
+</header>
 
-<!-- 📨 OFFER LETTER (NEW SECTION) -->
-<div class="card mb-4 shadow-sm">
-  <div class="card-body">
-    <h5>Offer Letter</h5>
+<div class="row g-4">
+  <!-- LEFT: profile -->
+  <div class="col-xl-8 d-grid gap-4 align-content-start">
+    {% include "applications/includes/candidate_profile.html" %}
+  </div>
 
-    {% if application.offer_letter %}
+  <!-- RIGHT: decisions -->
+  <div class="col-xl-4 d-grid gap-4 align-content-start">
 
-      <p>
-        <strong>Status:</strong>
+    {% if can_manage %}
+    <section class="app-card p-4">
+      <h2 class="h6 fw-bold mb-3">Move to stage</h2>
+      <form method="POST" action="{% url 'update_application_status' application.id %}" data-stage-form>
+        {% csrf_token %}
+        <div class="d-flex gap-2">
+          <label for="statusSelect" class="visually-hidden">Stage</label>
+          <select name="status" id="statusSelect" class="form-select" data-stage-select>
+            {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if application.status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-brand">Save</button>
+        </div>
+        <div class="mt-2" data-reason-field hidden>
+          <label for="rejectionReason" class="form-label small mb-1">Reason (internal only)</label>
+          <select name="rejection_reason" id="rejectionReason" class="form-select">
+            <option value="">Choose a reason…</option>
+            {% for value, label in rejection_reasons %}
+            <option value="{{ value }}" {% if application.rejection_reason == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </form>
+      <p class="small text-muted-2 mt-2 mb-0">The applicant is notified in the portal. Shortlisted and rejected also send an email.</p>
+      {% if application.status == "rejected" and application.rejection_reason %}
+      <p class="small mt-2 mb-0"><i class="bi bi-lock me-1 text-muted-2" aria-hidden="true"></i>Rejected: {{ application.get_rejection_reason_display }}</p>
+      {% endif %}
 
-        {% if application.offer_letter.status == "Pending" %}
-          <span class="badge bg-warning text-dark">Pending</span>
-        {% elif application.offer_letter.status == "Accepted" %}
-          <span class="badge bg-success">Accepted</span>
-        {% elif application.offer_letter.status == "Declined" %}
-          <span class="badge bg-danger">Declined</span>
-        {% endif %}
-      </p>
-
-      <a href="{% url 'download_offer_letter' application.offer_letter.id %}" 
-         target="_blank"
-         class="btn btn-primary btn-sm">
-        View Offer Letter
-      </a>
-
-    {% else %}
-      <p class="text-muted">No offer letter generated yet.</p>
+      {% if application.status == "selected" %}
+      <hr />
+      {% if application.offer_letter %}
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="fw-600"><i class="bi bi-award me-1 text-success" aria-hidden="true"></i>Offer {{ application.offer_letter.get_status_display|lower }}</span>
+          <a href="{% url 'download_offer_letter' application.offer_letter.id %}" class="card-link">Download</a>
+        </div>
+      {% else %}
+        <form method="POST" action="{% url 'generate_offer_letter' application.id %}"
+              data-confirm="An offer letter will be generated and emailed to {{ user_obj.display_name }}."
+              data-confirm-title="Send offer letter?" data-confirm-button="Send offer" data-confirm-tone="brand">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-brand w-100"><i class="bi bi-award me-1" aria-hidden="true"></i> Send offer letter</button>
+        </form>
+      {% endif %}
+      {% endif %}
+    </section>
     {% endif %}
 
-  </div>
-</div>
-
-<!-- EDUCATION -->
-<div class="card mb-4 shadow-sm">
-  <div class="card-body">
-    <h5>Education</h5>
-
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Institution</th>
-          <th>Course</th>
-          <th>Qualification</th>
-          <th>Years</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for edu in educations %}
-        <tr>
-          <td>{{ edu.institution }}</td>
-          <td>{{ edu.course }}</td>
-          <td>{{ edu.qualification }}</td>
-          <td>{{ edu.start_year }} - {{ edu.end_year }}</td>
-        </tr>
-        {% empty %}
-        <tr>
-          <td colspan="4">No education records</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
-
-<!-- EXPERIENCE -->
-<div class="card mb-4 shadow-sm">
-  <div class="card-body">
-    <h5>Work Experience</h5>
-
-    {% for exp in experiences %}
-    <div class="mb-3">
-      <strong>{{ exp.position }}</strong> - {{ exp.company }}<br />
-      <small>{{ exp.start_date }} to {{ exp.end_date }}</small>
-      <p>{{ exp.responsibilities }}</p>
-    </div>
-    {% empty %}
-    <p>No experience added</p>
-    {% endfor %}
-  </div>
-</div>
-
-<!-- CERTIFICATIONS -->
-<div class="card mb-4 shadow-sm">
-  <div class="card-body">
-    <h5>Certifications</h5>
-
-    <ul>
-      {% for cert in certifications %}
-      <li>
-        {{ cert.course_name }} - {{ cert.institution }} ({{ cert.year_completed }})
-        {% if cert.certificate_file %}
-        <a href="{% url 'serve_certificate' cert.id %}" target="_blank">View</a>
-        {% endif %}
-      </li>
-      {% empty %}
-      <li>No certifications</li>
-      {% endfor %}
-    </ul>
-  </div>
-</div>
-
-<!-- DOCUMENTS -->
-<div class="card mb-4 shadow-sm">
-  <div class="card-body">
-    <h5>Documents</h5>
-
-    <ul class="list-group">
-      {% for doc in documents %}
-      <li class="list-group-item d-flex justify-content-between">
-        {{ doc.document_type }}
-        <a href="{% url 'serve_document' doc.id %}" target="_blank" class="btn btn-sm btn-outline-primary">
-          Download
-        </a>
-      </li>
-      {% empty %}
-      <li class="list-group-item">No documents uploaded</li>
-      {% endfor %}
-    </ul>
-  </div>
-</div>
-
-<!-- REFEREES -->
-<div class="card mb-4 shadow-sm">
-  <div class="card-body">
-    <h5>Referees</h5>
-
-    {% for ref in referees %}
-    <div class="mb-3">
-      <strong>{{ ref.name }}</strong><br />
-      {{ ref.organization }} - {{ ref.position }}<br />
-      Email: {{ ref.email }}<br />
-      Phone: {{ ref.phone_number }}
-    </div>
-    {% empty %}
-    <p>No referees added</p>
-    {% endfor %}
-  </div>
-</div>
-
-<!-- STATUS UPDATE -->
-<div class="card shadow-sm">
-  <div class="card-body">
-    <h5>Update Application Status</h5>
-
-    <form method="POST" action="{% url 'update_application_status' application.id %}">
-      {% csrf_token %}
-
-      <select name="status" class="form-select mb-2" aria-label="Application status">
-        {% for value, label in status_choices %}
-        <option value="{{ value }}" {% if application.status == value %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-
-      <div class="d-flex gap-2 flex-wrap">
-        <button type="submit" class="btn btn-primary">
-          Update Status
-        </button>
-
-        <a href="{% url 'export_applicant_pdf' application.id %}" 
-           class="btn btn-dark">
-          Download PDF
-        </a>
-
-        <a href="{% url 'schedule_interview' application.id %}" 
-           class="btn btn-success">
-          Schedule Interview
-        </a>
+    {% if interview %}
+    <section class="app-card">
+      <div class="app-card-header">
+        <h2 class="app-card-title">Interview</h2>
+        {% if can_manage %}<a href="{% url 'schedule_interview' application.id %}" class="card-link">Edit</a>{% endif %}
       </div>
+      <div class="app-card-body">
+        <div class="fw-600">{{ interview.interview_date|date:"l, M j, Y" }} · {{ interview.interview_time|time:"g:i A" }} <span class="text-muted-2 fw-normal small">({{ interview.duration_minutes }} min)</span></div>
+        <div class="small text-muted-2 mt-1">
+          <i class="bi {% if interview.mode == 'video' %}bi-camera-video{% elif interview.mode == 'phone' %}bi-telephone{% else %}bi-geo-alt{% endif %} me-1" aria-hidden="true"></i>
+          {{ interview.get_mode_display }}{% if interview.location %} · {{ interview.location }}{% endif %}
+        </div>
+        {% if interview.meeting_link %}<a href="{{ interview.meeting_link }}" target="_blank" rel="noopener" class="card-link small d-inline-block mt-1">Join meeting</a>{% endif %}
+        {% if panel %}
+        <div class="mt-3">
+          <div class="small text-muted-2 mb-1">Panel</div>
+          <div class="d-flex flex-wrap gap-1">{% for member in panel %}<span class="chip">{{ member.display_name }}</span>{% endfor %}</div>
+        </div>
+        {% endif %}
+        {% if interview.notes %}<p class="small mt-2 mb-0" style="white-space: pre-line">{{ interview.notes }}</p>{% endif %}
+      </div>
+    </section>
+    {% endif %}
 
-    </form>
+    <!-- Interview feedback -->
+    <section class="app-card" id="feedback">
+      <div class="app-card-header">
+        <h2 class="app-card-title">Interview feedback</h2>
+        {% if feedback_summary %}<span class="fw-bold"><i class="bi bi-star-fill text-warning" aria-hidden="true"></i> {{ feedback_summary.average }}/5</span>{% endif %}
+      </div>
+      <div class="app-card-body">
+        {% for entry in feedback %}
+        <div class="p-3 rounded-3 mb-2" style="background: var(--canvas)">
+          <div class="d-flex justify-content-between align-items-center gap-2">
+            <span class="fw-600 small text-truncate">{{ entry.interviewer.display_name }}</span>
+            <span class="chip {% if entry.is_positive %}chip-success{% else %}chip-danger{% endif %}">{{ entry.get_recommendation_display }}</span>
+          </div>
+          <div class="small text-muted-2 mt-1">
+            {% for label, score in entry.scores %}{{ label }} <strong class="text-dark">{{ score }}</strong>{% if not forloop.last %} · {% endif %}{% endfor %}
+          </div>
+          {% if entry.comments %}<p class="small mt-2 mb-0" style="white-space: pre-line">{{ entry.comments }}</p>{% endif %}
+        </div>
+        {% empty %}
+        <p class="small text-muted-2">No feedback yet.</p>
+        {% endfor %}
+        {% if can_give_feedback %}
+        <a href="{% url 'interview_feedback' application.id %}" class="btn btn-soft btn-sm mt-1">
+          {% if my_feedback %}Edit my feedback{% else %}<i class="bi bi-star me-1" aria-hidden="true"></i>Add my feedback{% endif %}
+        </a>
+        {% endif %}
+      </div>
+    </section>
+
+    {% if can_manage %}
+    <!-- Internal notes -->
+    <section class="app-card" id="notes">
+      <div class="app-card-header"><h2 class="app-card-title"><i class="bi bi-lock me-1 text-muted-2" aria-hidden="true"></i>Internal notes</h2></div>
+      <div class="app-card-body">
+        <form method="POST" action="{% url 'add_application_note' application.id %}" class="mb-3">
+          {% csrf_token %}
+          <label for="noteText" class="visually-hidden">Add a note</label>
+          <textarea id="noteText" name="text" class="form-control mb-2" rows="3" maxlength="5000" required
+                    placeholder="Impressions, follow-ups… Only HR can see notes."></textarea>
+          <button type="submit" class="btn btn-soft btn-sm">Add note</button>
+        </form>
+        {% for note in notes %}
+        <div class="note">
+          <div class="small" style="white-space: pre-line">{{ note.text }}</div>
+          <div class="small text-muted-2 mt-1">{{ note.author.display_name|default:"Deleted user" }} · {{ note.created_at|date:"M j, Y, g:i A" }}</div>
+        </div>
+        {% empty %}
+        <p class="small text-muted-2 mb-0">No notes yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Activity -->
+    <section class="app-card">
+      <div class="app-card-header"><h2 class="app-card-title">Activity</h2></div>
+      <div class="app-card-body">
+        <ol class="timeline">
+          {% for change in history %}
+          <li>
+            <div class="fw-600 small">
+              {% if change.from_status %}{{ change.from_label }} → {{ change.to_label }}{% else %}Application {{ change.to_label|lower }}{% endif %}
+            </div>
+            <div class="small text-muted-2">
+              {{ change.changed_at|date:"M j, Y, g:i A" }}
+              {% if change.changed_by %}· {% if change.changed_by == user_obj %}by applicant{% else %}{{ change.changed_by.display_name }}{% endif %}{% endif %}
+              {% if change.note %}· {{ change.note }}{% endif %}
+            </div>
+          </li>
+          {% empty %}
+          <li><div class="small text-muted-2">No recorded activity.</div></li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+
+    {% if other_applications %}
+    <section class="app-card">
+      <div class="app-card-header"><h2 class="app-card-title">Other applications</h2></div>
+      {% for other in other_applications %}
+      <a href="{% url 'applicant_detail' other.id %}" class="record text-reset text-decoration-none">
+        <div class="record-body"><p class="record-title mb-0 text-truncate">{{ other.job.title }}</p></div>
+        {% include "applicants/includes/status_pill.html" with application=other %}
+      </a>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <a href="{% url 'hr_candidate_detail' profile.id %}" class="card-link small"><i class="bi bi-person-lines-fill me-1" aria-hidden="true"></i>Open in talent pool</a>
+    {% endif %}
   </div>
 </div>
 
+{% endwith %}
 {% endblock %}
+
+{% block extra_js %}{% include "applications/includes/rejection_reason_js.html" %}{% endblock %}

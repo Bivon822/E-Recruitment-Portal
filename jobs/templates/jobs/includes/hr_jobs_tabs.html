@@ -1,0 +1,10 @@
+{% with url_name=request.resolver_match.url_name %}
+<nav class="profile-nav mb-4" aria-label="Jobs sections">
+  <a href="{% url 'hr_job_list' %}" class="profile-nav-link {% if url_name == 'hr_job_list' %}active{% endif %}" {% if url_name == 'hr_job_list' %}aria-current="page"{% endif %}>
+    <i class="bi bi-briefcase" aria-hidden="true"></i> Jobs
+  </a>
+  <a href="{% url 'hr_department_list' %}" class="profile-nav-link {% if url_name == 'hr_department_list' %}active{% endif %}" {% if url_name == 'hr_department_list' %}aria-current="page"{% endif %}>
+    <i class="bi bi-diagram-3" aria-hidden="true"></i> Departments
+  </a>
+</nav>
+{% endwith %}

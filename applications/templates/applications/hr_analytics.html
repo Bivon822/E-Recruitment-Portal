@@ -1,0 +1,170 @@
+{% extends "hr_base.html" %}
+
+{% block title %}Analytics{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Hiring analytics</h1>
+    <p class="page-subtitle">Based on applications received in the selected period{% if user.departments.exists and not user.is_superuser %}, for your departments{% endif %}.</p>
+  </div>
+  <form method="GET" class="d-flex flex-wrap gap-2" aria-label="Analytics filters">
+    <label for="period" class="visually-hidden">Period</label>
+    <select id="period" name="period" class="form-select" style="width:auto" onchange="this.form.submit()">
+      {% for value, label in periods %}<option value="{{ value }}" {% if period == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <label for="job" class="visually-hidden">Job</label>
+    <select id="job" name="job" class="form-select" style="width:auto; max-width: 260px" onchange="this.form.submit()">
+      <option value="">All jobs</option>
+      {% for job in jobs %}<option value="{{ job.id }}" {% if job_id == job.id|stringformat:"s" %}selected{% endif %}>{{ job.title }}</option>{% endfor %}
+    </select>
+    <noscript><button class="btn btn-brand">Apply</button></noscript>
+  </form>
+</header>
+
+<!-- KPIs -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl">
+    <div class="app-card stat-card">
+      <span class="stat-icon tone-blue"><i class="bi bi-people" aria-hidden="true"></i></span>
+      <span><span class="stat-value d-block">{{ report.total }}</span><span class="stat-label">Applications</span></span>
+    </div>
+  </div>
+  <div class="col-6 col-xl">
+    <div class="app-card stat-card">
+      <span class="stat-icon tone-green"><i class="bi bi-person-check" aria-hidden="true"></i></span>
+      <span><span class="stat-value d-block">{{ report.hired }}</span><span class="stat-label">Selected</span></span>
+    </div>
+  </div>
+  <div class="col-6 col-xl">
+    <div class="app-card stat-card">
+      <span class="stat-icon tone-purple"><i class="bi bi-stopwatch" aria-hidden="true"></i></span>
+      <span>
+        <span class="stat-value d-block">{% if report.time_to_hire %}{{ report.time_to_hire.average }}<small class="fs-6 fw-normal"> days</small>{% else %}—{% endif %}</span>
+        <span class="stat-label">Avg time to hire{% if report.time_to_hire %} · median {{ report.time_to_hire.median }}d{% endif %}</span>
+      </span>
+    </div>
+  </div>
+  <div class="col-6 col-xl">
+    <div class="app-card stat-card">
+      <span class="stat-icon tone-amber"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+      <span>
+        <span class="stat-value d-block">{% if report.time_to_review %}{{ report.time_to_review.average }}<small class="fs-6 fw-normal"> days</small>{% else %}—{% endif %}</span>
+        <span class="stat-label">Avg time to first review</span>
+      </span>
+    </div>
+  </div>
+  <div class="col-12 col-xl">
+    <div class="app-card stat-card">
+      <span class="stat-icon tone-red"><i class="bi bi-award" aria-hidden="true"></i></span>
+      <span>
+        <span class="stat-value d-block">{% if report.offers.acceptance_rate is not None %}{{ report.offers.acceptance_rate }}%{% else %}—{% endif %}</span>
+        <span class="stat-label">Offer acceptance · {{ report.offers.accepted }} accepted, {{ report.offers.declined }} declined, {{ report.offers.pending }} pending</span>
+      </span>
+    </div>
+  </div>
+</div>
+
+{% if not report.total %}
+<section class="app-card empty-state">
+  <div class="empty-icon"><i class="bi bi-graph-up" aria-hidden="true"></i></div>
+  <h3>No applications in this period</h3>
+  <p>Try a longer period or a different job.</p>
+</section>
+{% else %}
+
+<div class="row g-4">
+  <div class="col-xl-7 d-grid gap-4 align-content-start">
+    <!-- Funnel -->
+    <section class="app-card">
+      <div class="app-card-header"><h2 class="app-card-title">Pipeline conversion</h2><span class="small text-muted-2">applications that reached each stage</span></div>
+      <div class="app-card-body">
+        <ul class="funnel">
+          {% for stage in report.funnel %}
+          <li>
+            <div class="funnel-head">
+              <span class="fw-600">{{ stage.label }}</span>
+              <span><strong>{{ stage.reached }}</strong> <span class="text-muted-2 small">({{ stage.percent_of_total }}%)</span></span>
+            </div>
+            <div class="bar-track"><span class="bar-fill d-block status-bar-{{ stage.value }}" style="width: {{ stage.percent_of_total }}%"></span></div>
+            {% if stage.conversion is not None %}
+            <div class="small text-muted-2 mt-1">{{ stage.conversion }}% moved on from the previous stage{% if stage.drop_off %} · {{ stage.drop_off }} dropped off{% endif %}</div>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Weekly trend -->
+    <section class="app-card">
+      <div class="app-card-header"><h2 class="app-card-title">Applications per week</h2><span class="small text-muted-2">last 12 weeks</span></div>
+      <div class="app-card-body">
+        <div class="week-chart" role="img" aria-label="Applications per week for the last 12 weeks">
+          {% for week in report.weekly %}
+          <div class="week-col" title="Week of {{ week.week|date:'M j' }}: {{ week.count }}">
+            <span class="week-value">{% if week.count %}{{ week.count }}{% endif %}</span>
+            <span class="week-bar" style="height: {{ week.height }}%"></span>
+            <span class="week-label">{{ week.week|date:"M j" }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-xl-5 d-grid gap-4 align-content-start">
+    <section class="app-card">
+      <div class="app-card-header"><h2 class="app-card-title">Where applicants heard about us</h2></div>
+      <div class="app-card-body">
+        <ul class="bar-list">
+          {% for row in report.sources %}
+          <li class="bar-row"><span class="bar-label" title="{{ row.label }}">{{ row.label }}</span>
+            <span class="bar-track"><span class="bar-fill d-block" style="width: {{ row.width }}%"></span></span>
+            <span class="bar-value">{{ row.count }}</span></li>
+          {% endfor %}
+        </ul>
+        <p class="small text-muted-2 mt-3 mb-0">Applicants choose this when they apply. Older applications show as "Not recorded".</p>
+      </div>
+    </section>
+
+    <section class="app-card">
+      <div class="app-card-header"><h2 class="app-card-title">Rejection reasons</h2><span class="small text-muted-2">{{ report.rejected_total }} rejected</span></div>
+      <div class="app-card-body">
+        {% if report.reasons %}
+        <ul class="bar-list">
+          {% for row in report.reasons %}
+          <li class="bar-row"><span class="bar-label" title="{{ row.label }}">{{ row.label }}</span>
+            <span class="bar-track"><span class="bar-fill d-block status-bar-rejected" style="width: {{ row.width }}%"></span></span>
+            <span class="bar-value">{{ row.count }}</span></li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="text-muted-2 mb-0">No rejections in this period.</p>{% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Per job -->
+<section class="app-card mt-4">
+  <div class="app-card-header"><h2 class="app-card-title">By job</h2></div>
+  <div class="table-responsive">
+    <table class="app-table">
+      <thead><tr><th>Job</th><th class="text-end">Applications</th><th class="text-end">In progress</th><th class="text-end">Selected</th><th class="text-end">Rejected</th><th class="text-end">Avg time to hire</th></tr></thead>
+      <tbody>
+        {% for row in report.jobs %}
+        <tr>
+          <td><a href="{% url 'hr_applicant_list' %}?job={{ row.job_id }}" class="person-name">{{ row.title }}</a></td>
+          <td class="text-end fw-600">{{ row.total }}</td>
+          <td class="text-end">{{ row.in_progress }}</td>
+          <td class="text-end">{{ row.hired }}</td>
+          <td class="text-end">{{ row.rejected }}</td>
+          <td class="text-end">{% if row.avg_tth is not None %}{{ row.avg_tth }} days{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

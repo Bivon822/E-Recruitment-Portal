@@ -1,0 +1,16 @@
+<script>
+/* Show the internal "reason" picker only when "Rejected" is chosen, and require it then. */
+document.querySelectorAll("[data-stage-select]").forEach(function (select) {
+  const form = select.closest("form");
+  const field = form.querySelector("[data-reason-field]");
+  if (!field) return;
+  const reason = field.querySelector("select");
+  function sync() {
+    const rejecting = select.value === "rejected";
+    field.hidden = !rejecting;
+    reason.required = rejecting;
+  }
+  select.addEventListener("change", sync);
+  sync();
+});
+</script>

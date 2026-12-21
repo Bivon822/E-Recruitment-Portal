@@ -1,4 +1,5 @@
 """URL configuration for the E-Recruitment portal."""
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
@@ -23,7 +24,8 @@ urlpatterns = [
     path(
         "password-reset/",
         auth_views.PasswordResetView.as_view(
-            template_name="accounts/password_reset.html"
+            template_name="accounts/password_reset.html",
+            extra_email_context={"organisation": settings.ORGANISATION_NAME},
         ),
         name="password_reset",
     ),

@@ -1,0 +1,65 @@
+{% extends "hr_base.html" %}
+
+{% block title %}Team &amp; roles{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Team &amp; roles</h1>
+    <p class="page-subtitle">Who can sign in to the HR workspace and what they can do. Deactivate accounts instead of deleting them.</p>
+  </div>
+  <a href="{% url 'create_hr_user' %}" class="btn btn-brand"><i class="bi bi-person-plus me-1" aria-hidden="true"></i> Add team member</a>
+</header>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="app-card p-3 h-100"><div class="fw-600"><span class="chip chip-success me-1">Administrator</span></div><p class="small text-muted-2 mb-0 mt-2">Everything, including job approvals, team &amp; roles and email templates.</p></div></div>
+  <div class="col-md-4"><div class="app-card p-3 h-100"><div class="fw-600"><span class="chip me-1">HR officer</span></div><p class="small text-muted-2 mb-0 mt-2">Jobs, applicants, interviews, talent pool and analytics. Can be limited to some departments; their jobs need approval.</p></div></div>
+  <div class="col-md-4"><div class="app-card p-3 h-100"><div class="fw-600"><span class="chip chip-warning me-1">Interviewer</span></div><p class="small text-muted-2 mb-0 mt-2">Only the interviews they're on the panel for: candidate profile and feedback form.</p></div></div>
+</div>
+
+<section class="app-card">
+  <div class="table-responsive">
+    <table class="app-table">
+      <thead><tr><th>Member</th><th>Role</th><th>Departments</th><th>Last sign-in</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for member in members %}
+        <tr {% if not member.is_active %}class="opacity-75"{% endif %}>
+          <td>
+            <div class="person">
+              <span class="avatar" aria-hidden="true">{{ member.short_name|slice:":1"|upper }}</span>
+              <div class="min-w-0">
+                <div class="person-name text-truncate">{{ member.display_name }}{% if member == user %} <span class="chip ms-1">You</span>{% endif %}</div>
+                {% if member.get_full_name %}<small class="text-muted-2 d-block text-truncate">{{ member.email }}</small>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="chip {% if member.is_superuser %}chip-success{% elif member.is_interviewer %}chip-warning{% endif %}">{{ member.staff_role_label }}</span>
+          </td>
+          <td class="small" style="max-width: 240px">
+            {% if member.is_superuser or member.is_interviewer %}<span class="text-muted-2">—</span>
+            {% else %}
+              {% for dept in member.departments.all %}<span class="chip mb-1">{{ dept.name|truncatechars:28 }}</span> {% empty %}<span class="text-muted-2">All departments</span>{% endfor %}
+            {% endif %}
+          </td>
+          <td class="small text-muted-2 text-nowrap">{% if member.last_login %}{{ member.last_login|timesince }} ago{% else %}Never{% endif %}</td>
+          <td>{% if member.is_active %}<span class="status-pill status-selected">Active</span>{% else %}<span class="status-pill status-withdrawn">Deactivated</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            <a href="{% url 'hr_edit_member' member.id %}" class="btn btn-ghost btn-sm">Edit access</a>
+            {% if member != user %}
+            <form method="POST" action="{% url 'hr_toggle_member' member.id %}" class="d-inline"
+                  {% if member.is_active %}data-confirm="{{ member.display_name }} won't be able to sign in until reactivated." data-confirm-title="Deactivate this account?" data-confirm-button="Deactivate"{% endif %}>
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm {% if member.is_active %}btn-danger-soft{% else %}btn-soft{% endif %}">
+                {% if member.is_active %}Deactivate{% else %}Reactivate{% endif %}
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

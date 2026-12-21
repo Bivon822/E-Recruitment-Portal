@@ -1,0 +1,111 @@
+{% comment %}
+Candidate profile sections for HR pages.
+Context: profile, educations, experiences, certifications, documents, referees
+{% endcomment %}
+<section class="app-card">
+  <div class="app-card-header"><h2 class="app-card-title">Personal details</h2></div>
+  <div class="app-card-body">
+    <dl class="row mb-0 gy-3">
+      <div class="col-sm-6 col-lg-4"><dt class="small text-muted-2 fw-normal">ID / passport</dt><dd class="fw-600 mb-0">{{ profile.id_number|default:"—" }}</dd></div>
+      <div class="col-sm-6 col-lg-4"><dt class="small text-muted-2 fw-normal">Date of birth</dt><dd class="fw-600 mb-0">{{ profile.date_of_birth|date:"M j, Y"|default:"—" }}</dd></div>
+      <div class="col-sm-6 col-lg-4"><dt class="small text-muted-2 fw-normal">Gender</dt><dd class="fw-600 mb-0">{{ profile.get_gender_display|default:"—" }}</dd></div>
+      <div class="col-sm-6 col-lg-4"><dt class="small text-muted-2 fw-normal">County</dt><dd class="fw-600 mb-0">{{ profile.county|default:"—" }}</dd></div>
+      <div class="col-sm-12 col-lg-8"><dt class="small text-muted-2 fw-normal">Address</dt><dd class="fw-600 mb-0" style="white-space: pre-line">{{ profile.address|default:"—" }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="app-card">
+  <div class="app-card-header"><h2 class="app-card-title">Work experience</h2><span class="small text-muted-2">{{ experiences|length }}</span></div>
+  {% for exp in experiences %}
+  <article class="record">
+    <div class="record-icon tone-purple"><i class="bi bi-briefcase" aria-hidden="true"></i></div>
+    <div class="record-body">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <h3 class="record-title h6 mb-0">{{ exp.job_title }}</h3>
+        {% if exp.currently_working %}<span class="chip chip-success">Current</span>{% endif %}
+      </div>
+      <div class="record-meta mt-1">
+        <span>{{ exp.company_name }}</span>
+        <span>{{ exp.start_date|date:"M Y" }} – {% if exp.currently_working %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}
+          · {% if exp.currently_working %}{{ exp.start_date|timesince }}{% else %}{{ exp.start_date|timesince:exp.end_date }}{% endif %}</span>
+      </div>
+      {% if exp.responsibilities %}<p class="record-text">{{ exp.responsibilities }}</p>{% endif %}
+    </div>
+  </article>
+  {% empty %}
+  <div class="app-card-body text-muted-2">No work experience added.</div>
+  {% endfor %}
+</section>
+
+<section class="app-card">
+  <div class="app-card-header"><h2 class="app-card-title">Education</h2><span class="small text-muted-2">{{ educations|length }}</span></div>
+  {% for edu in educations %}
+  <article class="record">
+    <div class="record-icon tone-blue"><i class="bi bi-mortarboard" aria-hidden="true"></i></div>
+    <div class="record-body">
+      <h3 class="record-title h6">{{ edu.qualification }} · {{ edu.course }}</h3>
+      <div class="record-meta"><span>{{ edu.institution }}</span><span>{{ edu.start_year }} – {{ edu.end_year }}</span></div>
+    </div>
+  </article>
+  {% empty %}
+  <div class="app-card-body text-muted-2">No education added.</div>
+  {% endfor %}
+</section>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <section class="app-card h-100">
+      <div class="app-card-header"><h2 class="app-card-title">Certifications</h2></div>
+      {% for cert in certifications %}
+      <article class="record">
+        <div class="record-body">
+          <h3 class="record-title h6">{{ cert.course_name }}</h3>
+          <div class="record-meta">
+            <span>{{ cert.institution }} · {{ cert.year_completed }}</span>
+            {% if cert.certificate_file %}<a href="{% url 'serve_certificate' cert.id %}" target="_blank" rel="noopener" class="card-link">View file</a>{% endif %}
+          </div>
+        </div>
+      </article>
+      {% empty %}
+      <div class="app-card-body text-muted-2">None added.</div>
+      {% endfor %}
+    </section>
+  </div>
+  <div class="col-lg-6">
+    <section class="app-card h-100">
+      <div class="app-card-header"><h2 class="app-card-title">Documents</h2></div>
+      {% for doc in documents %}
+      <a href="{% url 'serve_document' doc.id %}" target="_blank" rel="noopener" class="record text-reset text-decoration-none">
+        <div class="record-icon tone-red" style="width:36px;height:36px"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></div>
+        <div class="record-body">
+          <h3 class="record-title h6 mb-0">{{ doc.get_document_type_display }}</h3>
+          <div class="record-meta"><span>Uploaded {{ doc.uploaded_at|date:"M j, Y" }}</span></div>
+        </div>
+        <i class="bi bi-box-arrow-up-right align-self-center text-muted-2" aria-hidden="true"></i>
+      </a>
+      {% empty %}
+      <div class="app-card-body text-muted-2">No documents uploaded.</div>
+      {% endfor %}
+    </section>
+  </div>
+</div>
+
+<section class="app-card">
+  <div class="app-card-header"><h2 class="app-card-title">Referees</h2></div>
+  <div class="app-card-body">
+    <div class="row g-3">
+      {% for ref in referees %}
+      <div class="col-md-6">
+        <div class="p-3 rounded-3 h-100" style="background: var(--canvas)">
+          <div class="fw-600">{{ ref.name }} <span class="chip ms-1">{{ ref.relationship }}</span></div>
+          <div class="small text-muted-2 mb-2">{{ ref.position }}, {{ ref.organization }}</div>
+          <div class="small"><a href="mailto:{{ ref.email }}">{{ ref.email }}</a> · <a href="tel:{{ ref.phone_number }}">{{ ref.phone_number }}</a></div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-muted-2">No referees added.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>

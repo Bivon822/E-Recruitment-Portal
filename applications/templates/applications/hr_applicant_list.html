@@ -4,155 +4,222 @@
 
 {% block content %}
 
-<h3 class="mb-3">Applicants</h3>
+<header class="page-header">
+  <div>
+    <h1 class="page-title">{% if selected_job_obj %}{{ selected_job_obj.title }}{% else %}Applicants{% endif %}</h1>
+    <p class="page-subtitle">
+      {% if selected_job_obj %}Ref {{ selected_job_obj.reference_number }} · {% include "jobs/includes/deadline_chip.html" with job=selected_job_obj %}
+      {% else %}Every application across all jobs. Filter by job to see one pipeline.{% endif %}
+    </p>
+  </div>
+  <a href="{% url 'hr_export_applicants' %}{% if filter_querystring %}?{{ filter_querystring }}{% endif %}" class="btn btn-ghost">
+    <i class="bi bi-download me-1" aria-hidden="true"></i> Export CSV
+  </a>
+</header>
 
-<!-- SEARCH + FILTERS (one form, so search and filters combine) -->
-<form method="GET" class="row g-2 mb-3">
-  <div class="col-12 col-lg-4">
-    <input
-      type="search"
-      name="q"
-      value="{{ query }}"
-      class="form-control"
-      placeholder="Search by name, email or job..."
-      aria-label="Search"
-    />
+<!-- Filters -->
+<form method="GET" class="app-card filter-bar mb-3" role="search" aria-label="Filter applicants">
+  <input type="hidden" name="status" value="{{ filters.status }}" />
+  <div class="row g-2 align-items-center">
+    <div class="col-12 col-lg-5">
+      <label class="visually-hidden" for="q">Search</label>
+      <div class="search-field">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search" id="q" name="q" value="{{ filters.q }}" class="form-control" placeholder="Name, email, job title or reference" />
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+      <label class="visually-hidden" for="job">Job</label>
+      <select id="job" name="job" class="form-select" onchange="this.form.submit()">
+        <option value="">All jobs</option>
+        {% for job in jobs %}
+        <option value="{{ job.id }}" {% if filters.job == job.id|stringformat:"s" %}selected{% endif %}>{{ job.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3 col-lg-2">
+      <label class="visually-hidden" for="offer_status">Offer</label>
+      <select id="offer_status" name="offer_status" class="form-select" onchange="this.form.submit()">
+        <option value="">Any offer</option>
+        {% for value, label in offer_status_choices %}
+        <option value="{{ value }}" {% if filters.offer_status == value %}selected{% endif %}>Offer {{ label|lower }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3 col-lg-2 d-grid">
+      <button type="submit" class="btn btn-brand">Search</button>
+    </div>
   </div>
-
-  <div class="col-12 col-sm-6 col-lg-3">
-    <select name="job" class="form-select" aria-label="Job">
-      <option value="">All Jobs</option>
-      {% for job in jobs %}
-      <option value="{{ job.id }}" {% if selected_job == job.id|stringformat:"s" %}selected{% endif %}>{{ job.title }}</option>
-      {% endfor %}
-    </select>
-  </div>
-
-  <div class="col-6 col-sm-3 col-lg-2">
-    <select name="status" class="form-select" aria-label="Application status">
-      <option value="">All Status</option>
-      {% for value, label in status_choices %}
-      <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
-  </div>
-
-  <div class="col-6 col-sm-3 col-lg-2">
-    <select name="offer_status" class="form-select" aria-label="Offer status">
-      <option value="">All Offers</option>
-      {% for value, label in offer_status_choices %}
-      <option value="{{ value }}" {% if selected_offer_status == value %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
-  </div>
-
-  <div class="col-12 col-lg-1 d-flex gap-2">
-    <button class="btn btn-success w-100">Filter</button>
-  </div>
-  {% if query or selected_job or selected_status or selected_offer_status %}
-  <div class="col-12">
-    <a href="{% url 'hr_applicant_list' %}" class="small">Clear filters</a>
-  </div>
+  {% if filters.q or filters.job or filters.offer_status or filters.status %}
+  <a href="{% url 'hr_applicant_list' %}" class="card-link d-inline-block mt-2"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Clear all filters</a>
   {% endif %}
 </form>
 
-<!-- TABLE -->
-<div class="card shadow-sm">
-  <div class="card-body table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead class="table-success">
+<!-- Pipeline stages -->
+<nav class="app-tabs mb-3" aria-label="Pipeline stage">
+  {% for stage in stages %}
+  <a href="?{% if stage_querystring %}{{ stage_querystring }}&amp;{% endif %}status={{ stage.value }}"
+     class="app-tab {% if filters.status == stage.value %}active{% endif %}" {% if filters.status == stage.value %}aria-current="page"{% endif %}>
+    {{ stage.label }} <span class="count">{{ stage.count }}</span>
+  </a>
+  {% endfor %}
+</nav>
+
+<!-- Bulk actions (checkboxes below belong to this form via form="bulkForm") -->
+<form method="POST" action="{% url 'hr_bulk_update' %}" id="bulkForm" class="bulk-bar"
+      data-confirm="The selected applicants will be moved and notified by email where applicable."
+      data-confirm-title="Move selected applicants?" data-confirm-button="Move applicants" data-confirm-tone="brand">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+  <strong><span data-selected-count>0</span> selected</strong>
+  <label for="bulkStatus" class="ms-2 small">Move to</label>
+  <select name="status" id="bulkStatus" class="form-select form-select-sm" required data-stage-select>
+    {% for value, label in status_choices %}{% if value != "withdrawn" %}<option value="{{ value }}">{{ label }}</option>{% endif %}{% endfor %}
+  </select>
+  <span data-reason-field hidden>
+    <label for="bulkReason" class="visually-hidden">Rejection reason</label>
+    <select name="rejection_reason" id="bulkReason" class="form-select form-select-sm">
+      <option value="">Reason (internal)…</option>
+      {% for value, label in rejection_reasons %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+    </select>
+  </span>
+  <button type="submit" class="btn btn-sm btn-light fw-600">Apply</button>
+  <button type="button" class="btn btn-sm btn-link text-white ms-auto" data-clear-selection>Clear</button>
+</form>
+
+<section class="app-card">
+  {% if applications %}
+  <div class="table-responsive">
+    <table class="app-table">
+      <thead>
         <tr>
+          <th style="width: 40px"><input type="checkbox" class="form-check-input" data-select-all aria-label="Select all on this page" /></th>
           <th>Applicant</th>
           <th>Job</th>
-          <th>Status</th>
+          <th>Stage</th>
+          <th>Score</th>
           <th>Offer</th>
-          <th>Date</th>
-          <th>Action</th>
+          <th>Applied</th>
+          <th class="text-end">Actions</th>
         </tr>
       </thead>
-
       <tbody>
         {% for app in applications %}
-
         <tr>
-          <td>{{ app.applicant.user.display_name }}<div class="small text-muted">{{ app.applicant.user.email }}</div></td>
-
-          <td>{{ app.job.title }}</td>
-
-          <td>{% include "includes/status_badge.html" with application=app %}</td>
-
+          <td><input type="checkbox" class="form-check-input" name="ids" value="{{ app.id }}" form="bulkForm" data-row-check
+                     aria-label="Select {{ app.applicant.user.display_name }}" /></td>
+          <td>
+            <div class="person">
+              <span class="avatar" aria-hidden="true">{{ app.applicant.user.short_name|slice:":1"|upper }}</span>
+              <div class="min-w-0">
+                <a href="{% url 'applicant_detail' app.id %}" class="person-name d-block text-truncate">{{ app.applicant.user.display_name }}</a>
+                {% if app.applicant.user.get_full_name %}<small class="text-muted-2 d-block text-truncate">{{ app.applicant.user.email }}</small>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="text-truncate fw-500" style="max-width: 220px">{{ app.job.title }}</div>
+            <small class="text-muted-2">{{ app.reference }}</small>
+          </td>
+          <td>{% include "applicants/includes/status_pill.html" with application=app %}</td>
+          <td class="text-nowrap">
+            {% with summary=app.feedback_summary %}
+            {% if summary %}<span class="fw-600" title="{{ summary.count }} interviewer{{ summary.count|pluralize }}"><i class="bi bi-star-fill text-warning" aria-hidden="true"></i> {{ summary.average }}</span>
+            {% else %}<span class="text-muted-2 small">—</span>{% endif %}
+            {% endwith %}
+          </td>
           <td>
             {% if app.offer_letter %}
-              {% if app.offer_letter.status == "Pending" %}
-                <span class="badge bg-warning text-dark">Pending</span>
-              {% elif app.offer_letter.status == "Accepted" %}
-                <span class="badge bg-success">Accepted</span>
-              {% elif app.offer_letter.status == "Declined" %}
-                <span class="badge bg-danger">Declined</span>
-              {% endif %}
-            {% else %}
-              <span class="text-muted">No Offer</span>
-            {% endif %}
+              <span class="chip {% if app.offer_letter.status == 'Accepted' %}chip-success{% elif app.offer_letter.status == 'Declined' %}chip-danger{% else %}chip-warning{% endif %}">{{ app.offer_letter.get_status_display }}</span>
+            {% else %}<span class="text-muted-2 small">—</span>{% endif %}
           </td>
-
-          <td>{{ app.applied_at|date:"M d, Y" }}</td>
-
-          <td class="text-nowrap">
-            <a href="{% url 'applicant_detail' app.id %}" class="btn btn-sm btn-primary">
-              View
-            </a>
-
-            <form method="POST" action="{% url 'hr_delete_application' app.id %}" class="d-inline"
-                  onsubmit="return confirm('Are you sure you want to delete this application?');">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-            </form>
-
-            {% if app.status == "selected" and not app.offer_letter %}
-              <form method="POST" action="{% url 'generate_offer_letter' app.id %}" class="d-inline"
-                    onsubmit="return confirm('Generate and email an offer letter to this applicant?');">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-success btn-sm">Offer</button>
-              </form>
-            {% elif app.offer_letter %}
-              <button class="btn btn-outline-secondary btn-sm" disabled>Offer sent</button>
-            {% else %}
-              <button class="btn btn-secondary btn-sm" disabled>Not Eligible</button>
-            {% endif %}
+          <td class="text-muted-2 small text-nowrap" title="{{ app.applied_at }}">{{ app.applied_at|date:"M j, Y" }}</td>
+          <td class="text-end text-nowrap">
+            <a href="{% url 'applicant_detail' app.id %}" class="btn btn-ghost btn-sm">Review</a>
+            <div class="dropdown d-inline-block">
+              <button type="button" class="btn-icon" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false" aria-label="More actions for {{ app.applicant.user.display_name }}">
+                <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+              </button>
+              <div class="dropdown-menu dropdown-menu-end app-dropdown">
+                <a class="dropdown-item" href="{% url 'schedule_interview' app.id %}"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Schedule interview</a>
+                <a class="dropdown-item" href="{% url 'export_applicant_pdf' app.id %}"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Download profile PDF</a>
+                {% if app.status == "selected" and not app.offer_letter %}
+                <form method="POST" action="{% url 'generate_offer_letter' app.id %}"
+                      data-confirm="An offer letter will be generated and emailed to {{ app.applicant.user.display_name }}."
+                      data-confirm-title="Send offer letter?" data-confirm-button="Send offer" data-confirm-tone="brand">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item"><i class="bi bi-award" aria-hidden="true"></i> Send offer letter</button>
+                </form>
+                {% endif %}
+                <div class="dropdown-divider"></div>
+                <form method="POST" action="{% url 'hr_delete_application' app.id %}"
+                      data-confirm="This permanently deletes the application of {{ app.applicant.user.display_name }} for {{ app.job.title }}."
+                      data-confirm-title="Delete this application?" data-confirm-button="Delete">
+                  {% csrf_token %}
+                  <button type="submit" class="dropdown-item text-danger"><i class="bi bi-trash3" aria-hidden="true"></i> Delete application</button>
+                </form>
+              </div>
+            </div>
           </td>
-        </tr>
-
-        {% empty %}
-        <tr>
-          <td colspan="6" class="text-center text-muted py-4">No applicants found</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-</div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi bi-people" aria-hidden="true"></i></div>
+    <h3>No applicants here</h3>
+    <p>{% if filters.q or filters.job or filters.status or filters.offer_status %}Nothing matches these filters.{% else %}Applications will appear here as candidates apply.{% endif %}</p>
+    {% if filters.q or filters.job or filters.status or filters.offer_status %}<a href="{% url 'hr_applicant_list' %}" class="btn btn-ghost">Clear filters</a>{% endif %}
+  </div>
+  {% endif %}
+</section>
 
-<!-- PAGINATION (keeps the active filters) -->
 {% if applications.paginator.num_pages > 1 %}
-<nav class="mt-3 d-flex justify-content-center" aria-label="Applicant pages">
-  <ul class="pagination">
+<nav class="mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2" aria-label="Applicant pages">
+  <span class="small text-muted-2">Showing {{ applications.start_index }}–{{ applications.end_index }} of {{ applications.paginator.count }}</span>
+  <ul class="pagination mb-0">
     {% if applications.has_previous %}
-    <li class="page-item">
-      <a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ applications.previous_page_number }}">Previous</a>
-    </li>
+    <li class="page-item"><a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ applications.previous_page_number }}" aria-label="Previous"><i class="bi bi-chevron-left" aria-hidden="true"></i></a></li>
     {% endif %}
-
-    <li class="page-item active">
-      <span class="page-link">{{ applications.number }} of {{ applications.paginator.num_pages }}</span>
-    </li>
-
+    <li class="page-item active"><span class="page-link">{{ applications.number }} / {{ applications.paginator.num_pages }}</span></li>
     {% if applications.has_next %}
-    <li class="page-item">
-      <a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ applications.next_page_number }}">Next</a>
-    </li>
+    <li class="page-item"><a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ applications.next_page_number }}" aria-label="Next"><i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
     {% endif %}
   </ul>
 </nav>
 {% endif %}
 
+{% endblock %}
+
+{% block extra_js %}
+{% include "applications/includes/rejection_reason_js.html" %}
+<script>
+(function () {
+  const bar = document.getElementById("bulkForm");
+  const all = document.querySelector("[data-select-all]");
+  const rows = Array.from(document.querySelectorAll("[data-row-check]"));
+  const countEl = document.querySelector("[data-selected-count]");
+
+  function update() {
+    const selected = rows.filter((r) => r.checked);
+    countEl.textContent = selected.length;
+    bar.classList.toggle("show", selected.length > 0);
+    rows.forEach((r) => r.closest("tr").classList.toggle("is-selected", r.checked));
+    if (all) {
+      all.checked = selected.length === rows.length && rows.length > 0;
+      all.indeterminate = selected.length > 0 && selected.length < rows.length;
+    }
+  }
+
+  if (all) all.addEventListener("change", () => { rows.forEach((r) => (r.checked = all.checked)); update(); });
+  rows.forEach((r) => r.addEventListener("change", update));
+  document.querySelector("[data-clear-selection]").addEventListener("click", () => {
+    rows.forEach((r) => (r.checked = false));
+    update();
+  });
+  update();
+})();
+</script>
 {% endblock %}

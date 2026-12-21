@@ -1,91 +1,60 @@
 {% extends "hr_base.html" %}
 
-{% block content %}
+{% block title %}Interview calendar{% endblock %}
 
-<div class="container-fluid">
-
-<h3 class="mb-4">Interview Calendar</h3>
-
-<div class="row justify-content-center">
-
-<div class="col-lg-10 col-xl-9">
-
-<div class="card shadow-sm border-0">
-<div class="card-body p-3">
-
-<div id="calendar"></div>
-
-</div>
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<!-- FullCalendar CSS -->
-
-<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
-
-<!-- FullCalendar JS -->
-
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
-
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
 <style>
-#calendar {
-    max-width: 100%;
-    margin: 0 auto;
-}
-
-/* Reduce header size */
-.fc-toolbar-title {
-    font-size: 18px !important;
-}
-
-/* Compact buttons */
-.fc-button {
-    padding: 4px 8px !important;
-    font-size: 12px !important;
-}
-
-/* Reduce event size */
-.fc-event {
-    font-size: 12px;
-    padding: 2px;
-}
+  #calendar {
+    --fc-border-color: var(--line);
+    --fc-today-bg-color: var(--brand-50);
+    --fc-button-bg-color: #fff;
+    --fc-button-text-color: var(--ink-2);
+    --fc-button-border-color: var(--line);
+    --fc-button-hover-bg-color: var(--brand-50);
+    --fc-button-hover-border-color: #cfe3d8;
+    --fc-button-active-bg-color: var(--brand-500);
+    --fc-button-active-border-color: var(--brand-500);
+    --fc-event-bg-color: var(--brand-500);
+    --fc-event-border-color: var(--brand-500);
+  }
+  .fc .fc-toolbar-title { font-size: 1.1rem; font-weight: 700; }
+  .fc .fc-button { font-size: .85rem; font-weight: 600; border-radius: 8px !important; text-transform: capitalize; }
+  .fc .fc-button-primary:not(:disabled).fc-button-active { color: #fff; }
+  .fc-event { cursor: pointer; font-size: .78rem; }
 </style>
+{% endblock %}
 
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Interviews</h1>
+    <p class="page-subtitle">Click an interview to open the candidate.</p>
+  </div>
+  <nav class="app-tabs" aria-label="Interview views">
+    <a href="{% url 'hr_interviews' %}" class="app-tab"><i class="bi bi-list-ul" aria-hidden="true"></i> List</a>
+    <a href="{% url 'interview_calendar' %}" class="app-tab active" aria-current="page"><i class="bi bi-calendar3" aria-hidden="true"></i> Calendar</a>
+  </nav>
+</header>
+
+<section class="app-card p-3">
+  <div id="calendar"></div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-
-    var calendarEl = document.getElementById('calendar');
-
-    var calendar = new FullCalendar.Calendar(calendarEl, {
-        initialView: 'dayGridMonth',
-
-        height: 500,   // ✅ Reduced height
-        aspectRatio: 1.8,  // ✅ Controls width/height balance
-
-        headerToolbar: {
-            left: 'prev,next today',
-            center: 'title',
-            right: 'dayGridMonth,timeGridWeek'
-        },
-
-        events: "{% url 'interview_events' %}",
-
-        eventClick: function(info) {
-            alert(
-                "Interview Details:\n\n" +
-                info.event.title + "\n" +
-                "Location: " + info.event.extendedProps.description
-            );
-        }
-    });
-
-    calendar.render();
+document.addEventListener("DOMContentLoaded", function () {
+  const calendar = new FullCalendar.Calendar(document.getElementById("calendar"), {
+    initialView: window.innerWidth < 768 ? "listMonth" : "dayGridMonth",
+    height: "auto",
+    headerToolbar: { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,listMonth" },
+    buttonText: { listMonth: "agenda" },
+    events: "{% url 'interview_events' %}",
+    eventTimeFormat: { hour: "numeric", minute: "2-digit", meridiem: "short" },
+  });
+  calendar.render();
 });
 </script>
-
 {% endblock %}

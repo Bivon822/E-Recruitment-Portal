@@ -1,23 +1,45 @@
 {% extends "hr_base.html" %}
 {% load crispy_forms_tags %}
 
-{% block title %}Add HR/Admin{% endblock %}
+{% block title %}Add team member{% endblock %}
 
 {% block content %}
+<nav class="app-breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'hr_team' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Team &amp; roles</a>
+</nav>
 
-<div class="card shadow-sm border-0" style="max-width: 560px;">
-  <div class="card-body">
-    <h4 class="mb-3">Add New HR/Admin</h4>
+<div style="max-width: 760px">
+  <header class="page-header">
+    <div class="d-flex gap-3 align-items-center">
+      <span class="stat-icon tone-green"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+      <div>
+        <h1 class="page-title">Add team member</h1>
+        <p class="page-subtitle">They'll sign in with this email and password, then can change the password themselves.</p>
+      </div>
+    </div>
+  </header>
 
-    <form method="POST" novalidate>
-      {% csrf_token %}
-      {{ form|crispy }}
-
-      <button type="submit" class="btn btn-success">
-        Create HR
-      </button>
-    </form>
-  </div>
+  <form method="POST" class="app-card" novalidate data-once>
+    {% csrf_token %}
+    <div class="app-card-body">
+      {{ form.non_field_errors }}
+      <fieldset>
+        <legend>Account</legend>
+        <div class="row gx-3">
+          <div class="col-md-6">{{ form.first_name|as_crispy_field }}</div>
+          <div class="col-md-6">{{ form.last_name|as_crispy_field }}</div>
+          <div class="col-md-6">{{ form.email|as_crispy_field }}</div>
+          <div class="col-md-6">{{ form.password|as_crispy_field }}</div>
+        </div>
+      </fieldset>
+      {% include "applications/includes/staff_role_fields.html" %}
+    </div>
+    <div class="app-card-body border-top">
+      <div class="form-actions pt-0">
+        <button type="submit" class="btn btn-brand px-4">Create account</button>
+        <a href="{% url 'hr_team' %}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </div>
+  </form>
 </div>
-
 {% endblock %}

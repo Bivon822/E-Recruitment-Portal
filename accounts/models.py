@@ -15,11 +15,17 @@ class User(AbstractUser):
     ROLE_CHOICES = (
         ('applicant', 'Applicant'),
         ('hr', 'HR Officer'),
+        ('interviewer', 'Interviewer'),
         ('admin', 'Admin'),
     )
 
     email = models.EmailField("email address")
     role = models.CharField(max_length=20, choices=ROLE_CHOICES)
+    # HR officers can be limited to some departments; empty = all departments.
+    departments = models.ManyToManyField(
+        "departments.Department", blank=True, related_name="hr_staff",
+        help_text="Limit this HR officer to these departments. Leave empty for all departments.",
+    )
     phone_number = models.CharField(max_length=15, blank=True, null=True)
 
     REQUIRED_FIELDS = ["email"]
@@ -38,6 +44,24 @@ class User(AbstractUser):
     @property
     def display_name(self):
         return self.get_full_name() or self.email or self.username
+
+    @property
+    def is_interviewer(self):
+        """Staff who only take part in interviews (no access to jobs or the pipeline)."""
+        return self.is_staff and not self.is_superuser and self.role == "interviewer"
+
+    @property
+    def is_hr_manager(self):
+        """Staff who manage jobs and applicants (HR officers and administrators)."""
+        return self.is_active and self.is_staff and not self.is_interviewer
+
+    @property
+    def staff_role_label(self):
+        if self.is_superuser:
+            return "Administrator"
+        if self.is_interviewer:
+            return "Interviewer"
+        return "HR officer"
 
     @property
     def short_name(self):

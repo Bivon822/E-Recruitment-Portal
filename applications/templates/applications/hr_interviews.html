@@ -1,0 +1,88 @@
+{% extends "hr_base.html" %}
+
+{% block title %}Interviews{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Interviews</h1>
+    <p class="page-subtitle">{% if user.is_interviewer %}Interviews you're on the panel for. Give feedback after each one.{% else %}Schedule interviews from an applicant's page.{% endif %}</p>
+  </div>
+  <nav class="app-tabs" aria-label="Interview views">
+    <a href="{% url 'hr_interviews' %}" class="app-tab active" aria-current="page"><i class="bi bi-list-ul" aria-hidden="true"></i> List</a>
+    <a href="{% url 'interview_calendar' %}" class="app-tab"><i class="bi bi-calendar3" aria-hidden="true"></i> Calendar</a>
+  </nav>
+</header>
+
+<nav class="app-tabs mb-3" aria-label="Filter interviews">
+  <a href="?when=upcoming" class="app-tab {% if when == 'upcoming' %}active{% endif %}">Upcoming <span class="count">{{ upcoming_count }}</span></a>
+  <a href="?when=past" class="app-tab {% if when == 'past' %}active{% endif %}">Past <span class="count">{{ past_count }}</span></a>
+</nav>
+
+<section class="app-card">
+  {% if interviews %}
+  <div class="table-responsive">
+    <table class="app-table">
+      <thead><tr><th>Date &amp; time</th><th>Candidate</th><th>Job</th><th>Where</th><th>Panel</th><th></th></tr></thead>
+      <tbody>
+        {% for interview in interviews %}
+        {% with app=interview.application %}
+        <tr>
+          <td class="text-nowrap">
+            <div class="fw-600">{{ interview.interview_date|date:"D, M j" }}{% if interview.interview_date == today %} <span class="chip chip-warning ms-1">Today</span>{% endif %}</div>
+            <small class="text-muted-2">{{ interview.interview_time|time:"g:i A" }}</small>
+          </td>
+          <td>
+            <div class="person">
+              <span class="avatar" aria-hidden="true">{{ app.applicant.user.short_name|slice:":1"|upper }}</span>
+              <a href="{% url 'applicant_detail' app.id %}" class="person-name text-truncate">{{ app.applicant.user.display_name }}</a>
+            </div>
+          </td>
+          <td class="text-truncate" style="max-width: 220px">{{ app.job.title }}</td>
+          <td class="small">
+            <i class="bi {% if interview.mode == 'video' %}bi-camera-video{% elif interview.mode == 'phone' %}bi-telephone{% else %}bi-geo-alt{% endif %} me-1 text-muted-2" aria-hidden="true"></i>
+            {% if interview.mode == "video" and interview.meeting_link %}<a href="{{ interview.meeting_link }}" target="_blank" rel="noopener">Join call</a>{% else %}{{ interview.location|default:interview.get_mode_display }}{% endif %}
+          </td>
+          <td class="small">
+            {% for member in interview.panel.all %}<span class="chip mb-1">{{ member.short_name }}</span> {% empty %}<span class="text-muted-2">—</span>{% endfor %}
+          </td>
+          <td class="text-end text-nowrap">
+            {% if interview.on_my_panel and not interview.feedback_given and interview.interview_date <= today %}
+              <a href="{% url 'interview_feedback' app.id %}" class="btn btn-brand btn-sm"><i class="bi bi-star me-1" aria-hidden="true"></i>Add feedback</a>
+            {% elif interview.feedback_given %}
+              <span class="chip chip-success"><i class="bi bi-check2" aria-hidden="true"></i> Feedback given</span>
+            {% endif %}
+            {% if not user.is_interviewer %}
+            <a href="{% url 'schedule_interview' app.id %}" class="btn-icon" title="Reschedule" aria-label="Reschedule {{ app.applicant.user.display_name }}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi bi-calendar-check" aria-hidden="true"></i></div>
+    <h3>{% if when == "past" %}No past interviews{% else %}No upcoming interviews{% endif %}</h3>
+    {% if user.is_interviewer %}
+    <p>When HR adds you to an interview panel, it will appear here and you'll get a calendar invite.</p>
+    {% else %}
+    <p>Open a shortlisted applicant and choose "Schedule interview".</p>
+    <a href="{% url 'hr_applicant_list' %}?status=shortlisted" class="btn btn-brand">View shortlisted applicants</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+{% if interviews.has_other_pages %}
+<nav class="mt-3 d-flex justify-content-center" aria-label="Pages">
+  <ul class="pagination">
+    {% if interviews.has_previous %}<li class="page-item"><a class="page-link" href="?when={{ when }}&amp;page={{ interviews.previous_page_number }}" aria-label="Previous">‹</a></li>{% endif %}
+    <li class="page-item active"><span class="page-link">{{ interviews.number }} / {{ interviews.paginator.num_pages }}</span></li>
+    {% if interviews.has_next %}<li class="page-item"><a class="page-link" href="?when={{ when }}&amp;page={{ interviews.next_page_number }}" aria-label="Next">›</a></li>{% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

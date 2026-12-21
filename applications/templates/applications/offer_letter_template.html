@@ -63,9 +63,9 @@
     <!-- LOGO -->
     {% if logo_path %}<img src="{{ logo_path }}" class="logo">{% endif %}
 
-    <h2>PUBLIC SERVICE COMMISSION</h2>
-    <p>P.O. Box 30095-00100, Nairobi, Kenya</p>
-    <p>Email: info@psc.go.ke | Tel: +254 020 222 3901</p>
+    <h2>{{ organisation|upper }}</h2>
+    {% if organisation_address %}<p>{{ organisation_address }}</p>{% endif %}
+    {% if organisation_contact %}<p>{{ organisation_contact }}</p>{% endif %}
 
 </div>
 
@@ -79,7 +79,7 @@
     <!-- DATE & REF -->
     <p class="right">
         <strong>Date:</strong> {{ today }}<br>
-        <strong>Ref:</strong> PSC/{{ application.id }}/{{ today|date:"Y" }}
+        <strong>Ref:</strong> {{ reference_prefix }}/{{ application.id }}/{{ today|date:"Y" }}
     </p>
 
     <!-- SALUTATION -->
@@ -87,13 +87,13 @@
         <strong>{{ application.applicant.user.display_name }}</strong><br>
     </p>
 
-    <p>Dear Sir/Madam,</p>
+    <p>Dear {{ application.applicant.user.first_name|default:"Candidate" }},</p>
 
     <!-- BODY -->
     <div class="section">
         <p>
             Following your application and subsequent interview process, 
-            the Public Service Commission is pleased to offer you employment 
+            {{ organisation }} is pleased to offer you employment 
             for the position of <span class="highlight">{{ application.job.title }}</span>.
         </p>
     </div>
@@ -105,8 +105,8 @@
         <p>
             <strong>Department:</strong> {{ application.job.department.name }}<br>
             <strong>Duty Station:</strong> {{ application.job.location }}<br>
-            <strong>Employment Type:</strong> {{ application.job.employment_type }}<br>
-            <strong>Salary:</strong> {{ application.job.salary_range }}
+            {% if application.job.employment_type %}<strong>Employment Type:</strong> {{ application.job.get_employment_type_display }}<br>{% endif %}
+            {% if application.job.salary_range %}<strong>Salary:</strong> {{ application.job.salary_range }}{% endif %}
         </p>
     </div>
 
@@ -133,7 +133,7 @@
 
     <div class="signature">
         <p><strong>Human Resource Department</strong></p>
-        <p>Public Service Commission</p>
+        <p>{{ organisation }}</p>
     </div>
 
 </div>

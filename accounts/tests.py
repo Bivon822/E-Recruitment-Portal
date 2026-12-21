@@ -129,8 +129,9 @@ class CreateHRUserTests(TestCase):
             "last_name": "Otieno",
             "email": "NewHR@example.com",
             "password": "Sturdy-Passw0rd!",
+            "role": "hr",
         })
-        self.assertRedirects(response, reverse("hr_dashboard"))
+        self.assertRedirects(response, reverse("hr_team"))
         new_hr = User.objects.get(email="newhr@example.com")
         self.assertTrue(new_hr.is_staff)
         self.assertEqual(new_hr.role, "hr")

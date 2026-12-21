@@ -1568,3 +1568,547 @@ a.stat-card:hover {
     border: 1px solid #f3d98a;
     background: linear-gradient(135deg, #fff8e1, #fffdf5);
 }
+
+/* =====================================================================
+   HR shell additions
+   ===================================================================== */
+
+.hr-badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--brand-700);
+    background: var(--brand-100);
+    vertical-align: middle;
+}
+
+.topbar-search {
+    position: relative;
+    flex: 1;
+    max-width: 420px;
+    margin-left: 8px;
+}
+
+.topbar-search > i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+}
+
+.topbar-search .form-control {
+    padding-left: 40px;
+    border-radius: 999px;
+    background: var(--canvas);
+    border-color: transparent;
+    min-height: 40px;
+}
+
+.topbar-search .form-control:focus {
+    background: #fff;
+    border-color: var(--brand-500);
+    box-shadow: 0 0 0 4px rgba(25, 135, 84, 0.15);
+}
+
+/* Tables */
+.app-table {
+    width: 100%;
+    margin: 0;
+}
+
+.app-table th {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: #fafcfb;
+    border-bottom: 1px solid var(--line);
+    padding: 10px 16px;
+    white-space: nowrap;
+}
+
+.app-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+
+.app-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.app-table tbody tr:hover {
+    background: #fafcfb;
+}
+
+.app-table tr.is-selected {
+    background: var(--brand-50);
+}
+
+.person {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.person .avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 0.78rem;
+}
+
+.person-name {
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.person-name:hover {
+    color: var(--brand-600);
+}
+
+/* Bulk action bar */
+.bulk-bar {
+    position: sticky;
+    top: calc(var(--topbar-h) + 8px);
+    z-index: 20;
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border-radius: var(--radius);
+    color: #fff;
+    background: var(--ink);
+    box-shadow: var(--shadow-md);
+}
+
+.bulk-bar.show {
+    display: flex;
+}
+
+.bulk-bar .form-select {
+    width: auto;
+    min-height: 36px;
+}
+
+/* Funnel / bar lists */
+.bar-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.bar-row {
+    display: grid;
+    grid-template-columns: 130px 1fr 44px;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.875rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+a.bar-row:hover .bar-label {
+    color: var(--brand-600);
+}
+
+.bar-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+}
+
+.bar-track {
+    height: 10px;
+    border-radius: 999px;
+    background: #edf1ef;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--brand-500);
+    min-width: 2px;
+}
+
+.bar-value {
+    text-align: right;
+    font-weight: 700;
+}
+
+/* Timeline (status history) */
+.timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.timeline li {
+    position: relative;
+    padding: 0 0 18px 26px;
+}
+
+.timeline li::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--brand-500);
+    box-shadow: 0 0 0 4px var(--brand-50);
+}
+
+.timeline li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 9px;
+    top: 20px;
+    bottom: 2px;
+    width: 2px;
+    background: var(--line);
+}
+
+.note {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: #fffbea;
+    border: 1px solid #f6e7a8;
+}
+
+.note + .note {
+    margin-top: 10px;
+}
+
+/* Stepper dates */
+.step-date {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+/* Fieldset legends from crispy layouts */
+.app-main fieldset legend {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 8px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+}
+
+/* Funnel colours per stage (match the status pills) */
+.status-bar-submitted { background: #8a9791; }
+.status-bar-under_review { background: #0b6bcb; }
+.status-bar-shortlisted { background: #6f42c1; }
+.status-bar-interview { background: #e0a800; }
+.status-bar-selected { background: var(--brand-500); }
+.status-bar-rejected { background: #dc3545; }
+.status-bar-withdrawn { background: #b7c1bc; }
+
+.fw-500 { font-weight: 500; }
+
+/* Room for the fixed top bar (the HR layout doesn't load style.css). */
+body.app-shell {
+    padding-top: var(--topbar-h);
+}
+
+/* Grid columns holding tables must be allowed to shrink, or they overflow. */
+.row > .d-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* Keep long names/emails/references from pushing table actions off screen. */
+.app-table .person {
+    max-width: 320px;
+}
+
+.app-table .person .min-w-0 {
+    overflow: hidden;
+}
+
+/* ---------------- Analytics ---------------- */
+
+.funnel {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+}
+
+.funnel-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+}
+
+.week-chart {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+    gap: 6px;
+    height: 200px;
+    padding-top: 18px;
+}
+
+.week-col {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.week-bar {
+    width: 100%;
+    max-width: 36px;
+    min-height: 2px;
+    border-radius: 6px 6px 0 0;
+    background: linear-gradient(180deg, var(--brand-500), var(--brand-600));
+}
+
+.week-value {
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-bottom: 3px;
+}
+
+.week-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-top: 6px;
+    white-space: nowrap;
+}
+
+/* ---------------- Feedback form ---------------- */
+
+.score-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.score-scale {
+    display: flex;
+    gap: 6px;
+}
+
+.score-option,
+.recommendation-option,
+.role-option {
+    position: relative;
+    cursor: pointer;
+    margin: 0;
+}
+
+.score-option input,
+.recommendation-option input,
+.role-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.score-option span {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink-2);
+}
+
+.score-option input:checked + span {
+    color: #fff;
+    background: var(--brand-500);
+    border-color: var(--brand-500);
+}
+
+.score-option input:focus-visible + span,
+.recommendation-option input:focus-visible + span,
+.role-option input:focus-visible + span {
+    box-shadow: 0 0 0 4px rgba(25, 135, 84, 0.25);
+}
+
+.recommendation-options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+@media (max-width: 575.98px) {
+    .recommendation-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.recommendation-option span {
+    display: block;
+    text-align: center;
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    font-weight: 600;
+    font-size: 0.9rem;
+    background: #fff;
+}
+
+.rec-strong_yes input:checked + span { color: #fff; background: var(--brand-600); border-color: var(--brand-600); }
+.rec-yes input:checked + span { color: var(--brand-700); background: var(--brand-50); border-color: var(--brand-500); }
+.rec-no input:checked + span { color: #a52834; background: #fdecee; border-color: #e35d6a; }
+.rec-strong_no input:checked + span { color: #fff; background: #dc3545; border-color: #dc3545; }
+
+/* ---------------- Role picker & checkbox grids ---------------- */
+
+.role-options {
+    display: grid;
+    gap: 8px;
+}
+
+.role-option span {
+    display: block;
+    padding: 12px 14px 12px 42px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    position: relative;
+}
+
+.role-option span::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    border-radius: 50%;
+    border: 2px solid #c3cfc9;
+}
+
+.role-option input:checked + span {
+    border-color: var(--brand-500);
+    background: var(--brand-50);
+}
+
+.role-option input:checked + span::before {
+    border-color: var(--brand-500);
+    box-shadow: inset 0 0 0 4px #fff;
+    background: var(--brand-500);
+}
+
+.panel-picker .form-check {
+    padding: 8px 12px 8px 36px;
+    margin: 0;
+    border-radius: 8px;
+}
+
+.panel-picker .form-check:hover {
+    background: #f4f8f6;
+}
+
+.panel-picker > div > div,
+.panel-picker [id$="_panel"],
+.panel-picker [id$="_departments"] {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 2px 8px;
+}
+
+/* Checkbox grid (interview panel, department access) */
+.check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 8px;
+}
+
+.check-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.check-card:hover {
+    border-color: #cfe3d8;
+}
+
+.check-card input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: var(--brand-500);
+}
+
+.check-card:has(input:checked) {
+    border-color: var(--brand-500);
+    background: var(--brand-50);
+}
+
+/* Interview scheduling: quick-add chips and live email preview */
+.snippet-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.snippet-chip {
+    border: 1px dashed #c3cfc9;
+    background: #fff;
+    cursor: pointer;
+}
+
+.snippet-chip:hover {
+    border-style: solid;
+    border-color: var(--brand-500);
+    color: var(--brand-700);
+    background: var(--brand-50);
+}
+
+.email-preview {
+    white-space: pre-wrap;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fafcfb;
+    max-height: 520px;
+    overflow-y: auto;
+}

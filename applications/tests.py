@@ -19,8 +19,10 @@ from applicants.models import (
 )
 from departments.models import Department
 from jobs.models import Job
+from jobs.views import open_jobs
 
-from .models import Application, Notification, OfferLetter
+from .models import (Application, ApplicationNote, EmailTemplate, Interview, InterviewFeedback,
+                     Notification, OfferLetter, StatusChange)
 
 User = get_user_model()
 
@@ -477,4 +479,471 @@ class NavigationTests(BaseTestCase):
         # Someone else's application id is a 404, not a leak.
         self.client.force_login(self.other_user)
         self.assertEqual(self.client.get(url + "?application=%d" % first.id).status_code, 404)
+
+
+class HRWorkspaceTests(BaseTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.application = Application.objects.create(applicant=self.profile, job=self.job)
+        self.other_application = Application.objects.create(applicant=self.other_profile, job=self.job)
+        self.client.force_login(self.hr)
+
+    def test_hr_pages_render(self):
+        for url in [
+            reverse("hr_dashboard"),
+            reverse("hr_applicant_list") + "?status=submitted&job=%d&q=a" % self.job.id,
+            reverse("hr_interviews"), reverse("hr_interviews") + "?when=past",
+            reverse("interview_calendar"),
+            reverse("hr_job_list") + "?state=closed", reverse("hr_job_list") + "?state=all&q=data",
+            reverse("hr_department_list"), reverse("hr_add_department"),
+            reverse("hr_add_job"), reverse("password_change"),
+        ]:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+
+    def test_experience_is_shown_to_hr(self):
+        complete_profile(self.profile)  # adds "Dev" at "Acme"
+        response = self.client.get(reverse("applicant_detail", args=[self.application.id]))
+        self.assertContains(response, "Dev")
+        self.assertContains(response, "Acme")
+
+    def test_status_change_is_recorded(self):
+        self.client.post(reverse("update_application_status", args=[self.application.id]), {"status": "shortlisted"})
+        change = StatusChange.objects.get(application=self.application, to_status="shortlisted")
+        self.assertEqual(change.from_status, "submitted")
+        self.assertEqual(change.changed_by, self.hr)
+        response = self.client.get(reverse("applicant_detail", args=[self.application.id]))
+        self.assertContains(response, "Submitted → Shortlisted")
+
+        # The applicant's tracker shows the date the stage was reached.
+        self.application.refresh_from_db()
+        steps = {step["label"]: step for step in self.application.progress_steps}
+        self.assertIsNotNone(steps["Shortlisted"]["date"])
+
+    def test_bulk_update(self):
+        response = self.client.post(reverse("hr_bulk_update"), {
+            "status": "under_review", "ids": [self.application.id, self.other_application.id],
+            "next": reverse("hr_applicant_list"),
+        })
+        self.assertRedirects(response, reverse("hr_applicant_list"))
+        self.assertEqual(Application.objects.filter(status="under_review").count(), 2)
+        self.assertEqual(Notification.objects.filter(user__in=[self.user, self.other_user]).count(), 2)
+
+        # Unsafe redirect targets are ignored.
+        response = self.client.post(reverse("hr_bulk_update"), {
+            "status": "shortlisted", "ids": [self.application.id], "next": "https://evil.example.com/",
+        })
+        self.assertRedirects(response, reverse("hr_applicant_list"))
+
+        # Applicants can't use it.
+        self.client.force_login(self.user)
+        response = self.client.post(reverse("hr_bulk_update"), {"status": "selected", "ids": [self.application.id]})
+        self.assertEqual(response.status_code, 403)
+
+    def test_csv_export(self):
+        self.user.first_name = "=HYPERLINK(evil)"
+        self.user.save()
+        response = self.client.get(reverse("hr_export_applicants") + "?job=%d" % self.job.id)
+        self.assertEqual(response["Content-Type"], "text/csv; charset=utf-8")
+        body = response.content.decode("utf-8-sig")
+        self.assertIn(self.application.reference, body)
+        self.assertIn("'=HYPERLINK(evil)", body)  # formula neutralised
+
+    def test_notes_are_hr_only(self):
+        url = reverse("add_application_note", args=[self.application.id])
+        self.client.post(url, {"text": "Strong candidate"})
+        self.assertEqual(ApplicationNote.objects.get().author, self.hr)
+        detail = self.client.get(reverse("applicant_detail", args=[self.application.id]))
+        self.assertContains(detail, "Strong candidate")
+
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.post(url, {"text": "x"}).status_code, 403)
+        mine = self.client.get(reverse("my_application_detail", args=[self.application.id]))
+        self.assertNotContains(mine, "Strong candidate")
+
+    def test_job_with_applications_cannot_be_deleted(self):
+        url = reverse("hr_delete_job", args=[self.job.id])
+        self.assertContains(self.client.get(url), "be deleted")
+        self.client.post(url)
+        self.assertTrue(Job.objects.filter(id=self.job.id).exists())
+        self.assertEqual(Application.objects.count(), 2)
+
+        # Departments with jobs are protected too.
+        self.client.post(reverse("hr_delete_department", args=[self.department.id]))
+        self.assertTrue(Department.objects.filter(id=self.department.id).exists())
+
+    def test_close_and_reopen_job(self):
+        url = reverse("hr_toggle_job", args=[self.job.id])
+        self.client.post(url)
+        self.job.refresh_from_db()
+        self.assertFalse(self.job.is_active)
+        self.client.post(url)
+        self.job.refresh_from_db()
+        self.assertTrue(self.job.is_active)
+
+    def test_offer_response_notifies_hr(self):
+        self.application.status = Application.Status.SELECTED
+        self.application.save()
+        offer = OfferLetter.objects.create(application=self.application, file=SimpleUploadedFile("o.pdf", PDF_BYTES))
+        self.client.force_login(self.user)
+        self.client.post(reverse("respond_offer", args=[offer.id]), {"action": "accept"})
+        self.assertTrue(Notification.objects.filter(user=self.hr, message__icontains="accepted the offer").exists())
+
+    def test_team_management_is_superuser_only(self):
+        self.assertEqual(self.client.get(reverse("hr_team")).status_code, 403)
+
+        admin = User.objects.create_superuser("admin", "admin@example.com", "x")
+        self.client.force_login(admin)
+        self.assertContains(self.client.get(reverse("hr_team")), self.hr.email)
+
+        self.client.post(reverse("hr_toggle_member", args=[self.hr.id]))
+        self.hr.refresh_from_db()
+        self.assertFalse(self.hr.is_active)
+
+        # Admins can't deactivate themselves.
+        self.client.post(reverse("hr_toggle_member", args=[admin.id]))
+        admin.refresh_from_db()
+        self.assertTrue(admin.is_active)
+
+    def test_interview_calendar_events_link_to_candidate(self):
+        Interview.objects.create(application=self.application, interview_date=localdate(),
+                                 interview_time=datetime.time(10, 0), location="Room 4")
+        events = self.client.get(reverse("interview_events")).json()
+        self.assertEqual(events[0]["url"], reverse("applicant_detail", args=[self.application.id]))
+
+
+class SevenFeaturesTests(BaseTestCase):
+    """Scoring, email templates, panels, analytics, approvals, talent pool, roles."""
+
+    def setUp(self):
+        super().setUp()
+        self.application = Application.objects.create(applicant=self.profile, job=self.job)
+        self.admin = User.objects.create_superuser("admin", "admin@example.com", "x")
+        self.interviewer = User.objects.create_user("iv", "iv@example.com", "x", is_staff=True, role="interviewer")
+
+    def _interview(self, panel=()):
+        interview = Interview.objects.create(application=self.application, interview_date=localdate(),
+                                             interview_time=datetime.time(10, 0), location="Room 4")
+        interview.panel.set(panel)
+        return interview
+
+    # 1. Scoring & feedback ------------------------------------------------
+    def test_panel_member_gives_feedback_and_score_is_averaged(self):
+        self._interview(panel=[self.interviewer])
+        self.client.force_login(self.interviewer)
+        url = reverse("interview_feedback", args=[self.application.id])
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.client.post(url, {"technical": 5, "communication": 4, "experience": 4, "culture": 3,
+                               "recommendation": "yes", "comments": "Solid"})
+        self.client.force_login(self.hr)
+        self.client.post(url, {"technical": 3, "communication": 3, "experience": 3, "culture": 3,
+                               "recommendation": "no"})
+        self.assertEqual(InterviewFeedback.objects.count(), 2)
+        self.assertEqual(self.application.feedback_summary["average"], 3.5)  # (4.0 + 3.0) / 2
+        self.assertContains(self.client.get(reverse("hr_applicant_list")), "3.5")
+
+        # Editing replaces your own entry rather than adding another.
+        self.client.post(url, {"technical": 4, "communication": 4, "experience": 4, "culture": 4,
+                               "recommendation": "yes"})
+        self.assertEqual(InterviewFeedback.objects.filter(interviewer=self.hr).count(), 1)
+
+    # 2. Email templates & rejection reasons -------------------------------
+    def test_rejection_requires_reason_and_uses_editable_template(self):
+        template = EmailTemplate.objects.get(key="rejected")
+        template.subject = "Update on {job_title}"
+        template.body = "Hello {applicant_name}, about {job_title}."
+        template.save()
+
+        self.client.force_login(self.hr)
+        url = reverse("update_application_status", args=[self.application.id])
+        self.client.post(url, {"status": "rejected"})  # no reason
+        self.application.refresh_from_db()
+        self.assertEqual(self.application.status, "submitted")
+
+        self.client.post(url, {"status": "rejected", "rejection_reason": "experience"})
+        self.application.refresh_from_db()
+        self.assertEqual(self.application.rejection_reason, "experience")
+        self.assertEqual(mail.outbox[-1].subject, "Update on Data Analyst")
+        self.assertIn("Hello", mail.outbox[-1].body)
+        # The reason is internal: never in the candidate's email or page.
+        self.assertNotIn("experience", mail.outbox[-1].body.lower())
+        self.client.force_login(self.user)
+        page = self.client.get(reverse("my_application_detail", args=[self.application.id]))
+        self.assertNotContains(page, "Not enough relevant experience")
+
+    def test_switched_off_template_sends_nothing(self):
+        EmailTemplate.objects.filter(key="shortlisted").update(is_active=False)
+        self.client.force_login(self.hr)
+        self.client.post(reverse("update_application_status", args=[self.application.id]), {"status": "shortlisted"})
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_template_editor_is_admin_only_and_validates_placeholders(self):
+        url = reverse("hr_edit_email_template", args=["shortlisted"])
+        self.client.force_login(self.hr)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(url), "Placeholders")
+        response = self.client.post(url, {"subject": "Hi", "body": "Hello {unknown_thing}", "is_active": "on"})
+        self.assertContains(response, "Unknown placeholder")
+        self.client.post(url, {"subject": "Hi {job_title}", "body": "Hello {applicant_name}", "is_active": "on",
+                               "action": "test"})
+        self.assertEqual(mail.outbox[-1].subject, "Hi Data Analyst")  # sample data used for the test email
+
+    # 3. Interview panels & calendar invites -------------------------------
+    def test_scheduling_sends_calendar_invites_to_candidate_and_panel(self):
+        self.client.force_login(self.hr)
+        response = self.client.post(reverse("schedule_interview", args=[self.application.id]), {
+            "interview_date": (localdate() + datetime.timedelta(days=3)).isoformat(),
+            "interview_time": "10:30", "duration_minutes": 45, "mode": "video",
+            "meeting_link": "https://meet.example.com/abc", "notes": "Bring ID",
+            "panel": [self.interviewer.id],
+        })
+        self.assertRedirects(response, reverse("applicant_detail", args=[self.application.id]))
+        interview = Interview.objects.get()
+        self.assertEqual(list(interview.panel.all()), [self.interviewer])
+        recipients = {addr for m in mail.outbox for addr in m.to}
+        self.assertEqual(recipients, {self.user.email, self.interviewer.email})
+        for message in mail.outbox:
+            ics = [a for a in message.attachments if a[0] == "interview.ics"]
+            self.assertTrue(ics, message.subject)
+            content = ics[0][1].decode() if isinstance(ics[0][1], bytes) else ics[0][1]
+            self.assertIn("BEGIN:VEVENT", content)
+            self.assertIn("meet.example.com", content)
+        self.assertTrue(Notification.objects.filter(user=self.interviewer).exists())
+
+    def test_video_interview_needs_link(self):
+        self.client.force_login(self.hr)
+        response = self.client.post(reverse("schedule_interview", args=[self.application.id]), {
+            "interview_date": localdate().isoformat(), "interview_time": "10:30", "duration_minutes": 60,
+            "mode": "video", "meeting_link": "",
+        })
+        self.assertContains(response, "Add the meeting link")
+
+    # 4. Analytics ---------------------------------------------------------
+    def test_analytics_funnel_and_time_to_hire(self):
+        self.application.set_status("shortlisted", by=self.hr)
+        self.application.set_status("selected", by=self.hr)
+        other = Application.objects.create(applicant=self.other_profile, job=self.job, source="linkedin")
+        other.set_status("rejected", by=self.hr, rejection_reason="experience")
+
+        from applications.analytics import build_report
+        report = build_report(self.hr)
+        funnel = {row["value"]: row["reached"] for row in report["funnel"]}
+        self.assertEqual(funnel["submitted"], 2)
+        self.assertEqual(funnel["shortlisted"], 1)
+        self.assertEqual(funnel["selected"], 1)
+        self.assertIsNotNone(report["time_to_hire"])
+        self.assertEqual(report["reasons"][0]["label"], "Not enough relevant experience")
+        self.assertIn("LinkedIn", [row["label"] for row in report["sources"]])
+
+        self.client.force_login(self.hr)
+        for query in ("", "?period=30", "?period=all&job=%d" % self.job.id, "?period=bogus"):
+            self.assertEqual(self.client.get(reverse("hr_analytics") + query).status_code, 200)
+
+    # 5. Job approval workflow --------------------------------------------
+    def _job_data(self, **extra):
+        data = {"title": "Field Officer", "reference_number": "FO-1", "department": self.department.id,
+                "location": "Kisumu", "vacancies": 1, "description": "Fieldwork",
+                "application_deadline": (localdate() + datetime.timedelta(days=10)).isoformat(),
+                "is_active": "on"}
+        data.update(extra)
+        return data
+
+    def test_officer_submits_and_admin_approves(self):
+        self.client.force_login(self.hr)
+        self.client.post(reverse("hr_add_job"), self._job_data(action="submit"))
+        job = Job.objects.get(reference_number="FO-1")
+        self.assertEqual(job.status, "pending")
+        self.assertEqual(job.created_by, self.hr)
+        self.assertNotIn(job, list(open_jobs()))                       # not on the careers site
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("job_detail", args=[job.id])).status_code, 404)
+        self.assertTrue(Notification.objects.filter(user=self.admin, link__contains=str(job.id)).exists())
+
+        # Officers can't publish directly, even by posting action=publish.
+        self.client.force_login(self.hr)
+        self.client.post(reverse("hr_edit_job", args=[job.id]), self._job_data(action="publish"))
+        job.refresh_from_db()
+        self.assertNotEqual(job.status, "published")
+        self.assertEqual(self.client.post(reverse("hr_review_job", args=[job.id]), {"action": "approve"}).status_code, 403)
+
+        # Sending back needs a comment.
+        self.client.force_login(self.admin)
+        self.client.post(reverse("hr_review_job", args=[job.id]), {"action": "send_back"})
+        job.refresh_from_db()
+        self.assertNotEqual(job.status, "draft")
+        self.client.post(reverse("hr_review_job", args=[job.id]), {"action": "send_back", "comment": "Add salary"})
+        job.refresh_from_db()
+        self.assertEqual((job.status, job.review_comment), ("draft", "Add salary"))
+        self.assertTrue(Notification.objects.filter(user=self.hr, message__contains="Add salary").exists())
+
+        job.status = "pending"
+        job.save()
+        self.client.post(reverse("hr_review_job", args=[job.id]), {"action": "approve"})
+        job.refresh_from_db()
+        self.assertEqual(job.status, "published")
+        self.assertIn(job, list(open_jobs()))
+
+    def test_admin_can_publish_directly(self):
+        self.client.force_login(self.admin)
+        self.client.post(reverse("hr_add_job"), self._job_data(action="publish"))
+        self.assertEqual(Job.objects.get(reference_number="FO-1").status, "published")
+
+    # 6. Talent pool -------------------------------------------------------
+    def test_talent_pool_search_and_invite(self):
+        complete_profile(self.profile)  # experience "Dev" at "Acme"
+        self.client.force_login(self.hr)
+        response = self.client.get(reverse("hr_candidates") + "?q=acme")
+        self.assertContains(response, self.user.email)
+        self.assertNotContains(response, self.other_user.email)
+
+        other_job = Job.objects.create(reference_number="REF-7", title="Analyst II", department=self.department,
+                                       location="Nairobi", vacancies=1, description="x",
+                                       application_deadline=localdate() + datetime.timedelta(days=5))
+        detail = self.client.get(reverse("hr_candidate_detail", args=[self.profile.id]))
+        self.assertContains(detail, "Analyst II")            # can invite to a job not yet applied for
+        self.assertNotContains(detail, '<option value="%d">' % self.job.id)  # already applied
+        self.client.post(reverse("hr_invite_candidate", args=[self.profile.id]), {"job": other_job.id, "message": "Fit!"})
+        note = Notification.objects.get(user=self.user, link=reverse("job_detail", args=[other_job.id]))
+        self.assertIn("Analyst II", note.message)
+        self.assertIn("Fit!", mail.outbox[-1].body)
+
+        # Opening the notification goes straight to the job.
+        self.client.force_login(self.user)
+        self.assertRedirects(self.client.get(reverse("open_notification", args=[note.id])),
+                             reverse("job_detail", args=[other_job.id]))
+
+    # 7. Roles & permissions -----------------------------------------------
+    def test_interviewer_only_sees_their_interviews(self):
+        other_application = Application.objects.create(applicant=self.other_profile, job=self.job)
+        self._interview(panel=[self.interviewer])
+        self.client.force_login(self.interviewer)
+
+        self.assertRedirects(self.client.get(reverse("hr_dashboard")), reverse("hr_interviews"))
+        self.assertRedirects(self.client.get(reverse("hr_applicant_list")), reverse("hr_interviews"))
+        self.assertEqual(self.client.get(reverse("applicant_detail", args=[self.application.id])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("applicant_detail", args=[other_application.id])).status_code, 404)
+        detail = self.client.get(reverse("applicant_detail", args=[self.application.id]))
+        self.assertNotContains(detail, "Move to stage")
+        self.assertNotContains(detail, "Internal notes")
+        self.assertEqual(self.client.post(reverse("update_application_status", args=[self.application.id]),
+                                          {"status": "selected"}).status_code, 403)
+        self.assertEqual(len(self.client.get(reverse("interview_events")).json()), 1)
+
+    def test_officer_limited_to_their_departments(self):
+        finance = Department.objects.create(name="Finance")
+        finance_job = Job.objects.create(reference_number="FIN-1", title="Accountant", department=finance,
+                                         location="Nairobi", vacancies=1, description="x",
+                                         application_deadline=localdate() + datetime.timedelta(days=5))
+        finance_app = Application.objects.create(applicant=self.other_profile, job=finance_job)
+        self.hr.departments.set([self.department])
+
+        self.client.force_login(self.hr)
+        listing = self.client.get(reverse("hr_applicant_list"))
+        self.assertContains(listing, self.application.reference)
+        self.assertNotContains(listing, finance_app.reference)
+        self.assertEqual(self.client.get(reverse("applicant_detail", args=[finance_app.id])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("hr_edit_job", args=[finance_job.id])).status_code, 404)
+        self.assertNotIn("Accountant", self.client.get(reverse("hr_export_applicants")).content.decode())
+        self.client.post(reverse("hr_bulk_update"), {"status": "shortlisted", "ids": [finance_app.id]})
+        finance_app.refresh_from_db()
+        self.assertEqual(finance_app.status, "submitted")
+        # Can't add departments either (that needs access to all of them).
+        self.assertEqual(self.client.get(reverse("hr_add_department")).status_code, 403)
+
+    def test_admin_manages_roles(self):
+        self.client.force_login(self.admin)
+        # Department checkboxes are actually listed (regression: the widget lost its choices).
+        self.assertContains(self.client.get(reverse("create_hr_user")), self.department.name)
+        self.assertContains(self.client.get(reverse("hr_edit_member", args=[self.hr.id])), self.department.name)
+        self.client.post(reverse("hr_edit_member", args=[self.hr.id]),
+                         {"first_name": "Hana", "last_name": "R", "role": "hr", "departments": [self.department.id]})
+        self.hr.refresh_from_db()
+        self.assertEqual(list(self.hr.departments.all()), [self.department])
+        self.client.post(reverse("hr_edit_member", args=[self.hr.id]),
+                         {"first_name": "Hana", "last_name": "R", "role": "interviewer"})
+        self.hr.refresh_from_db()
+        self.assertTrue(self.hr.is_interviewer)
+        self.assertFalse(self.hr.departments.exists())
+        # Admins can't demote themselves.
+        self.client.post(reverse("hr_edit_member", args=[self.admin.id]),
+                         {"first_name": "A", "last_name": "B", "role": "hr"})
+        self.admin.refresh_from_db()
+        self.assertTrue(self.admin.is_superuser)
+
+
+class InterviewMessageAndBrandingTests(BaseTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.application = Application.objects.create(applicant=self.profile, job=self.job)
+        self.client.force_login(self.hr)
+
+    def _schedule(self, **extra):
+        data = {"interview_date": (localdate() + datetime.timedelta(days=5)).isoformat(),
+                "interview_time": "08:00", "duration_minutes": 90, "mode": "in_person",
+                "location": "Nairobi, Kenya", "notes": ""}
+        data.update(extra)
+        return self.client.post(reverse("schedule_interview", args=[self.application.id]), data)
+
+    def _candidate_email(self):
+        return [m for m in mail.outbox if self.user.email in m.to][-1]
+
+    def test_empty_notes_use_default_instructions_and_greeting_fallback(self):
+        self.assertEqual(self.user.first_name, "")  # no name on this account
+        self._schedule()
+        body = self._candidate_email().body
+        self.assertIn("Dear Candidate,", body)
+        self.assertNotIn("alice", body.split("\n")[0])        # never the email prefix
+        self.assertIn("What you need to know:", body)
+        self.assertIn("Please arrive 10 minutes early", body)  # in-person default
+        self.assertIn("8:00 AM (1 hour 30 minutes)", body)
+
+    def test_custom_notes_replace_the_default(self):
+        self.user.first_name = "Momanyi"
+        self.user.save()
+        self._schedule(notes="Ask for Jane at reception.", mode="video", meeting_link="https://meet.example.com/x")
+        body = self._candidate_email().body
+        self.assertIn("Dear Momanyi,", body)
+        self.assertIn("Ask for Jane at reception.", body)
+        self.assertNotIn("check your camera", body)            # default not added on top
+        self.assertIn("https://meet.example.com/x", body)
+
+    def test_video_default_instructions(self):
+        self._schedule(mode="video", meeting_link="https://meet.example.com/x", location="")
+        self.assertIn("check your camera, microphone", self._candidate_email().body)
+
+    def test_seeded_interview_template_has_new_wording(self):
+        body = EmailTemplate.objects.get(key="interview_invitation").body
+        self.assertIn("What you need to know:", body)
+        self.assertIn("{interview_duration}", body)
+
+    def test_schedule_page_has_preview_and_quick_add(self):
+        response = self.client.get(reverse("schedule_interview", args=[self.application.id]))
+        self.assertContains(response, 'id="email-preview-data"')
+        self.assertContains(response, "What the candidate will receive")
+        self.assertContains(response, "Please bring your original certificates and national ID.")
+        self.assertContains(response, "Additional instructions (optional)")
+
+    def test_branding_is_neutral(self):
+        self._schedule()
+        email = self._candidate_email()
+        html = email.alternatives[0][0]
+        self.assertIn("E-Recruitment Portal", html)
+        for text in (email.body, html):
+            self.assertNotIn("APHRC", text)
+            self.assertNotIn("PSC", text)
+
+        self.application.status = Application.Status.SELECTED
+        self.application.save()
+        from django.template.loader import get_template
+        letter = get_template("applications/offer_letter_template.html").render({
+            "application": self.application, "today": localdate(),
+            "organisation": "E-Recruitment Portal", "organisation_address": "", "organisation_contact": "",
+            "reference_prefix": "ERP",
+        })
+        self.assertIn("E-RECRUITMENT PORTAL", letter)
+        self.assertIn("ERP/%d/" % self.application.id, letter)
+        self.assertNotIn("Public Service Commission", letter)
+        self.assertNotIn("Sir/Madam", letter)
 

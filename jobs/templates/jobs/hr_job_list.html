@@ -1,115 +1,115 @@
-{% extends "hr_base.html" %} {% block content %}
+{% extends "hr_base.html" %}
 
-<h3 class="mb-3">Manage Jobs</h3>
+{% block title %}Jobs{% endblock %}
 
-<form method="GET" class="mb-3 d-flex">
-  <input
-    type="text"
-    name="q"
-    value="{{ query }}"
-    class="form-control me-2"
-    placeholder="Search jobs..."
-  />
-  <button class="btn btn-primary">Search</button>
-</form>
+{% block content %}
+<header class="page-header mb-3">
+  <div>
+    <h1 class="page-title">Jobs</h1>
+    <p class="page-subtitle">Post vacancies, track applicants per job, and close jobs when you're done hiring.</p>
+  </div>
+  <a href="{% url 'hr_add_job' %}" class="btn btn-brand"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Post a job</a>
+</header>
 
-<a href="{% url 'hr_add_job' %}" class="btn btn-success mb-3">Add Job</a>
+{% include "jobs/includes/hr_jobs_tabs.html" %}
 
-<div class="card shadow-sm">
-  <div class="card-body">
-    <table class="table table-hover">
-      <thead class="table-primary">
-        <tr>
-          <th>Title</th>
-          <th>Department</th>
-          <th>Location</th>
-          <th>Deadline</th>
-          <th>Action</th>
-        </tr>
-      </thead>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <nav class="app-tabs" aria-label="Job status">
+    {% for key, label, count in tabs %}
+    <a href="?state={{ key }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}" class="app-tab {% if state == key %}active{% endif %}" {% if state == key %}aria-current="page"{% endif %}>
+      {{ label }} <span class="count">{{ count }}</span>
+    </a>
+    {% endfor %}
+  </nav>
+  <form method="GET" class="search-field" role="search" style="min-width: 280px">
+    <input type="hidden" name="state" value="{{ state }}" />
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <label for="jobSearch" class="visually-hidden">Search jobs</label>
+    <input type="search" id="jobSearch" name="q" value="{{ query }}" class="form-control" placeholder="Title, reference, department…" />
+  </form>
+</div>
 
+<section class="app-card">
+  {% if page_obj %}
+  <div class="table-responsive">
+    <table class="app-table">
+      <thead><tr><th>Job</th><th>Applicants</th><th>Deadline</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
       <tbody>
         {% for job in page_obj %}
-
         <tr>
-          <td>{{ job.title }}</td>
-          <td>{{ job.department }}</td>
-          <td>{{ job.location }}</td>
-          <td>{{ job.application_deadline }}</td>
           <td>
-            <a
-              href="{% url 'hr_edit_job' job.id %}"
-              class="btn btn-sm btn-warning"
-              >Edit</a
-            >
-            <a
-              href="{% url 'hr_delete_job' job.id %}"
-              class="btn btn-sm btn-danger"
-              >Delete</a
-            >
+            <div class="person">
+              <span class="job-logo" style="width:38px;height:38px;font-size:.8rem" aria-hidden="true">{{ job.department.name|slice:":2"|upper }}</span>
+              <div class="min-w-0">
+                <a href="{% url 'hr_applicant_list' %}?job={{ job.id }}" class="person-name d-block text-truncate" title="{{ job.title }}">{{ job.title }}</a>
+                <small class="text-muted-2 d-block text-truncate" title="{{ job.reference_number }} · {{ job.department.name }} · {{ job.location }}">{{ job.reference_number }} · {{ job.department.name }} · {{ job.location }}</small>
+              </div>
+            </div>
           </td>
-        </tr>
-        {% empty %}
-        <tr>
-          <td colspan="5">No jobs found</td>
+          <td class="text-nowrap">
+            <a href="{% url 'hr_applicant_list' %}?job={{ job.id }}" class="fw-600 text-reset text-decoration-none">{{ job.total_applications }}</a>
+            {% if job.new_applications %}<a href="{% url 'hr_applicant_list' %}?job={{ job.id }}&amp;status=submitted" class="chip chip-warning ms-1 text-decoration-none">{{ job.new_applications }} new</a>{% endif %}
+          </td>
+          <td class="text-nowrap small">{{ job.application_deadline|date:"M j, Y" }}</td>
+          <td>
+            {% if job.status == "draft" %}<span class="status-pill status-submitted">Draft</span>{% if job.review_comment %}<div class="small text-danger mt-1" title="{{ job.review_comment }}"><i class="bi bi-chat-left-text me-1" aria-hidden="true"></i>Changes requested</div>{% endif %}
+            {% elif job.status == "pending" %}<span class="status-pill status-interview">Awaiting approval</span>
+            {% elif job.is_open %}<span class="status-pill status-selected">Open</span>
+            {% elif not job.is_active %}<span class="status-pill status-withdrawn">Closed</span>
+            {% else %}<span class="status-pill status-rejected">Deadline passed</span>{% endif %}
+          </td>
+          <td class="text-end text-nowrap">
+            {% if job.status == "pending" and user.is_superuser %}
+            <a href="{% url 'hr_edit_job' job.id %}" class="btn btn-brand btn-sm">Review</a>
+            {% elif job.status != "published" %}
+            <a href="{% url 'hr_edit_job' job.id %}" class="btn btn-ghost btn-sm">Edit</a>
+            {% else %}
+            <a href="{% url 'hr_applicant_list' %}?job={{ job.id }}" class="btn btn-ghost btn-sm">Pipeline</a>
+            {% endif %}
+            <div class="dropdown d-inline-block">
+              <button type="button" class="btn-icon" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}'
+                      aria-expanded="false" aria-label="More actions for {{ job.title }}"><i class="bi bi-three-dots-vertical" aria-hidden="true"></i></button>
+              <div class="dropdown-menu dropdown-menu-end app-dropdown">
+                <a class="dropdown-item" href="{% url 'hr_edit_job' job.id %}"><i class="bi bi-pencil" aria-hidden="true"></i> Edit job</a>
+                <a class="dropdown-item" href="{% url 'job_detail' job.id %}" target="_blank" rel="noopener"><i class="bi bi-eye" aria-hidden="true"></i> View public page</a>
+                {% if job.status == "published" %}
+                <form method="POST" action="{% url 'hr_toggle_job' job.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                  <button type="submit" class="dropdown-item">
+                    {% if job.is_active %}<i class="bi bi-lock" aria-hidden="true"></i> Close applications{% else %}<i class="bi bi-unlock" aria-hidden="true"></i> Reopen applications{% endif %}
+                  </button>
+                </form>
+                {% endif %}
+                {% if not job.total_applications %}
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item text-danger" href="{% url 'hr_delete_job' job.id %}"><i class="bi bi-trash3" aria-hidden="true"></i> Delete</a>
+                {% endif %}
+              </div>
+            </div>
+          </td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-</div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="bi bi-briefcase" aria-hidden="true"></i></div>
+    <h3>{% if query %}No jobs match "{{ query }}"{% elif state == "closed" %}No closed jobs{% elif state == "pending" %}Nothing is awaiting approval{% elif state == "draft" %}No drafts{% else %}No open jobs{% endif %}</h3>
+    <p>Post a vacancy and it will appear on the careers site straight away.</p>
+    <a href="{% url 'hr_add_job' %}" class="btn btn-brand">Post a job</a>
+  </div>
+  {% endif %}
+</section>
 
-<!--  Pagination -->
 {% if page_obj.has_other_pages %}
-<nav class="mt-4">
-  <ul class="pagination justify-content-center">
-
-    <!-- Previous -->
-    {% if page_obj.has_previous %}
-    <li class="page-item">
-      <a class="page-link"
-         href="?page={{ page_obj.previous_page_number }}&q={{ query }}">
-        Previous
-      </a>
-    </li>
-    {% else %}
-    <li class="page-item disabled">
-      <span class="page-link">Previous</span>
-    </li>
-    {% endif %}
-
-    <!-- Page Numbers -->
-    {% for num in page_obj.paginator.page_range %}
-        {% if page_obj.number == num %}
-            <li class="page-item active">
-                <span class="page-link">{{ num }}</span>
-            </li>
-        {% else %}
-            <li class="page-item">
-                <a class="page-link"
-                   href="?page={{ num }}&q={{ query }}">
-                   {{ num }}
-                </a>
-            </li>
-        {% endif %}
-    {% endfor %}
-
-    <!-- Next -->
-    {% if page_obj.has_next %}
-    <li class="page-item">
-      <a class="page-link"
-         href="?page={{ page_obj.next_page_number }}&q={{ query }}">
-        Next
-      </a>
-    </li>
-    {% else %}
-    <li class="page-item disabled">
-      <span class="page-link">Next</span>
-    </li>
-    {% endif %}
-
+<nav class="mt-3 d-flex justify-content-center" aria-label="Pages">
+  <ul class="pagination">
+    {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?{{ filter_querystring }}&amp;page={{ page_obj.previous_page_number }}" aria-label="Previous">‹</a></li>{% endif %}
+    <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?{{ filter_querystring }}&amp;page={{ page_obj.next_page_number }}" aria-label="Next">›</a></li>{% endif %}
   </ul>
 </nav>
 {% endif %}
-
 {% endblock %}

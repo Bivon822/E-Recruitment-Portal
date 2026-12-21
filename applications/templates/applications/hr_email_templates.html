@@ -1,0 +1,34 @@
+{% extends "hr_base.html" %}
+
+{% block title %}Email templates{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <div>
+    <h1 class="page-title">Email templates</h1>
+    <p class="page-subtitle">The wording of the automatic emails candidates receive. Changes apply to the next email sent.</p>
+  </div>
+</header>
+
+<div class="row g-3">
+  {% for template in templates %}
+  <div class="col-md-6 col-xl-4">
+    <a href="{% url 'hr_edit_email_template' template.key %}" class="app-card p-3 h-100 d-flex flex-column text-reset text-decoration-none job-card">
+      <div class="d-flex align-items-start gap-3">
+        <span class="stat-icon {% if template.key == 'rejected' %}tone-red{% elif template.key == 'offer_letter' %}tone-green{% elif template.key == 'interview_invitation' %}tone-amber{% elif template.key == 'shortlisted' %}tone-purple{% else %}tone-blue{% endif %}">
+          <i class="bi {% if template.key == 'interview_invitation' %}bi-calendar-event{% elif template.key == 'offer_letter' %}bi-award{% elif template.key == 'rejected' %}bi-x-circle{% elif template.key == 'shortlisted' %}bi-list-check{% else %}bi-envelope-check{% endif %}" aria-hidden="true"></i>
+        </span>
+        <div class="min-w-0 flex-grow-1">
+          <h2 class="record-title h6 mb-1">{{ template.get_key_display }}</h2>
+          <div class="small text-muted-2 text-truncate" title="{{ template.subject }}">{{ template.subject }}</div>
+        </div>
+        {% if template.is_active %}<span class="status-pill status-selected">On</span>{% else %}<span class="status-pill status-withdrawn">Off</span>{% endif %}
+      </div>
+      <div class="small text-muted-2 mt-auto pt-3">
+        Last edited {{ template.updated_at|date:"M j, Y" }}{% if template.updated_by %} by {{ template.updated_by.short_name }}{% endif %}
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

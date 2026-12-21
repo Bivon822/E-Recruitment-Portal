@@ -1,0 +1,35 @@
+{% load crispy_forms_tags %}
+{% comment %}Role picker + department checkboxes (departments only apply to HR officers).{% endcomment %}
+<fieldset>
+  <legend>Role</legend>
+  {% if form.role.errors %}<div class="text-danger small mb-1">{{ form.role.errors.0 }}</div>{% endif %}
+  <div class="role-options">
+    {% for radio in form.role %}
+    <label class="role-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+    {% endfor %}
+  </div>
+</fieldset>
+<fieldset data-departments>
+  <legend>Department access</legend>
+  <div class="check-grid">
+          {% for box in form.departments %}
+          <label class="check-card">{{ box.tag }}<span>{{ box.choice_label }}</span></label>
+          {% empty %}<p class="small text-muted-2 mb-0">No departments yet.</p>
+          {% endfor %}
+        </div>
+        {% if form.departments.help_text %}<div class="form-text">{{ form.departments.help_text }}</div>{% endif %}
+        {% if form.departments.errors %}<div class="text-danger small">{{ form.departments.errors.0 }}</div>{% endif %}
+</fieldset>
+<script>
+(function () {
+  /* Department access only matters for HR officers. */
+  const box = document.querySelector("[data-departments]");
+  const radios = document.querySelectorAll("input[name='role']");
+  function sync() {
+    const checked = document.querySelector("input[name='role']:checked");
+    box.hidden = !checked || checked.value !== "hr";
+  }
+  radios.forEach(function (r) { r.addEventListener("change", sync); });
+  sync();
+})();
+</script>

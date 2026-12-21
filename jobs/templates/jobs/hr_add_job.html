@@ -1,18 +1,81 @@
 {% extends "hr_base.html" %}
 {% load crispy_forms_tags %}
- {% block content %}
 
-<h3 class="mb-3">{% if form.instance.pk %}Edit Job{% else %}Add Job{% endif %}</h3>
+{% block title %}{% if job %}Edit job{% else %}Post a job{% endif %}{% endblock %}
 
-<div class="card shadow-sm">
-  <div class="card-body">
-    <form method="POST" novalidate>
-      {% csrf_token %} {{ form|crispy }}
+{% block content %}
+<nav class="app-breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'hr_job_list' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Jobs</a>
+</nav>
 
-      <button class="btn btn-success">Save Job</button>
-      <a href="{% url 'hr_job_list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
-    </form>
+<div style="max-width: 960px">
+  <header class="page-header">
+    <div class="d-flex gap-3 align-items-center">
+      <span class="stat-icon tone-green"><i class="bi bi-briefcase" aria-hidden="true"></i></span>
+      <div>
+        <h1 class="page-title">{% if job %}Edit job{% else %}Post a job{% endif %}</h1>
+        <p class="page-subtitle">{% if job %}{{ job.title }}{% if job.status == "published" %} · changes appear on the careers site immediately{% endif %}.{% elif user.is_superuser %}Publish straight away, or save a draft.{% else %}Save a draft or submit it for approval.{% endif %}</p>
+      </div>
+    </div>
+    {% if job %}<a href="{% url 'job_detail' job.id %}" target="_blank" rel="noopener" class="btn btn-ghost"><i class="bi bi-eye me-1" aria-hidden="true"></i>Preview</a>{% endif %}
+  </header>
+
+  {% if job %}
+  <!-- Workflow status -->
+  <div class="app-card p-3 mb-3 d-flex flex-wrap align-items-center gap-3">
+    {% if job.status == "draft" %}<span class="status-pill status-submitted">Draft</span>
+    {% elif job.status == "pending" %}<span class="status-pill status-interview">Awaiting approval</span>
+    {% else %}<span class="status-pill status-selected">Published</span>{% endif %}
+    <span class="small text-muted-2">
+      {% if job.created_by %}Created by {{ job.created_by.display_name }}{% endif %}
+      {% if job.reviewed_by %} · reviewed by {{ job.reviewed_by.display_name }} {{ job.reviewed_at|timesince }} ago{% endif %}
+    </span>
   </div>
-</div>
+  {% if job.review_comment and job.status == "draft" %}
+  <div class="alert alert-warning d-flex gap-2"><i class="bi bi-chat-left-text mt-1" aria-hidden="true"></i>
+    <div><strong>Changes requested:</strong> <span style="white-space: pre-line">{{ job.review_comment }}</span></div></div>
+  {% endif %}
 
+  {% if job.status == "pending" and user.is_superuser %}
+  <!-- Approver panel -->
+  <section class="app-card p-4 mb-3" style="border-color:#f3d98a; background:#fffdf5">
+    <h2 class="h6 fw-bold mb-1"><i class="bi bi-patch-question me-1 text-warning" aria-hidden="true"></i>Review this job</h2>
+    <p class="small text-muted-2">Check the details below. Approving publishes it to the careers site immediately.</p>
+    <form method="POST" action="{% url 'hr_review_job' job.id %}" class="d-grid gap-2">
+      {% csrf_token %}
+      <label for="reviewComment" class="visually-hidden">Comment</label>
+      <textarea id="reviewComment" name="comment" rows="2" class="form-control" placeholder="Comment (required when sending back)"></textarea>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" name="action" value="approve" class="btn btn-brand"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Approve &amp; publish</button>
+        <button type="submit" name="action" value="send_back" class="btn btn-danger-soft">Send back for changes</button>
+      </div>
+    </form>
+  </section>
+  {% endif %}
+  {% endif %}
+
+  <form method="POST" class="app-card" novalidate data-once>
+    {% csrf_token %}
+    <div class="app-card-body">
+      {% crispy form %}
+    </div>
+    <div class="app-card-body border-top">
+      <div class="form-actions pt-0">
+        {% if job and job.status == "published" %}
+          <button type="submit" name="action" value="publish" class="btn btn-brand px-4">Save changes</button>
+        {% elif user.is_superuser %}
+          <button type="submit" name="action" value="publish" class="btn btn-brand px-4"><i class="bi bi-globe me-1" aria-hidden="true"></i>Publish</button>
+          <button type="submit" name="action" value="draft" class="btn btn-ghost">Save as draft</button>
+        {% else %}
+          <button type="submit" name="action" value="submit" class="btn btn-brand px-4"><i class="bi bi-send me-1" aria-hidden="true"></i>Submit for approval</button>
+          <button type="submit" name="action" value="draft" class="btn btn-ghost">Save as draft</button>
+        {% endif %}
+        <a href="{% url 'hr_job_list' %}" class="btn btn-ghost">Cancel</a>
+      </div>
+      {% if not user.is_superuser and not job or not user.is_superuser and job.status != "published" %}
+      <p class="small text-muted-2 mt-2 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>An administrator reviews new jobs before they appear on the careers site.</p>
+      {% endif %}
+    </div>
+  </form>
+</div>
 {% endblock %}

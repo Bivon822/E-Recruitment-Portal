@@ -81,9 +81,9 @@ def create_hr_user(request):
         form = HRUserCreateForm(request.POST)
 
         if form.is_valid():
-            form.save()
-            messages.success(request, "New HR/Admin created successfully.")
-            return redirect("hr_dashboard")
+            member = form.save()
+            messages.success(request, f"{member.display_name} can now sign in to the HR workspace.")
+            return redirect("hr_team")
     else:
         form = HRUserCreateForm()
 

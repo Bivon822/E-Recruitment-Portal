@@ -115,6 +115,11 @@
                 data-confirm="Your current profile, documents and referees will be sent to the hiring team for {{ job.title }}."
                 data-confirm-title="Submit your application?" data-confirm-button="Submit application" data-confirm-tone="brand">
             {% csrf_token %}
+            <label for="applySource" class="form-label small mb-1">How did you hear about this job? <span class="text-muted-2 fw-normal">(optional)</span></label>
+            <select id="applySource" name="source" class="form-select mb-3">
+              <option value="">Prefer not to say</option>
+              {% for value, label in sources %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
             <button type="submit" class="btn btn-brand w-100 py-2">Apply now <i class="bi bi-send ms-1" aria-hidden="true"></i></button>
           </form>
           <a href="{% url 'profile_detail' %}" class="d-block text-center card-link mt-3">Review my profile first</a>

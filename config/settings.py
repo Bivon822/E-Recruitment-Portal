@@ -181,7 +181,16 @@ EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "PSC Recruitment <noreply@example.com>")
+# Used to build links in emails (no request is available when sending).
+SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000")
+# Branding used in emails, offer letters and the UI.
+ORGANISATION_NAME = os.environ.get("ORGANISATION_NAME", "E-Recruitment Portal")
+# Optional lines printed under the name on offer letters (leave empty to hide).
+ORGANISATION_ADDRESS = os.environ.get("ORGANISATION_ADDRESS", "")
+ORGANISATION_CONTACT = os.environ.get("ORGANISATION_CONTACT", "")
+# Prefix for offer-letter reference numbers, e.g. ERP/12/2026.
+REFERENCE_PREFIX = os.environ.get("REFERENCE_PREFIX", "ERP")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "E-Recruitment Portal <noreply@example.com>")
 EMAIL_TIMEOUT = 10
 
 

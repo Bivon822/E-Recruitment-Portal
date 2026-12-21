@@ -26,7 +26,7 @@
     {% for step in application.progress_steps %}
     <li class="step {{ step.state }}" {% if step.state == "current" %}aria-current="step"{% endif %}>
       <span class="step-dot">{% if step.state == "done" %}<i class="bi bi-check-lg" aria-hidden="true"></i>{% else %}<i class="bi {{ step.icon }}" aria-hidden="true"></i>{% endif %}</span>
-      <span class="step-label">{{ step.label }}</span>
+      <span class="step-label">{{ step.label }}{% if step.date %}<span class="step-date">{{ step.date|date:"M j" }}</span>{% endif %}</span>
     </li>
     {% endfor %}
   </ol>

@@ -3,210 +3,217 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}HR{% endblock %} | E-Recruitment HR</title>
 
-    <title>{% block title %}HR Dashboard{% endblock %} | E-Recruitment Portal</title>
-
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-    />
-    <link rel="stylesheet" href="{% static 'css/hr.css' %}" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="{% static 'css/app.css' %}" />
+    {% block extra_css %}{% endblock %}
   </head>
 
-  <body>
-    {% with url_name=request.resolver_match.url_name %}
-    <div class="d-flex">
-      <!-- SIDEBAR -->
-      <nav class="hr-sidebar text-white" id="hrSidebar" aria-label="HR menu">
-        <h5 class="text-center mb-4">HR Panel</h5>
+  <body class="app-shell hr-shell">
+    {% with url_name=request.resolver_match.url_name|default:"" %}
 
-        <ul class="nav flex-column">
-          <li class="nav-item mb-2">
-            <a href="{% url 'hr_dashboard' %}"
-               class="nav-link {% if url_name == 'hr_dashboard' %}active{% endif %}">
-              <i class="bi bi-speedometer2"></i> Dashboard
-            </a>
-          </li>
+    <!-- TOP BAR -->
+    <header class="app-topbar">
+      <button type="button" class="icon-btn d-lg-none ms-2" data-sidebar-toggle
+              aria-controls="appSidebar" aria-expanded="false" aria-label="Open menu">
+        <i class="bi bi-list" aria-hidden="true"></i>
+      </button>
 
-          <li class="nav-item mb-2">
-            <a href="{% url 'interview_calendar' %}"
-               class="nav-link {% if url_name == 'interview_calendar' %}active{% endif %}">
-              <i class="bi bi-calendar-event"></i> Calendar
-            </a>
-          </li>
+      <a href="{% if user.is_interviewer %}{% url 'hr_interviews' %}{% else %}{% url 'hr_dashboard' %}{% endif %}" class="app-brand">
+        <span class="brand-mark"><i class="bi bi-briefcase-fill" aria-hidden="true"></i></span>
+        <span class="d-none d-sm-inline">E-Recruitment <span class="hr-badge">HR</span></span>
+      </a>
 
-          <li class="nav-item mb-2">
-            <a href="{% url 'hr_department_list' %}"
-               class="nav-link {% if url_name == 'hr_department_list' or url_name == 'hr_add_department' or url_name == 'hr_edit_department' or url_name == 'hr_delete_department' %}active{% endif %}">
-              <i class="bi bi-diagram-3"></i> Departments
-            </a>
-          </li>
+      <!-- Quick applicant search -->
+      {% if not user.is_interviewer %}
+      <form method="GET" action="{% url 'hr_applicant_list' %}" class="topbar-search d-none d-md-block" role="search">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search" name="q" class="form-control" placeholder="Search applicants or jobs…" aria-label="Search applicants" />
+      </form>
+      {% endif %}
 
-          <li class="nav-item mb-2">
-            <a href="{% url 'hr_job_list' %}"
-               class="nav-link {% if url_name == 'hr_job_list' or url_name == 'hr_add_job' or url_name == 'hr_edit_job' or url_name == 'hr_delete_job' %}active{% endif %}">
-              <i class="bi bi-briefcase"></i> Jobs
-            </a>
-          </li>
+      <div class="topbar-actions">
+        {% if not user.is_interviewer %}
+        <a href="{% url 'hr_add_job' %}" class="btn btn-brand btn-sm d-none d-md-inline-flex align-items-center gap-1 me-1">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i> Post a job
+        </a>
+        {% endif %}
 
-          <li class="nav-item mb-2">
-            <a href="{% url 'hr_applicant_list' %}"
-               class="nav-link {% if url_name == 'hr_applicant_list' or url_name == 'applicant_detail' or url_name == 'schedule_interview' %}active{% endif %}">
-              <i class="bi bi-people"></i> Applicants
-            </a>
-          </li>
+        {% include "includes/notifications_menu.html" %}
 
-          {% if user.is_superuser %}
-          <li class="nav-item mb-2">
-            <a href="{% url 'create_hr_user' %}"
-               class="nav-link {% if url_name == 'create_hr_user' %}active{% endif %}">
-              <i class="bi bi-person-plus"></i> Add HR/Admin
-            </a>
-          </li>
-          {% endif %}
-        </ul>
-
-        <!-- LOGOUT -->
-        <form method="POST" action="{% url 'logout' %}" class="mt-2">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-danger w-100">Logout</button>
-        </form>
-
-        <div class="sidebar-footer mt-3">
-          &copy; {% now "Y" %} E-Recruitment Portal <br />
-          All rights reserved
-        </div>
-      </nav>
-      <div class="sidebar-backdrop" onclick="toggleSidebar()"></div>
-
-      <!-- MAIN CONTENT -->
-      <div class="main-content">
-        <!-- TOP NAVBAR -->
-        <nav class="navbar bg-white shadow-sm px-3 px-lg-4 hr-topbar">
-          <div class="container-fluid px-0">
-            <div class="d-flex align-items-center gap-3">
-              <button type="button" class="btn btn-light d-lg-none" onclick="toggleSidebar()"
-                      aria-controls="hrSidebar" aria-label="Open menu">
-                <i class="bi bi-list"></i>
-              </button>
-              <span class="fw-semibold">HR Dashboard</span>
+        <div class="dropdown">
+          <button type="button" class="account-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+            <span class="avatar" aria-hidden="true">
+              {% if user.first_name %}{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}{% else %}{{ user.email|slice:":1"|upper }}{% endif %}
+            </span>
+            <span class="account-name d-none d-md-inline">{{ user.short_name }}</span>
+            <i class="bi bi-chevron-down small text-muted-2 d-none d-md-inline" aria-hidden="true"></i>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end app-dropdown">
+            <div class="dropdown-head">
+              <div class="fw-600 text-truncate">{{ user.display_name }}</div>
+              <div class="small text-muted-2 text-truncate">{{ user.email }} · {{ user.staff_role_label }}</div>
             </div>
-
-            <div class="d-flex align-items-center gap-3">
-              <!-- NOTIFICATIONS -->
-              <div class="dropdown">
-                <button type="button" class="btn btn-link nav-link position-relative"
-                        data-bs-toggle="dropdown" aria-expanded="false"
-                        aria-label="Notifications{% if unread_count %} ({{ unread_count }} unread){% endif %}">
-                  <i class="bi bi-bell fs-5"></i>
-                  {% if unread_count > 0 %}
-                  <span class="badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle">
-                    {{ unread_count }}
-                  </span>
-                  {% endif %}
-                </button>
-
-                <ul class="dropdown-menu dropdown-menu-end shadow notification-menu">
-                  {% for note in notifications %}
-                    {% if not note.is_read %}
-                    <li>
-                      <a href="{% url 'open_notification' note.id %}" class="dropdown-item">
-                        <div class="small">{{ note.message }}</div>
-                        <div class="text-muted small" title="{{ note.created_at }}">
-                          {{ note.created_at|timesince }} ago
-                        </div>
-                      </a>
-                    </li>
-                    {% endif %}
-                  {% endfor %}
-
-                  {% if unread_count == 0 %}
-                  <li>
-                    <span class="dropdown-item text-muted text-center">No new notifications</span>
-                  </li>
-                  {% else %}
-                  <li><hr class="dropdown-divider" /></li>
-                  <li>
-                    <form method="POST" action="{% url 'mark_notifications_read' %}">
-                      {% csrf_token %}
-                      <input type="hidden" name="next" value="{{ request.get_full_path }}" />
-                      <button type="submit" class="dropdown-item text-center text-success">
-                        Mark all as read
-                      </button>
-                    </form>
-                  </li>
-                  {% endif %}
-                </ul>
-              </div>
-
-              <!-- USER DROPDOWN -->
-              <div class="dropdown">
-                <button type="button"
-                        class="btn btn-light dropdown-toggle d-flex align-items-center gap-2"
-                        data-bs-toggle="dropdown" aria-expanded="false">
-                  <i class="bi bi-person-circle fs-5"></i>
-                  <span class="d-none d-sm-inline">{{ request.user.display_name }}</span>
-                </button>
-
-                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                  <li>
-                    <a class="dropdown-item" href="{% url 'password_change' %}">Change password</a>
-                  </li>
-                  <li><hr class="dropdown-divider" /></li>
-                  <li>
-                    <form method="POST" action="{% url 'logout' %}">
-                      {% csrf_token %}
-                      <button type="submit" class="dropdown-item text-danger">Logout</button>
-                    </form>
-                  </li>
-                </ul>
-              </div>
-            </div>
+            <a class="dropdown-item" href="{% url 'job_list' %}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> View careers site</a>
+            <a class="dropdown-item" href="{% url 'password_change' %}"><i class="bi bi-shield-lock" aria-hidden="true"></i> Change password</a>
+            {% if user.is_superuser %}
+            <a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear" aria-hidden="true"></i> Django admin</a>
+            {% endif %}
+            <div class="dropdown-divider"></div>
+            <form method="POST" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out</button>
+            </form>
           </div>
-        </nav>
-
-        <!-- PAGE CONTENT -->
-        <div class="p-3 p-lg-4">{% block content %}{% endblock %}</div>
+        </div>
       </div>
-    </div>
+    </header>
+
+    <!-- SIDEBAR (role-aware) -->
+    <nav class="app-sidebar" id="appSidebar" aria-label="HR menu">
+      {% if user.is_interviewer %}
+      <ul class="app-nav">
+        <li>
+          <a href="{% url 'hr_interviews' %}" class="app-nav-link {% if url_name == 'hr_interviews' or url_name == 'interview_calendar' or url_name == 'applicant_detail' or url_name == 'interview_feedback' %}active{% endif %}">
+            <i class="bi bi-calendar-event" aria-hidden="true"></i> My interviews
+          </a>
+        </li>
+      </ul>
+      <div class="sidebar-card">
+        <div class="fw-600 small mb-1"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Interviewer access</div>
+        <p class="small text-muted-2 mb-0">You can see the interviews you're on the panel for and submit feedback.</p>
+      </div>
+      {% else %}
+      <div class="nav-section-label">Hiring</div>
+      <ul class="app-nav">
+        <li>
+          <a href="{% url 'hr_dashboard' %}" class="app-nav-link {% if url_name == 'hr_dashboard' %}active{% endif %}"
+             {% if url_name == 'hr_dashboard' %}aria-current="page"{% endif %}>
+            <i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'hr_job_list' %}"
+             class="app-nav-link {% if url_name and url_name in 'hr_job_list hr_add_job hr_edit_job hr_delete_job hr_department_list hr_add_department hr_edit_department hr_delete_department' %}active{% endif %}"
+             {% if url_name == 'hr_job_list' %}aria-current="page"{% endif %}>
+            <i class="bi bi-briefcase" aria-hidden="true"></i> Jobs
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'hr_applicant_list' %}"
+             class="app-nav-link {% if url_name == 'hr_applicant_list' or url_name == 'applicant_detail' or url_name == 'schedule_interview' or url_name == 'interview_feedback' %}active{% endif %}"
+             {% if url_name == 'hr_applicant_list' %}aria-current="page"{% endif %}>
+            <i class="bi bi-people" aria-hidden="true"></i> Applicants
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'hr_interviews' %}"
+             class="app-nav-link {% if url_name == 'hr_interviews' or url_name == 'interview_calendar' %}active{% endif %}"
+             {% if url_name == 'hr_interviews' %}aria-current="page"{% endif %}>
+            <i class="bi bi-calendar-event" aria-hidden="true"></i> Interviews
+          </a>
+        </li>
+      </ul>
+
+      <div class="nav-section-label">Insights</div>
+      <ul class="app-nav">
+        <li>
+          <a href="{% url 'hr_candidates' %}"
+             class="app-nav-link {% if url_name == 'hr_candidates' or url_name == 'hr_candidate_detail' %}active{% endif %}"
+             {% if url_name == 'hr_candidates' %}aria-current="page"{% endif %}>
+            <i class="bi bi-person-lines-fill" aria-hidden="true"></i> Talent pool
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'hr_analytics' %}" class="app-nav-link {% if url_name == 'hr_analytics' %}active{% endif %}"
+             {% if url_name == 'hr_analytics' %}aria-current="page"{% endif %}>
+            <i class="bi bi-graph-up" aria-hidden="true"></i> Analytics
+          </a>
+        </li>
+      </ul>
+
+      {% if user.is_superuser %}
+      <div class="nav-section-label">Admin</div>
+      <ul class="app-nav">
+        <li>
+          <a href="{% url 'hr_team' %}"
+             class="app-nav-link {% if url_name == 'hr_team' or url_name == 'create_hr_user' or url_name == 'hr_edit_member' %}active{% endif %}"
+             {% if url_name == 'hr_team' %}aria-current="page"{% endif %}>
+            <i class="bi bi-person-badge" aria-hidden="true"></i> Team &amp; roles
+          </a>
+        </li>
+        <li>
+          <a href="{% url 'hr_email_templates' %}"
+             class="app-nav-link {% if url_name == 'hr_email_templates' or url_name == 'hr_edit_email_template' %}active{% endif %}"
+             {% if url_name == 'hr_email_templates' %}aria-current="page"{% endif %}>
+            <i class="bi bi-envelope-paper" aria-hidden="true"></i> Email templates
+          </a>
+        </li>
+      </ul>
+      {% endif %}
+
+      <div class="sidebar-card mt-4">
+        <div class="fw-600 small mb-1"><i class="bi bi-lightning-charge-fill text-warning me-1" aria-hidden="true"></i>Quick actions</div>
+        <div class="d-grid gap-2 mt-2">
+          <a href="{% url 'hr_add_job' %}" class="btn btn-brand btn-sm">Post a job</a>
+          <a href="{% url 'hr_applicant_list' %}?status=submitted" class="btn btn-ghost btn-sm">Review new applications</a>
+        </div>
+      </div>
+      {% endif %}
+    </nav>
+    <div class="app-backdrop" data-sidebar-close></div>
+
+    <!-- MAIN -->
+    <main class="app-main" id="main">
+      <div class="app-container">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
     {% endwith %}
 
-    <!-- TOASTS -->
-    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090">
+    <!-- Toasts -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090; margin-top: 64px">
       {% for message in messages %}
-      <div
-        class="toast align-items-center text-white {% if message.tags == 'success' %}bg-success {% elif message.tags == 'error' %}bg-danger {% elif message.tags == 'warning' %}bg-warning text-dark {% else %}bg-info {% endif %} border-0 mb-2"
-        role="alert"
-        aria-live="assertive"
-        aria-atomic="true"
-      >
+      <div class="toast align-items-center text-white {% if message.tags == 'success' %}bg-success{% elif message.tags == 'error' %}bg-danger{% elif message.tags == 'warning' %}bg-warning text-dark{% else %}bg-info{% endif %} border-0 mb-2"
+           role="alert" aria-live="assertive" aria-atomic="true">
         <div class="d-flex">
           <div class="toast-body">{{ message }}</div>
-          <button type="button" class="btn-close btn-close-white me-2 m-auto"
-                  data-bs-dismiss="toast" aria-label="Close"></button>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
       </div>
       {% endfor %}
     </div>
 
+    <!-- Shared confirmation dialog (forms with data-confirm) -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalTitle" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0" style="border-radius: 16px;">
+          <div class="modal-body p-4">
+            <div class="d-flex gap-3">
+              <div class="stat-icon tone-red"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></div>
+              <div>
+                <h2 class="h5 fw-bold mb-1" id="confirmModalTitle" data-confirm-title>Are you sure?</h2>
+                <p class="text-muted-2 mb-0" data-confirm-body></p>
+              </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-4">
+              <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+              <button type="button" class="btn btn-danger" data-confirm-ok>Confirm</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
+    <script src="{% static 'js/app.js' %}"></script>
     <script>
-      function toggleSidebar() {
-        document.getElementById("hrSidebar").classList.toggle("active");
-      }
-
-      document.addEventListener("DOMContentLoaded", function () {
-        document.querySelectorAll(".toast").forEach(function (el) {
-          new bootstrap.Toast(el).show();
-        });
+      document.querySelectorAll(".toast").forEach(function (el) {
+        new bootstrap.Toast(el, { delay: 5000 }).show();
       });
     </script>
-
     {% block extra_js %}{% endblock %}
   </body>
 </html>

@@ -28,3 +28,22 @@ def superuser_required(view_func):
         return view_func(request, *args, **kwargs)
 
     return wrapper
+
+
+def manager_required(view_func):
+    """HR officers and administrators. Interviewers are sent to their interviews."""
+
+    @wraps(view_func)
+    @login_required
+    def wrapper(request, *args, **kwargs):
+        user = request.user
+        if not (user.is_active and user.is_staff):
+            raise PermissionDenied
+        if user.is_interviewer:
+            from django.shortcuts import redirect
+            if request.method == "GET":
+                return redirect("hr_interviews")
+            raise PermissionDenied
+        return view_func(request, *args, **kwargs)
+
+    return wrapper

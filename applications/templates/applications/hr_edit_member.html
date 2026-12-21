@@ -1,0 +1,43 @@
+{% extends "hr_base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Edit access{% endblock %}
+
+{% block content %}
+<nav class="app-breadcrumb" aria-label="Breadcrumb">
+  <a href="{% url 'hr_team' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Team &amp; roles</a>
+</nav>
+
+<div style="max-width: 760px">
+  <header class="page-header">
+    <div class="d-flex gap-3 align-items-center">
+      <span class="avatar" style="width:48px;height:48px" aria-hidden="true">{{ member.short_name|slice:":1"|upper }}</span>
+      <div>
+        <h1 class="page-title">{{ member.display_name }}</h1>
+        <p class="page-subtitle">{{ member.email }} · currently {{ member.staff_role_label }}</p>
+      </div>
+    </div>
+  </header>
+
+  <form method="POST" class="app-card" novalidate data-once>
+    {% csrf_token %}
+    <div class="app-card-body">
+      {{ form.non_field_errors }}
+      <fieldset>
+        <legend>Name</legend>
+        <div class="row gx-3">
+          <div class="col-md-6">{{ form.first_name|as_crispy_field }}</div>
+          <div class="col-md-6">{{ form.last_name|as_crispy_field }}</div>
+        </div>
+      </fieldset>
+      {% include "applications/includes/staff_role_fields.html" %}
+    </div>
+    <div class="app-card-body border-top">
+      <div class="form-actions pt-0">
+        <button type="submit" class="btn btn-brand px-4">Save access</button>
+        <a href="{% url 'hr_team' %}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
