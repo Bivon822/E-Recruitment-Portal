@@ -1,0 +1,15 @@
+<h2>Adding a staff member</h2>
+<ol class="help-steps">
+  <li>Go to <a href="{% url 'hr_team' %}">Team &amp; roles</a> and choose <span class="ui">Add team member</span>.</li>
+  <li>Enter their name, work email and a temporary password.</li>
+  <li>Choose their role: <strong>Administrator</strong>, <strong>HR officer</strong> or <strong>Interviewer</strong> (see <a href="{% url 'hr_help_topic' 'roles' %}">Roles and who sees what</a>).</li>
+  <li>For an HR officer, optionally tick the departments they look after. Leave all unticked for full access.</li>
+  <li>Save, then send them the sign-in details and ask them to change the password straight away.</li>
+</ol>
+
+<h2>Changing a role or departments</h2>
+<p>Choose <span class="ui">Edit</span> next to the person on the team list. Changes apply the next time they open a page.</p>
+
+<h2>Removing access</h2>
+<p>Use <span class="ui">Deactivate</span> on the team list. The person can no longer sign in, but everything they did (status changes, notes, feedback) stays on record. Use <span class="ui">Reactivate</span> to restore access.</p>
+<p class="help-warning">Don't share accounts. Each person needs their own, so the history shows who did what.</p>

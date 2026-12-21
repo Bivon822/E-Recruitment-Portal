@@ -1,0 +1,26 @@
+<p>Every staff member has one role. The role decides which menu items they see and what they can do.</p>
+
+<table class="help-table">
+  <tr><th>Role</th><th>Can</th><th>Can't</th></tr>
+  <tr>
+    <td><strong>Administrator</strong></td>
+    <td>Everything: publish and approve jobs, manage all departments and applicants, add staff, edit email templates.</td>
+    <td>Nothing is restricted.</td>
+  </tr>
+  <tr>
+    <td><strong>HR officer</strong></td>
+    <td>Write jobs and send them for approval, review and move applicants, schedule interviews, create offers, use the talent pool, analytics and reports.</td>
+    <td>Publish a job without approval, add staff, or change email templates.</td>
+  </tr>
+  <tr>
+    <td><strong>Interviewer</strong></td>
+    <td>See the interviews they are on the panel for, open those candidates' profiles, and give feedback.</td>
+    <td>See any other applicant, job or report.</td>
+  </tr>
+</table>
+
+<h2>Department limits for HR officers</h2>
+<p>An HR officer can be limited to one or more departments. They then only see the jobs, applicants, interviews, analytics and reports for those departments, everywhere in the workspace, including exports. An HR officer with no departments set sees all of them.</p>
+
+<p class="help-note">Your role is shown in the account menu at the top right, under your email address.</p>
+{% if user.is_superuser %}<p>To change someone's role or departments, see <a href="{% url 'hr_help_topic' 'team-and-roles' %}">Adding staff and setting roles</a>.</p>{% endif %}

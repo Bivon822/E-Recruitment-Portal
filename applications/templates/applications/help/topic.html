@@ -1,0 +1,47 @@
+{% extends "hr_base.html" %}
+
+{% block title %}{{ topic.title }} · Help{% endblock %}
+
+{% block content %}
+<header class="help-hero">
+  <div class="help-hero-text">
+    <a href="{% url 'hr_help' %}" class="help-hero-title help-hero-link">Help</a>
+    <span class="help-hero-sub">{{ section_name }}</span>
+  </div>
+  <a href="{% url 'hr_help' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-grid" aria-hidden="true"></i> All topics</a>
+</header>
+
+<div class="help-layout">
+  <nav class="help-toc" aria-label="Help topics">
+    {% for section, topics in groups %}
+    <div class="help-toc-section">{{ section }}</div>
+    <ul>
+      {% for t in topics %}
+      <li><a href="{% url 'hr_help_topic' t.slug %}" {% if t.slug == topic.slug %}class="active" aria-current="page"{% endif %}>{{ t.title }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+  </nav>
+
+  <article class="help-article">
+    <h1>{{ topic.title }}</h1>
+    <p class="help-lead">{{ topic.summary }}</p>
+    {% include body_template %}
+
+    <nav class="help-pager" aria-label="More topics">
+      {% if previous_topic %}
+      <a href="{% url 'hr_help_topic' previous_topic.slug %}" class="help-pager-link">
+        <span class="help-pager-dir"><i class="bi bi-arrow-left" aria-hidden="true"></i> Previous</span>
+        <span>{{ previous_topic.title }}</span>
+      </a>
+      {% else %}<span></span>{% endif %}
+      {% if next_topic %}
+      <a href="{% url 'hr_help_topic' next_topic.slug %}" class="help-pager-link text-end">
+        <span class="help-pager-dir">Next <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+        <span>{{ next_topic.title }}</span>
+      </a>
+      {% endif %}
+    </nav>
+  </article>
+</div>
+{% endblock %}

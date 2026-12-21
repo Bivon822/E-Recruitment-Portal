@@ -45,6 +45,11 @@
         </a>
         {% endif %}
 
+        <a href="{% url 'hr_help' %}" class="help-btn {% if url_name == 'hr_help' or url_name == 'hr_help_topic' %}active{% endif %}"
+           title="User guide" aria-label="User guide">
+          <i class="bi bi-book" aria-hidden="true"></i>
+        </a>
+
         {% include "includes/notifications_menu.html" %}
 
         <div class="dropdown">

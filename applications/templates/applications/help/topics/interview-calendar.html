@@ -1,0 +1,8 @@
+<h2>The list</h2>
+<p><a href="{% url 'hr_interviews' %}">Interviews</a> has two tabs, <span class="ui">Upcoming</span> and <span class="ui">Past</span>, listing each interview with the candidate, job, time, format and panel. {% if user.is_interviewer %}You only see interviews you are on the panel for.{% endif %}</p>
+
+<h2>The calendar</h2>
+<p>Switch to the <a href="{% url 'interview_calendar' %}"><span class="ui">Calendar</span></a> tab to see interviews by month, week or as an agenda. Click an interview to open the candidate.</p>
+
+<h2>Adding interviews to your own calendar</h2>
+<p>Each invitation email includes a calendar file. Open it to add the interview to Outlook, Google Calendar or your phone.</p>

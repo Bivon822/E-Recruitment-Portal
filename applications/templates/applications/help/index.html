@@ -1,0 +1,62 @@
+{% extends "hr_base.html" %}
+
+{% block title %}Help{% endblock %}
+
+{% block content %}
+<header class="help-hero">
+  <div class="help-hero-text">
+    <h1 class="help-hero-title">Help</h1>
+    <span class="help-hero-sub">How this portal works, and how to run it</span>
+  </div>
+  <div class="help-search">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <label for="helpSearch" class="visually-hidden">Search the guide</label>
+    <input type="search" id="helpSearch" class="form-control" placeholder="Search the guide…" autocomplete="off" data-help-search>
+  </div>
+</header>
+
+<div class="help-board">
+  {% for section, topics in groups %}
+  <section class="help-group" data-help-group>
+    <h2 class="help-group-title">{{ section }}</h2>
+    <div class="help-grid">
+      {% for topic in topics %}
+      <a href="{% url 'hr_help_topic' topic.slug %}" class="help-card" data-help-item
+         data-help-text="{{ topic.title|lower }} {{ topic.summary|lower }}">
+        <span class="help-card-title">{{ topic.title }}{% if topic.audience == "admins" %} <span class="help-badge">Admins</span>{% endif %}</span>
+        <span class="help-card-summary">{{ topic.summary }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+  <p class="help-no-results" hidden data-help-empty>No topics match your search. Try a shorter word, such as "interview" or "offer".</p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var input = document.querySelector("[data-help-search]");
+  if (!input) return;
+  var groups = document.querySelectorAll("[data-help-group]");
+  var empty = document.querySelector("[data-help-empty]");
+  input.addEventListener("input", function () {
+    var words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    var shown = 0;
+    groups.forEach(function (group) {
+      var visible = 0;
+      group.querySelectorAll("[data-help-item]").forEach(function (item) {
+        var text = item.getAttribute("data-help-text");
+        var match = words.every(function (w) { return text.indexOf(w) !== -1; });
+        item.hidden = !match;
+        if (match) visible++;
+      });
+      group.hidden = visible === 0;
+      shown += visible;
+    });
+    empty.hidden = shown !== 0;
+  });
+})();
+</script>
+{% endblock %}

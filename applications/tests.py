@@ -1041,3 +1041,48 @@ class ReportsTests(BaseTestCase):
         self.client.force_login(self.hr)
         response = self.client.get(reverse("hr_dashboard"))
         self.assertContains(response, self.url)
+
+
+class HelpGuideTests(BaseTestCase):
+    """Staff user guide: every topic renders, and each role sees only its topics."""
+
+    def setUp(self):
+        super().setUp()
+        self.admin = User.objects.create_superuser("admin", "admin@example.com", "x")
+        self.interviewer = User.objects.create_user("iv", "iv@example.com", "x", is_staff=True, role="interviewer")
+
+    def test_every_topic_renders_for_an_administrator(self):
+        from .help_guide import TOPICS
+        self.client.force_login(self.admin)
+        index = self.client.get(reverse("hr_help"))
+        self.assertEqual(index.status_code, 200)
+        for topic in TOPICS:
+            response = self.client.get(reverse("hr_help_topic", args=[topic["slug"]]))
+            self.assertEqual(response.status_code, 200, topic["slug"])
+            self.assertContains(response, topic["title"].replace("&", "&amp;"))
+            self.assertContains(index, reverse("hr_help_topic", args=[topic["slug"]]))
+
+    def test_hr_officer_does_not_see_admin_topics(self):
+        self.client.force_login(self.hr)
+        self.assertNotContains(self.client.get(reverse("hr_help")), "Email templates")
+        self.assertEqual(self.client.get(reverse("hr_help_topic", args=["email-templates"])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("hr_help_topic", args=["posting-a-job"])).status_code, 200)
+
+    def test_interviewer_sees_only_staff_topics(self):
+        self.client.force_login(self.interviewer)
+        response = self.client.get(reverse("hr_help"))
+        self.assertContains(response, "Giving interview feedback")
+        self.assertNotContains(response, "Posting a job")
+        self.assertEqual(self.client.get(reverse("hr_help_topic", args=["reports"])).status_code, 404)
+        # Topics shared with interviewers must not link to pages they can't open.
+        page = self.client.get(reverse("hr_help_topic", args=["how-it-works"]))
+        self.assertNotContains(page, reverse("hr_reports"))
+
+    def test_applicants_cannot_open_the_staff_guide(self):
+        self.client.force_login(self.user)
+        self.assertNotEqual(self.client.get(reverse("hr_help")).status_code, 200)
+
+    def test_unknown_topic_is_404_and_book_button_is_in_top_bar(self):
+        self.client.force_login(self.hr)
+        self.assertEqual(self.client.get(reverse("hr_help_topic", args=["nope"])).status_code, 404)
+        self.assertContains(self.client.get(reverse("hr_dashboard")), 'aria-label="User guide"')

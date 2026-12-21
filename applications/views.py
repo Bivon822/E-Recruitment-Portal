@@ -32,7 +32,7 @@ from applicants.utils import get_profile_status
 from applicants.views import is_profile_complete
 from jobs.models import Job
 
-from . import analytics, reports
+from . import analytics, help_guide, reports
 from .email_defaults import PLACEHOLDERS
 from .emails import (
     absolute_url,
@@ -747,6 +747,31 @@ def hr_reports_export(request):
             app.get_rejection_reason_display(), offer.get_status_display() if offer else "",
         )])
     return response
+
+
+# ================= HELP / USER GUIDE ================= #
+
+@hr_required
+def hr_help(request):
+    return render(request, "applications/help/index.html", {
+        "groups": help_guide.grouped_topics(request.user),
+    })
+
+
+@hr_required
+def hr_help_topic(request, slug):
+    topic = help_guide.TOPIC_INDEX.get(slug)
+    if topic is None or not help_guide.can_see(request.user, topic):
+        raise Http404("No such help topic.")
+    previous_topic, next_topic = help_guide.neighbours(request.user, slug)
+    return render(request, "applications/help/topic.html", {
+        "topic": topic,
+        "section_name": help_guide.SECTION_NAMES[topic["section"]],
+        "groups": help_guide.grouped_topics(request.user),
+        "previous_topic": previous_topic,
+        "next_topic": next_topic,
+        "body_template": f"applications/help/topics/{slug}.html",
+    })
 
 
 # ================= TALENT POOL ================= #

@@ -1,0 +1,22 @@
+<p>The portal sends these emails automatically. <a href="{% url 'hr_email_templates' %}">Email templates</a> lets you change their wording.</p>
+<table class="help-table">
+  <tr><th>Email</th><th>Sent when</th></tr>
+  <tr><td>Application received</td><td>A candidate applies</td></tr>
+  <tr><td>Shortlisted</td><td>An application moves to Shortlisted</td></tr>
+  <tr><td>Not selected (rejection)</td><td>An application moves to Rejected</td></tr>
+  <tr><td>Interview invitation</td><td>An interview is scheduled or changed</td></tr>
+  <tr><td>Offer letter</td><td>An offer letter is generated</td></tr>
+</table>
+
+<h2>Editing an email</h2>
+<ol class="help-steps">
+  <li>Choose the email from the list.</li>
+  <li>Edit the subject and message. Click a placeholder in the list to insert it.</li>
+  <li>Choose <span class="ui">Save template</span>, or <span class="ui">Save &amp; send test to me</span> to see it in your own inbox. The preview shows the saved version with sample details.</li>
+</ol>
+
+<h2>Placeholders</h2>
+<p>Placeholders are written in curly brackets, for example <code>{applicant_name}</code>, and are replaced with the real details when the email is sent. Common ones: <code>{applicant_name}</code>, <code>{job_title}</code>, <code>{job_reference}</code>, <code>{application_number}</code>, <code>{portal_link}</code> and <code>{organisation}</code>. Interview emails can also use <code>{interview_date}</code>, <code>{interview_time}</code>, <code>{interview_location}</code> and <code>{interview_notes}</code>.</p>
+
+<h2>Switching an email off</h2>
+<p>Untick <span class="ui">Send this email</span> to stop sending it. Candidates still see the update in the portal.</p>

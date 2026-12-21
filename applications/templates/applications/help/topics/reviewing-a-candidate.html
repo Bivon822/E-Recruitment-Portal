@@ -1,0 +1,22 @@
+<p>Click any applicant's name to open their candidate page. It brings everything about one application together.</p>
+
+<h2>What's on the page</h2>
+<ul>
+  <li><strong>Profile:</strong> personal details, education, experience, certifications and referees.</li>
+  <li><strong>Documents:</strong> the CV, ID and any other files the candidate uploaded. Open them in a new tab.</li>
+  <li><strong>Progress:</strong> the application's current stage and the full history of who changed it and when.</li>
+  <li><strong>Interview:</strong> the date, format and panel, and the panel's scores once given.</li>
+  {% if not user.is_interviewer %}<li><strong>Internal notes:</strong> comments for colleagues. Candidates never see them.</li>{% endif %}
+</ul>
+
+{% if not user.is_interviewer %}
+<h2>Actions</h2>
+<ul>
+  <li><strong>Change the stage</strong> using the stage menu (see <a href="{% url 'hr_help_topic' 'statuses' %}">What each status means</a>).</li>
+  <li><strong>Schedule an interview</strong> (see <a href="{% url 'hr_help_topic' 'scheduling-interviews' %}">Scheduling an interview</a>).</li>
+  <li><strong>Send offer letter</strong> once the candidate is Selected.</li>
+  <li><span class="ui">Profile PDF</span> for a printable summary of the candidate, useful for panel packs.</li>
+</ul>
+{% else %}
+<p>As an interviewer, you can open the profiles of candidates whose interview panel you are on, and give feedback.</p>
+{% endif %}

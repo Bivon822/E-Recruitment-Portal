@@ -1,0 +1,13 @@
+<p>Every job belongs to a department. Departments also decide which HR officers see which jobs and applicants (see <a href="{% url 'hr_help_topic' 'roles' %}">Roles and who sees what</a>).</p>
+
+<h2>Adding a department</h2>
+<ol class="help-steps">
+  <li>Go to <a href="{% url 'hr_department_list' %}"><span class="ui">Jobs</span> → <span class="ui">Departments</span></a>.</li>
+  <li>Choose <span class="ui">Add department</span>, enter the name and save.</li>
+</ol>
+
+<h2>Renaming or deleting</h2>
+<p>Use the actions next to a department in the list. Renaming is safe: jobs keep their department.</p>
+<p>A department can only be deleted once it has no jobs. Move its jobs to another department (edit each job), or delete them, first. To simply stop using a department, stop posting jobs in it.</p>
+
+<p class="help-note">Only staff with access to <strong>all</strong> departments (administrators, and HR officers with no department limit) can add, rename or delete departments.</p>

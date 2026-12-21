@@ -1,0 +1,33 @@
+<h2>The top bar</h2>
+<ul>
+  {% if not user.is_interviewer %}
+  <li><strong>Search</strong> finds applicants by name or email, or by the title of the job they applied for.</li>
+  <li><span class="ui">Post a job</span> starts a new job advert.</li>
+  {% endif %}
+  <li>The <strong>book</strong> button opens this guide.</li>
+  <li>The <strong>bell</strong> shows notifications, such as a new application, a job waiting for approval, or being added to an interview panel. Click one to go straight to the page it is about.</li>
+  <li>Your <strong>name</strong> opens the account menu: view the careers site, change password, sign out.</li>
+</ul>
+
+<h2>The side menu</h2>
+<p>The menu is kept short on purpose. Related pages open as tabs inside the main pages; for example, departments are a tab on <span class="ui">Jobs</span>, and the calendar is a tab on <span class="ui">Interviews</span>.</p>
+{% if user.is_interviewer %}
+<p>As an interviewer you only see <span class="ui">My interviews</span>.</p>
+{% else %}
+<ul>
+  <li><strong>Hiring:</strong> Dashboard, Jobs, Applicants, Interviews.</li>
+  <li><strong>Insights:</strong> Talent pool, Analytics, Reports.</li>
+  {% if user.is_superuser %}<li><strong>Admin:</strong> Team &amp; roles, Email templates.</li>{% endif %}
+</ul>
+On a phone or small screen, open the menu with the <i class="bi bi-list" aria-hidden="true"></i> button at the top left.
+
+<h2>The dashboard</h2>
+<p>Start your day here. It shows:</p>
+<ul>
+  <li>The <strong>hiring pipeline</strong>: how many applications are at each stage.</li>
+  <li><strong>Recent applications</strong> and the <strong>most applied-for jobs</strong>.</li>
+  {% if user.is_superuser %}<li><strong>Jobs awaiting your approval</strong>.</li>{% endif %}
+  <li><strong>Feedback you owe</strong> for interviews you sat on.</li>
+  <li><strong>Upcoming interviews</strong>, <strong>offers awaiting a reply</strong>, and <strong>jobs closing within 7 days</strong>.</li>
+</ul>
+{% endif %}

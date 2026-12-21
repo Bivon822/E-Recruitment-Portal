@@ -1,0 +1,30 @@
+<p>The portal runs the whole hiring journey in one place. Candidates use the public careers site; staff use this HR workspace.</p>
+
+<h2>The journey, step by step</h2>
+<ol class="help-steps">
+  <li><strong>A job is posted.</strong> An HR officer writes the advert and sends it for approval. An administrator approves it and it appears on the careers site.</li>
+  <li><strong>Candidates apply.</strong> They register, complete their profile (personal details, education, experience, certifications, referees, CV and ID), then apply with one click. Each application gets a number such as <span class="ui">APP-2026-00042</span>.</li>
+  <li><strong>HR reviews.</strong> New applications arrive as <span class="ui">Submitted</span>. HR moves the right people to <span class="ui">Under review</span> and <span class="ui">Shortlisted</span>, and rejects the rest with an internal reason.</li>
+  <li><strong>Interviews.</strong> HR schedules an interview and picks a panel. The candidate and panel get an email with a calendar invite. After the interview, each panel member scores the candidate.</li>
+  <li><strong>Decision and offer.</strong> HR marks the chosen candidate <span class="ui">Selected</span> and creates an offer letter. The candidate accepts or declines it in the portal.</li>
+</ol>
+
+<p class="help-tip"><strong>The candidate always knows where they stand.</strong> Every status change updates the progress tracker on their "My applications" page, and some changes also send an email (see <a href="{% url 'hr_help_topic' 'statuses' %}">What each status means</a>).</p>
+
+<h2>Where things live</h2>
+<table class="help-table">
+  <tr><th>To…</th><th>Go to</th></tr>
+  {% if not user.is_interviewer %}
+  <tr><td>See what needs attention today</td><td><span class="ui">Dashboard</span></td></tr>
+  <tr><td>Post or edit jobs, manage departments</td><td><span class="ui">Jobs</span></td></tr>
+  <tr><td>Review and move applicants</td><td><span class="ui">Applicants</span></td></tr>
+  {% endif %}
+  <tr><td>See interviews and give feedback</td><td><span class="ui">Interviews</span></td></tr>
+  {% if not user.is_interviewer %}
+  <tr><td>Find past candidates</td><td><span class="ui">Talent pool</span></td></tr>
+  <tr><td>Trends and figures</td><td><span class="ui">Analytics</span> and <span class="ui">Reports</span></td></tr>
+  {% endif %}
+  {% if user.is_superuser %}
+  <tr><td>Staff accounts and email wording</td><td><span class="ui">Team &amp; roles</span> and <span class="ui">Email templates</span></td></tr>
+  {% endif %}
+</table>
