@@ -2805,11 +2805,26 @@ html:has(> body.app-shell) {
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
+.help-btn-icon {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Stays a light tile with a green outline icon, like the reference design. */
 .help-btn:hover,
 .help-btn:focus-visible,
 .help-btn.active {
-    color: var(--theme-on-primary);
-    background: var(--theme-primary);
+    color: var(--theme-hover);
+    background: #d9eec8;
+}
+
+.help-btn.active {
+    box-shadow: inset 0 0 0 1px rgba(var(--theme-primary-rgb), 0.45);
 }
 
 .help-hero {
