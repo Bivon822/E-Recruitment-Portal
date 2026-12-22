@@ -7,21 +7,92 @@
 <style>
   #calendar {
     --fc-border-color: var(--line);
-    --fc-today-bg-color: var(--brand-50);
+    --fc-today-bg-color: transparent;
+    --fc-page-bg-color: #fff;
+    --fc-neutral-bg-color: #f8faf9;
     --fc-button-bg-color: #fff;
     --fc-button-text-color: var(--ink-2);
     --fc-button-border-color: var(--line);
-    --fc-button-hover-bg-color: var(--brand-50);
+    --fc-button-hover-bg-color: var(--theme-tint);
     --fc-button-hover-border-color: #cfe6bb;
-    --fc-button-active-bg-color: var(--brand-500);
-    --fc-button-active-border-color: var(--brand-500);
-    --fc-event-bg-color: var(--brand-500);
-    --fc-event-border-color: var(--brand-500);
+    --fc-button-active-bg-color: var(--theme-primary);
+    --fc-button-active-border-color: var(--theme-primary);
+    --fc-event-bg-color: var(--theme-primary);
+    --fc-event-border-color: var(--theme-primary);
+    font-size: .8rem;
   }
-  .fc .fc-toolbar-title { font-size: 1.1rem; font-weight: 700; }
-  .fc .fc-button { font-size: .85rem; font-weight: 600; border-radius: 8px !important; text-transform: capitalize; }
-  .fc .fc-button-primary:not(:disabled).fc-button-active { color: #fff; }
-  .fc-event { cursor: pointer; font-size: .78rem; }
+
+  /* Toolbar */
+  #calendar .fc-header-toolbar { margin-bottom: .75rem; gap: .5rem; flex-wrap: wrap; }
+  #calendar .fc-toolbar-title { font-size: 1rem; font-weight: 800; }
+  #calendar .fc-button {
+    font-size: .78rem; font-weight: 700; padding: .3rem .65rem;
+    border-radius: 7px !important; text-transform: capitalize; box-shadow: none !important;
+  }
+  #calendar .fc-button-group { gap: 4px; }
+  #calendar .fc-button-primary:not(:disabled).fc-button-active,
+  #calendar .fc-button-primary:not(:disabled):active { color: var(--theme-on-primary); }
+  #calendar .fc-today-button:disabled { opacity: .5; }
+
+  /* The calendar grows to fit (height: auto), so its inner scrollbars are never needed;
+     hiding them stops FullCalendar reserving an empty strip on the right. */
+  #calendar .fc-scroller { overflow: hidden !important; }
+  /* FullCalendar fixes table widths in pixels when it first draws; keep them filling the card. */
+  #calendar .fc-col-header,
+  #calendar .fc-daygrid-body,
+  #calendar .fc-daygrid-body > table,
+  #calendar .fc-timegrid-body,
+  #calendar .fc-timegrid-body table { width: 100% !important; }
+
+  /* Calendar links are not "links" visually: no underline, normal text colour. */
+  #calendar a { text-decoration: none; }
+
+  /* Weekday header */
+  #calendar .fc-col-header-cell { background: #f8faf9; }
+  #calendar .fc-col-header-cell-cushion {
+    padding: 6px 4px; font-size: .68rem; font-weight: 800; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* Day cells: compact */
+  #calendar .fc-daygrid-day-frame { min-height: 68px; }
+  #calendar .fc-daygrid-day-top { flex-direction: row; padding: 4px 4px 0; }
+  #calendar .fc-daygrid-day-number {
+    font-size: .75rem; font-weight: 700; color: var(--ink-2);
+    width: 22px; height: 22px; padding: 0; display: grid; place-items: center; border-radius: 50%;
+  }
+  #calendar .fc-day-other .fc-daygrid-day-number { color: #b9c3be; }
+  #calendar .fc-day-today .fc-daygrid-day-number { background: var(--theme-primary); color: var(--theme-on-primary); }
+  #calendar .fc-day-sat, #calendar .fc-day-sun { background: #fbfcfb; }
+
+  /* Events: small green chips with the time */
+  #calendar .fc-daygrid-event {
+    margin: 1px 3px 0; padding: 1px 5px; border-radius: 5px; font-size: .72rem;
+    background: var(--theme-tint); color: var(--theme-text); border: 0;
+    white-space: nowrap; overflow: hidden;
+  }
+  #calendar .fc-daygrid-event:hover { background: #d9eec8; }
+  #calendar .fc-daygrid-dot-event .fc-event-title { font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+  #calendar .fc-daygrid-event-dot { border-color: var(--theme-primary); margin: 0 4px 0 0; }
+  #calendar .fc-event-time { font-weight: 600; margin-right: 3px; }
+  #calendar .fc-daygrid-more-link { font-size: .7rem; font-weight: 700; color: var(--theme-text); margin-left: 4px; }
+
+  /* Week view and agenda */
+  #calendar .fc-timegrid-slot { height: 1.6em; }
+  #calendar .fc-timegrid-slot-label-cushion,
+  #calendar .fc-timegrid-axis-cushion { font-size: .7rem; color: var(--muted); }
+  #calendar .fc-timegrid-event .fc-event-main { padding: 2px 4px; font-size: .72rem; }
+  #calendar .fc-list { border-radius: 8px; overflow: hidden; }
+  #calendar .fc-list-day-cushion { background: #f8faf9; font-size: .75rem; }
+  #calendar .fc-list-day-text, #calendar .fc-list-day-side-text { color: var(--ink); font-weight: 800; }
+  #calendar .fc-list-event td { font-size: .8rem; }
+  #calendar .fc-list-event:hover td { background: var(--theme-tint); }
+  #calendar .fc-list-event-title a { color: var(--ink); font-weight: 600; }
+
+  @media (max-width: 767.98px) {
+    #calendar .fc-header-toolbar { flex-direction: column; align-items: stretch; }
+    #calendar .fc-toolbar-chunk { display: flex; justify-content: center; }
+  }
 </style>
 {% endblock %}
 
@@ -37,7 +108,7 @@
   </nav>
 </header>
 
-<section class="app-card p-3">
+<section class="app-card calendar-card p-3">
   <div id="calendar"></div>
 </section>
 {% endblock %}
@@ -49,12 +120,31 @@ document.addEventListener("DOMContentLoaded", function () {
   const calendar = new FullCalendar.Calendar(document.getElementById("calendar"), {
     initialView: window.innerWidth < 768 ? "listMonth" : "dayGridMonth",
     height: "auto",
+    fixedWeekCount: false,          // only the weeks this month needs (no extra row)
+    dayMaxEvents: 2,                // "+2 more" instead of stretching a day
+    firstDay: 1,                    // weeks start on Monday
     headerToolbar: { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,listMonth" },
-    buttonText: { listMonth: "agenda" },
+    buttonText: { today: "Today", month: "Month", week: "Week", listMonth: "Agenda" },
+    dayHeaderFormat: { weekday: "short" },
+    slotMinTime: "07:00:00",
+    slotMaxTime: "19:00:00",
+    allDaySlot: false,
+    eventMinHeight: 22,             // short interviews stay readable in week view
+    nowIndicator: true,
     events: "{% url 'interview_events' %}",
     eventTimeFormat: { hour: "numeric", minute: "2-digit", meridiem: "short" },
+    eventDidMount: function (info) {
+      // Full details on hover, since titles are shortened to fit.
+      const where = info.event.extendedProps.description;
+      info.el.title = info.event.title + (where ? "\n" + where : "");
+    },
   });
   calendar.render();
+  // Re-measure once the web font has loaded, so columns use the full width.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { calendar.updateSize(); });
+  }
+  window.addEventListener("load", function () { calendar.updateSize(); });
 });
 </script>
 {% endblock %}

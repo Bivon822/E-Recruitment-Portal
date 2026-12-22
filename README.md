@@ -1,108 +1,116 @@
+# E-Recruitment Portal
+
+A full-stack **recruitment management system** built with Django. It runs the whole hiring process in one place, from posting a job to a signed offer, for three groups of people:
+
+* **Candidates** find jobs, apply with a reusable profile and follow their progress live.
+* **HR teams** review applicants, schedule panel interviews, collect scores, send offers and report on hiring.
+* **Administrators** approve jobs, manage staff and roles, and control the wording of automatic emails.
+
+![HR dashboard](screenshots/hr_dashboard.png)
 
 ---
 
-# E-Recruitment System (Django-Based)
+## The problem it solves
 
-A modern, full-stack **E-Recruitment Portal** designed to streamline the hiring process for both applicants and HR administrators. The system enables job posting, application tracking, interview scheduling, offer letter generation, and real-time notifications.
+Hiring by email and spreadsheet means lost CVs, candidates who never hear back, interview scores scattered across notes, and no reliable answer to "how long does it take us to hire?". This portal gives every application a clear status and a full history, keeps candidates informed automatically, and gives HR the tools and reports to hire faster and more fairly.
 
 ---
 
 ## 🚀 Features
 
-### 👤 Applicant Features
+### 👤 For candidates
 
-* User registration & secure authentication
-* Profile completion (Education, Experience, Certifications, Documents, Referees)
-* Browse available jobs
-* Apply for jobs (with validation for complete profiles)
-* Track application status:
+* Register and sign in with an **email address**; password reset by email.
+* **Reusable profile:** personal details, education, experience, certifications, referees, CV and ID. A completeness checker shows what's missing before they can apply.
+* **Job search** by keyword, department, job type and location, with "days left" deadline badges.
+* **One-click apply** with a unique application number (e.g. `APP-2026-00024`) and a confirmation page.
+* **Live progress tracker:** Submitted → Under review → Shortlisted → Interview → Offer.
+* **Email and in-app notifications** at key steps; interview invitations include a calendar (`.ics`) file.
+* **Offer letters:** download the PDF and accept or decline online.
+* Withdraw an application before a final decision.
 
-  * Submitted
-  * Under Review
-  * Shortlisted
-  * Interview
-  * Selected
-  * Rejected
-* Receive email notifications:
+### 🏢 For HR teams
 
-  * Application confirmation
-  * Status updates
-  * Interview invitations
-* Download offer letters (PDF)
-* Accept or decline job offers
+* **Dashboard:** hiring pipeline, recent applications, upcoming interviews, feedback you owe, offers awaiting reply and jobs closing soon.
+* **Job management with approvals:** HR officers draft jobs and submit them; administrators approve them or send them back with comments.
+* **Applicant tracking:** stage tabs, search and filters, bulk status updates, internal notes, full status history, and CSV export.
+* **Internal rejection reasons:** recorded for reporting, never shown to the candidate.
+* **Interview scheduling:** in person, video or phone, with an interview panel, optional instructions (with sensible defaults), a live email preview and calendar invites for the candidate and panel.
+* **Structured interview feedback:** each panel member scores four areas (1–5) and gives a hire recommendation; scores are averaged automatically.
+* **Offer letters** generated as PDF and tracked (pending, accepted, declined).
+* **Talent pool:** search everyone who has registered by skills, qualification or county, and invite them to apply for a new job.
+* **Analytics:** time to hire, time to first review, stage conversion, offer acceptance, weekly trend, candidate sources and rejection reasons.
+* **Reports:** filter by period, department, job, stage and source. Includes summary figures, tables by job and department, interviews and offers. Print-ready A4 / Save as PDF, plus Excel (CSV) export.
+* **Built-in user guide:** a searchable help centre with 22 step-by-step topics, opened from the book icon in the top bar.
 
----
+### 🛡️ For administrators
 
-### 🏢 HR/Admin Features
+* **Role-based access:** Administrator, HR officer and Interviewer. HR officers can be limited to specific departments, and the limit applies everywhere (lists, exports, analytics and reports).
+* **Team & roles:** add staff, set roles and departments, and deactivate accounts without losing their history.
+* **Editable email templates** with placeholders (e.g. `{applicant_name}`, `{job_title}`), a preview and "send test to me".
 
-* Secure HR/Admin authentication
-* Create and manage job postings
-* View and filter applicants
-* Update application status
-* Schedule interviews
-* Generate and send offer letters (PDF)
-* Track offer responses (Accepted / Declined)
-* Export applicant details as PDF
-* Dashboard analytics (applications, job stats)
-* Real-time notifications for new applications
+### 💬 Help chat
+
+A simple rule-based chat assistant answers common questions about registering, applying, profiles and application status.
 
 ---
 
-### 🔔 Notification System
+## 👥 Roles
 
-* HR receives alerts when new applications are submitted
-* Notifications can be marked as read
-* Timestamp display (e.g., “2 minutes ago”)
-
----
-
-### 📧 Email System
-
-* HTML-based email templates
-* Application confirmation emails
-* Interview invitations
-* Status update notifications
-* Offer letter delivery via email attachment
+| Role | Can |
+| --- | --- |
+| **Applicant** | Build a profile, apply for jobs, track progress, respond to offers |
+| **Interviewer** | See interviews they are on the panel for, view those candidates, give feedback |
+| **HR officer** | Draft and submit jobs, manage applicants and interviews, send offers, use analytics and reports (optionally limited to some departments) |
+| **Administrator** | Everything, including publishing/approving jobs, managing staff and editing email templates |
 
 ---
 
-## 🛠️ Technologies Used
+## 🔒 Security
 
-* **Backend:** Django (Python)
-* **Frontend:** HTML, CSS, Bootstrap
-* **Database:** SQLite (development)
-* **PDF Generation:** ReportLab, xhtml2pdf
-* **Email Service:** SMTP (Gmail / custom)
-* **Authentication:** Django Auth System
+* Secrets and settings come from environment variables (`.env`), never from code.
+* Server-side permission checks on every HR action, scoped by role and department.
+* Uploaded documents use random file names and are only served through views that check the user is the owner or authorised staff.
+* CSV exports are protected against spreadsheet formula injection.
+* Secure cookies, HTTPS redirect and HSTS switch on automatically in production.
+* Every status change is recorded with who made it and when.
 
 ---
 
-## 📂 Project Structure
+## 🛠️ Technologies
 
-```bash
-e-recruitment-system/
-│
-├── accounts/            # User authentication & roles
-├── applicants/          # Applicant profiles
-├── jobs/                # Job management
-├── applications/        # Applications, interviews, notifications
-│
-├── templates/           # HTML templates
-├── static/              # CSS, JS, images
-├── screenshots/         # README images
-├── media/               # Uploaded files
-│
-├── project_name/        # Django project settings
-│
-├── db.sqlite3
+* **Backend:** Python, Django 6, django-crispy-forms (Bootstrap 5)
+* **Frontend:** HTML, CSS, Bootstrap 5, Bootstrap Icons, vanilla JavaScript, FullCalendar
+* **Database:** SQLite (development); PostgreSQL recommended for production
+* **Documents:** ReportLab, xhtml2pdf (PDF offer letters and profiles)
+* **Email:** SMTP with HTML templates and calendar (`.ics`) attachments
+* **Testing:** Django test framework (95 automated tests)
+
+---
+
+## 📂 Project structure
+
+```text
+E-Recruitment-Portal/
+├── accounts/        # Users, email sign-in, roles and permissions
+├── applicants/      # Candidate profiles, documents, applicant dashboard
+├── applications/    # Applications, interviews, feedback, offers, emails,
+│                    # analytics, reports and the staff help guide
+├── jobs/            # Job postings, approvals and departments pages
+├── departments/     # Department model
+├── chatbot/         # Help chat assistant
+├── config/          # Django settings and URLs
+├── templates/       # Shared page layouts
+├── static/          # CSS, JavaScript and images
+├── screenshots/     # Images used in this README
+├── .env.example     # Every setting, documented
 ├── manage.py
-├── requirements.txt
-└── README.md
+└── requirements.txt
 ```
 
 ---
 
-## ⚙️ Installation Guide
+## ⚙️ Getting started
 
 ### 1. Clone the repository
 
@@ -111,13 +119,11 @@ git clone https://github.com/Bivon822/E-Recruitment-Portal.git
 cd E-Recruitment-Portal
 ```
 
-### 2. Create virtual environment
+### 2. Create and activate a virtual environment
 
 ```bash
 python -m venv venv
 ```
-
-Activate it:
 
 **Windows**
 
@@ -131,19 +137,13 @@ venv\Scripts\activate
 source venv/bin/activate
 ```
 
----
-
 ### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
----
-
-### 4. Configure environment variables
-
-Secrets are read from environment variables (or a local `.env` file, which git ignores).
+### 4. Configure settings
 
 ```bash
 cp .env.example .env
@@ -151,135 +151,91 @@ cp .env.example .env
 
 Then edit `.env`:
 
-* `DJANGO_DEBUG=True` for local development
-* `DJANGO_SECRET_KEY` — generate one with
+* `DJANGO_DEBUG=True` for local development.
+* `DJANGO_SECRET_KEY`: generate one with
   `python -c "from django.core.management.utils import get_random_secret_key as g; print(g())"`
-* `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD` — SMTP credentials. In development,
-  emails are printed to the console unless you set `EMAIL_BACKEND`.
+* `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD`: SMTP credentials (for Gmail, use an app password). In development, emails are printed to the console unless you set `EMAIL_BACKEND`.
+* `ORGANISATION_NAME`, `SITE_URL` and the other options are explained in `.env.example`.
 
 Never commit `.env`, `db.sqlite3` or the `media/` folder.
 
----
-
-### 5. Apply migrations
+### 5. Create the database and an administrator
 
 ```bash
 python manage.py migrate
-```
-
----
-
-### 6. Create superuser
-
-```bash
 python manage.py createsuperuser
 ```
 
----
+Sign in with the administrator's **email address**. Add HR officers and interviewers from **Team & roles → Add team member**.
 
-Only superusers can create HR accounts (HR panel → *Add HR/Admin*).
-
----
-
-### 7. Run the tests
+### 6. Run the tests
 
 ```bash
 python manage.py test
 ```
 
----
-
-### 8. Run the server
+### 7. Start the server
 
 ```bash
 python manage.py runserver
 ```
 
-Open in browser:
-
-```
-http://127.0.0.1:8000
-```
+Open <http://127.0.0.1:8000>.
 
 ---
 
-## 🔒 Production notes
+## 🌐 Production notes
 
-* Set `DJANGO_DEBUG=False`, a strong `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`
-  and `DJANGO_CSRF_TRUSTED_ORIGINS`. Secure cookies, HTTPS redirect and HSTS turn on automatically.
+* Set `DJANGO_DEBUG=False`, a strong `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` and `SITE_URL`.
 * Run `python manage.py check --deploy` before deploying.
-* **Do not let the web server serve the `media/` folder.** Uploaded CVs, IDs,
-  certificates and offer letters are only served through views that check the
-  user is the owner or HR.
+* **Do not let the web server serve the `media/` folder.** Uploaded CVs, IDs, certificates and offer letters are only served through views that check permissions.
 * Run `python manage.py collectstatic` and serve `staticfiles/`.
-
----
-
-## 👥 Default Roles
-
-| Role      | Access                              |
-| --------- | ----------------------------------- |
-| Applicant | Apply for jobs, track status        |
-| HR/Admin  | Manage jobs, applicants, interviews |
+* Use PostgreSQL instead of SQLite for real use.
 
 ---
 
 ## 📸 Screenshots
 
-### 👤 Applicant Side
+### 👤 Candidate side
 
-#### Home Page
+#### Sign in
 
-![Home](screenshots/home.png)
+![Sign in](screenshots/login.png)
 
-#### Login Page
+#### Find jobs
 
-![Login](screenshots/login.png)
+![Job listings](screenshots/job_list.png)
 
-#### Registration Page
+#### Applicant dashboard
 
-![Register](screenshots/register.png)
+![Applicant dashboard](screenshots/applicant_dashboard.png)
 
-#### Applicant Dashboard
+#### My applications: live progress tracker
 
-![Dashboard](screenshots/applicant_dashboard.png)
+![My applications](screenshots/my_applications.png)
 
-#### Job Listings
+### 🏢 HR side
 
-![Jobs](screenshots/job_list.png)
+#### Hiring overview (dashboard)
 
-#### Job Details
+![HR dashboard](screenshots/hr_dashboard.png)
 
-![Job Details](screenshots/job_detail.png)
+#### Applicants
 
-#### Offer Letter
+![Applicant list](screenshots/applicant_list.png)
 
-![Offer Letter](screenshots/offer_letter.png)
+#### Hiring analytics
 
----
-
-### 🏢 HR/Admin Side
-
-#### HR Dashboard
-
-![HR Dashboard](screenshots/hr_dashboard.png)
-
-#### Applicant List
-
-![Applicant List](screenshots/applicant_list.png)
-
-#### Job Management
-
-![Manage Jobs](screenshots/manage_jobs.png)
+![Hiring analytics](screenshots/hr_analytics.png)
 
 ---
 
-## 🚧 Future Improvements
+## 🚧 Future improvements
 
-1. AI Chatbot integration
+1. AI-assisted chat and resume parsing
 2. SMS notifications
-3. Resume parsing (AI)
-4. Multi-language support
+3. Multi-language support
+4. Rate limiting and a Content Security Policy
 
 ---
 
@@ -295,7 +251,4 @@ Full Stack Developer | IT Graduate
 
 ## 📝 License
 
-This project is licensed under the **Apache 2.0 License**.
-
----
-
+This project is licensed under the **Apache 2.0 License**. See [LICENSE](LICENSE).
