@@ -4,7 +4,8 @@ import tempfile
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
+from django.utils import timezone
 from django.urls import reverse
 
 from .models import ApplicantProfile, Document, Education
@@ -150,3 +151,40 @@ class AuthPageTests(TestCase):
         response = self.client.post("/password-reset/", {"email": "ZED@example.com"})
         self.assertRedirects(response, "/password-reset/done/")
         self.assertEqual(len(mail.outbox), 1)
+
+
+class DateOfBirthTests(SimpleTestCase):
+    """Applicants must be 18 or older."""
+
+    def form(self, dob):
+        from .forms import ApplicantProfileForm
+        return ApplicantProfileForm(data={
+            "id_number": "12345678", "date_of_birth": dob.isoformat(), "gender": "",
+            "county": "Nairobi", "address": "Box 1",
+        })
+
+    def errors(self, dob):
+        form = self.form(dob)
+        form.is_valid()
+        return form.errors.get("date_of_birth", [])
+
+    def test_age_rules(self):
+        from .forms import years_before
+        today = timezone.localdate()
+        eighteenth = years_before(today, 18)
+        self.assertEqual(self.errors(eighteenth), [])  # 18 today: allowed
+        self.assertEqual(self.errors(datetime.date(1995, 1, 1)), [])
+        self.assertIn("at least 18", self.errors(eighteenth + datetime.timedelta(days=1))[0])
+        self.assertIn("future", self.errors(today + datetime.timedelta(days=1))[0])
+        self.assertIn("valid date", self.errors(datetime.date(1905, 1, 1))[0])
+
+    def test_age_calculation_and_leap_day(self):
+        from .forms import age_on, years_before
+        self.assertEqual(age_on(datetime.date(2000, 6, 15), datetime.date(2018, 6, 14)), 17)
+        self.assertEqual(age_on(datetime.date(2000, 6, 15), datetime.date(2018, 6, 15)), 18)
+        self.assertEqual(years_before(datetime.date(2024, 2, 29), 18), datetime.date(2006, 2, 28))
+
+    def test_date_picker_is_limited(self):
+        from .forms import ApplicantProfileForm, years_before
+        attrs = ApplicantProfileForm().fields["date_of_birth"].widget.attrs
+        self.assertEqual(attrs["max"], years_before(timezone.localdate(), 18).isoformat())

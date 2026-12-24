@@ -7,6 +7,23 @@ from .models import ApplicantProfile
 from .models import Experience, Certification
 from .models import Document, Referee
 from django.contrib.auth import get_user_model
+from django.utils import timezone
+
+MIN_APPLICANT_AGE = 18
+MAX_APPLICANT_AGE = 100  # catches typos such as 1905 instead of 1995
+
+
+def age_on(dob, today):
+    """Whole years between dob and today."""
+    return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+
+
+def years_before(today, years):
+    """The same calendar day `years` years earlier (29 Feb becomes 28 Feb)."""
+    try:
+        return today.replace(year=today.year - years)
+    except ValueError:
+        return today.replace(year=today.year - years, day=28)
 
 
 class GridFormMixin:
@@ -87,6 +104,30 @@ class ApplicantProfileForm(forms.ModelForm):
             "id_number": "ID / passport number",
             "cv": "CV / résumé",
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Stop the browser's date picker from offering dates that would fail validation.
+        today = timezone.localdate()
+        self.fields["date_of_birth"].widget.attrs.update({
+            "max": years_before(today, MIN_APPLICANT_AGE).isoformat(),
+            "min": years_before(today, MAX_APPLICANT_AGE).isoformat(),
+        })
+        self.fields["date_of_birth"].help_text = f"You must be at least {MIN_APPLICANT_AGE} years old."
+
+    def clean_date_of_birth(self):
+        dob = self.cleaned_data.get("date_of_birth")
+        if not dob:
+            return dob
+        today = timezone.localdate()
+        if dob > today:
+            raise forms.ValidationError("Date of birth cannot be in the future.")
+        age = age_on(dob, today)
+        if age < MIN_APPLICANT_AGE:
+            raise forms.ValidationError(f"You must be at least {MIN_APPLICANT_AGE} years old to apply.")
+        if age > MAX_APPLICANT_AGE:
+            raise forms.ValidationError("Please enter a valid date of birth.")
+        return dob
 
 
 
