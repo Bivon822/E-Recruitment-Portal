@@ -21,3 +21,6 @@ staticfiles/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Database export used when moving to PostgreSQL (contains personal data)
+db_export.json

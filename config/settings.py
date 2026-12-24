@@ -74,6 +74,7 @@ INSTALLED_APPS = [
 
     'crispy_forms',
     'crispy_bootstrap5',
+    'anymail',
 ]
 
 MIDDLEWARE = [
@@ -111,12 +112,19 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.environ.get('SQLITE_PATH', BASE_DIR / 'db.sqlite3'),
+# PostgreSQL (e.g. Neon) when DATABASE_URL is set; otherwise a local SQLite file.
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+if DATABASE_URL:
+    from .database import database_from_url
+
+    DATABASES = {"default": database_from_url(DATABASE_URL, int(os.environ.get("DB_CONN_MAX_AGE", "60")))}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': os.environ.get('SQLITE_PATH', BASE_DIR / 'db.sqlite3'),
+        }
     }
-}
 
 
 # Password validation
@@ -193,6 +201,7 @@ REFERENCE_PREFIX = os.environ.get("REFERENCE_PREFIX", "ERP")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "E-Recruitment Portal <noreply@example.com>")
 EMAIL_TIMEOUT = 10
 
+ANYMAIL = {"BREVO_API_KEY": os.environ.get("BREVO_API_KEY", "")}
 
 # Authentication
 AUTHENTICATION_BACKENDS = [

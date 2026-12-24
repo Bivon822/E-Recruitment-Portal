@@ -81,10 +81,10 @@ A simple rule-based chat assistant answers common questions about registering, a
 
 * **Backend:** Python, Django 6, django-crispy-forms (Bootstrap 5)
 * **Frontend:** HTML, CSS, Bootstrap 5, Bootstrap Icons, vanilla JavaScript, FullCalendar
-* **Database:** SQLite (development); PostgreSQL recommended for production
+* **Database:** PostgreSQL on Neon (Django ORM); SQLite fallback for local development
 * **Documents:** ReportLab, xhtml2pdf (PDF offer letters and profiles)
 * **Email:** SMTP with HTML templates and calendar (`.ics`) attachments
-* **Testing:** Django test framework (95 automated tests)
+* **Testing:** Django test framework (100 automated tests)
 
 ---
 
@@ -155,6 +155,7 @@ Then edit `.env`:
 * `DJANGO_SECRET_KEY`: generate one with
   `python -c "from django.core.management.utils import get_random_secret_key as g; print(g())"`
 * `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD`: SMTP credentials (for Gmail, use an app password). In development, emails are printed to the console unless you set `EMAIL_BACKEND`.
+* `DATABASE_URL`: your PostgreSQL connection string (see [Database: Neon PostgreSQL](#-database-neon-postgresql)). Leave it empty to use a local SQLite file.
 * `ORGANISATION_NAME`, `SITE_URL` and the other options are explained in `.env.example`.
 
 Never commit `.env`, `db.sqlite3` or the `media/` folder.
@@ -184,13 +185,48 @@ Open <http://127.0.0.1:8000>.
 
 ---
 
+## 🐘 Database: Neon PostgreSQL
+
+The portal uses **PostgreSQL hosted on [Neon](https://neon.tech)** through Django's ORM. Without `DATABASE_URL` it falls back to SQLite.
+
+1. Create a Neon project and copy its connection string from **Connect** (Neon dashboard).
+2. Put it in `.env`:
+
+   ```bash
+   DATABASE_URL=postgresql://USER:PASSWORD@ep-xxxx.REGION.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+   ```
+
+3. Create the tables:
+
+   ```bash
+   python manage.py migrate
+   python manage.py createsuperuser
+   ```
+
+**Moving existing SQLite data to Neon** (run the export *before* setting `DATABASE_URL`):
+
+```bash
+# 1. Export from SQLite
+python -X utf8 manage.py dumpdata --natural-foreign --natural-primary --exclude contenttypes --exclude auth.permission --exclude sessions --indent 2 -o db_export.json
+
+# 2. Set DATABASE_URL in .env, then create the tables in Neon and import
+python manage.py migrate
+python -X utf8 manage.py loaddata db_export.json
+```
+
+Delete `db_export.json` afterwards: it contains personal data and password hashes (git ignores it).
+
+Connections are reused for 60 seconds with health checks, because Neon suspends idle databases. Neon's pooled endpoint (`-pooler` in the host) also works; server-side cursors are switched off for it automatically.
+
+---
+
 ## 🌐 Production notes
 
 * Set `DJANGO_DEBUG=False`, a strong `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` and `SITE_URL`.
 * Run `python manage.py check --deploy` before deploying.
 * **Do not let the web server serve the `media/` folder.** Uploaded CVs, IDs, certificates and offer letters are only served through views that check permissions.
 * Run `python manage.py collectstatic` and serve `staticfiles/`.
-* Use PostgreSQL instead of SQLite for real use.
+* Use PostgreSQL (Neon) rather than SQLite for real use.
 
 ---
 

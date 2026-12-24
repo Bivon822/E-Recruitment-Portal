@@ -14,5 +14,8 @@ def create_applicant_profile(sender, instance, created, **kwargs):
     """
     Automatically create an ApplicantProfile for users with role 'applicant'.
     """
+    if kwargs.get("raw"):
+        # Loading a fixture (e.g. moving data to PostgreSQL): the profile is in the data already.
+        return
     if created and instance.role == 'applicant':
         ApplicantProfile.objects.create(user=instance)
