@@ -24,6 +24,46 @@ body {
     min-height: var(--navbar-height);
 }
 
+.site-nav .site-nav-brand {
+    margin-right: 0.75rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.site-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.site-nav-actions .btn {
+    padding: 0.3rem 0.85rem;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.site-nav-user {
+    font-size: 0.9rem;
+    max-width: 9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Phones: smaller brand, tighter buttons, so everything fits on one line */
+@media (max-width: 420px) {
+    .site-nav .site-nav-brand { font-size: 1.05rem; }
+    .site-nav-actions { gap: 0.4rem; }
+    .site-nav-actions .btn { padding: 0.25rem 0.65rem; font-size: 0.85rem; }
+}
+
+@media (max-width: 340px) {
+    .site-nav-brand-full { display: none; }
+}
+
 /* ================= APPLICANT SIDEBAR ================= */
 
 .applicant-layout {

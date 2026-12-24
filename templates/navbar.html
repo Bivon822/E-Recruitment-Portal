@@ -1,60 +1,31 @@
-<nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
-    <div class="container-fluid px-3">
+<nav class="navbar navbar-light bg-white fixed-top shadow-sm site-nav">
+    <div class="container-fluid px-3 flex-nowrap">
 
-    <!-- BRAND -->
-    <a class="navbar-brand fw-bold text-success" href="{% url 'home' %}">
-        E-Recruitment Portal
-    </a>
+        <!-- BRAND -->
+        <a class="navbar-brand fw-bold text-success site-nav-brand" href="{% url 'home' %}">
+            E-Recruitment<span class="site-nav-brand-full"> Portal</span>
+        </a>
 
-    <!-- TOGGLER (MOBILE) -->
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <!-- NAV CONTENT -->
-    <div class="collapse navbar-collapse" id="navbarContent">
-
-        <!-- LEFT LINKS -->
-        
-
-        <!-- RIGHT SIDE -->
-        <ul class="navbar-nav ms-auto align-items-lg-center">
-
+        <!-- ACTIONS: only two items, so they stay on the same row at every width -->
+        <div class="site-nav-actions">
             {% if user.is_authenticated %}
-
-                <li class="nav-item me-3">
-                    <span class="fw-semibold text-dark">
-                        Welcome, {{ user.short_name }}
-                    </span>
-                </li>
-
-                <li class="nav-item">
-                    <form method="POST" action="{% url 'logout' %}" class="d-inline">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
-                    </form>
-                </li>
-
+                <span class="site-nav-user fw-semibold text-dark">
+                    <span class="d-none d-sm-inline">Welcome, </span>{{ user.short_name }}
+                </span>
+                <form method="POST" action="{% url 'logout' %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
+                </form>
             {% else %}
-
-                <li class="nav-item me-2">
-                    <a href="{% url 'login' %}" class="btn btn-outline-success btn-sm">
-                        Login
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a href="{% url 'register' %}" class="btn btn-success btn-sm">
-                        Register
-                    </a>
-                </li>
-
+                <a href="{% url 'login' %}"
+                   class="btn btn-outline-success btn-sm{% if request.resolver_match.url_name == 'login' %} active{% endif %}">
+                    Login
+                </a>
+                <a href="{% url 'register' %}" class="btn btn-success btn-sm">
+                    Register
+                </a>
             {% endif %}
-
-        </ul>
+        </div>
 
     </div>
-
-</div>
-
 </nav>
